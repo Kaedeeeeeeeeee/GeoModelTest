@@ -24,7 +24,8 @@ public class FieldScenery : MonoBehaviour
     private const string GroundCoverShaderName = "GeoModel/FieldGroundCover";
     private const string SceneryShaderName = "GeoModel/FieldVertexColorLit";
     private const int Seed = 20261129;
-    private const float ChunkSize = 24f;
+    private const float ChunkSize = 32f;      // bushes, rocks, tufts
+    private const float TreeChunkSize = 64f;  // trees spread wider, so coarser chunks keep the draw count low
     private const int RaysPerFrame = 250;
 
     // Fog: starts beyond the outcrop views (sites are 5–40 m apart), hides the map edge.
@@ -57,6 +58,7 @@ public class FieldScenery : MonoBehaviour
     /// <summary>Wall-clock time from the first build step to the last, spread over frames.</summary>
     public float BuildSeconds { get; private set; }
     public int BuildFrames { get; private set; }
+    public int GroundRayCount { get; private set; }
     public bool DressingVisible => !_hidden;
 
     private bool _hidden;
@@ -174,8 +176,8 @@ public class FieldScenery : MonoBehaviour
             _bladeMaterial = Own(new Material(scenery) { name = "FieldScenery_Blades" });
             _bladeMaterial.SetFloat("_Cull", (float)CullMode.Off);
             _pathMaterial = Own(new Material(scenery) { name = "FieldScenery_Path" });
-            _pathMaterial.SetFloat("_OffsetFactor", -1f);
-            _pathMaterial.SetFloat("_OffsetUnits", -2f);
+            _pathMaterial.SetFloat("_OffsetFactor", -2f);
+            _pathMaterial.SetFloat("_OffsetUnits", -4f);
         }
 
         Shader cover = Shader.Find(GroundCoverShaderName);
@@ -347,6 +349,7 @@ public class FieldScenery : MonoBehaviour
 
         IsBuilt = true;
         BuildSeconds = Time.realtimeSinceStartup - started;
+        GroundRayCount = rays;
         BuildFrames = Time.frameCount - startFrame;
         UpdateCulling(true);
         Debug.Log($"[FieldScenery] built: {_chunks.Count} meshes, {TriangleCount} triangles, {rays} ground rays in {BuildSeconds:0.00}s over {BuildFrames} frames, grass coat on {GroundCoverRendererCount} strata");
@@ -360,18 +363,18 @@ public class FieldScenery : MonoBehaviour
         {
             Vector2 centre = arrival + offset;
             if (DistanceToRoute(centre) < 3.5f) continue;
-            if (!Ground(centre, out Vector3 ground, out Vector3 normal) || OutcropSurface.SlopeAngle(normal) > 16f) continue;
+            if (!Ground(centre, out Vector3 ground, out Vector3 normal, true) || OutcropSurface.SlopeAngle(normal) > 16f) continue;
             Vector2 toArrival = (arrival - centre).normalized;
             float faceYaw = Mathf.Atan2(toArrival.x, toArrival.y) * Mathf.Rad2Deg;
             Vector2 side = new Vector2(toArrival.y, -toArrival.x);
 
             FieldSceneryShapes.Tent(b, ground, faceYaw);
-            if (Ground(centre + side * 2.4f + toArrival * 0.8f, out Vector3 tableGround, out _))
+            if (Ground(centre + side * 2.4f + toArrival * 0.8f, out Vector3 tableGround, out _, true))
                 FieldSceneryShapes.FieldTable(b, tableGround, faceYaw);
             for (int i = 0; i < 3; i++)
             {
                 Vector2 c = centre + toArrival * 2.2f + side * (-1.6f + i * 0.9f);
-                if (Ground(c, out Vector3 coneGround, out _))
+                if (Ground(c, out Vector3 coneGround, out _, true))
                     FieldSceneryShapes.TrafficCone(b, coneGround, (float)rng.NextDouble() * 360f);
             }
             _anchors.Add(new Anchor(centre, 5f, 3.5f, 3f, 3.5f));
@@ -382,7 +385,7 @@ public class FieldScenery : MonoBehaviour
     private void BuildRouteBoard(FieldMeshBuilder b, Vector2 arrival, Vector2 forward, Vector2 right)
     {
         Vector2 at = arrival + forward * 3f + right * 2.1f;
-        if (!Ground(at, out Vector3 ground, out _)) return;
+        if (!Ground(at, out Vector3 ground, out _, true)) return;
         Vector2 toArrival = (arrival - at).normalized;
         float yaw = Mathf.Atan2(toArrival.x, toArrival.y) * Mathf.Rad2Deg;
         FieldSceneryShapes.RouteBoard(b, ground, yaw, StrataColours(5));
@@ -400,7 +403,7 @@ public class FieldScenery : MonoBehaviour
             foreach (float s in new[] { 1.4f, -1.4f })
             {
                 Vector2 at = targets[i] + side * s - toFace * 0.3f;
-                if (!Ground(at, out Vector3 ground, out Vector3 normal) || OutcropSurface.SlopeAngle(normal) > 30f) continue;
+                if (!Ground(at, out Vector3 ground, out Vector3 normal, true) || OutcropSurface.SlopeAngle(normal) > 30f) continue;
                 FieldSceneryShapes.SurveyStake(b, ground, Mathf.Atan2(toFace.x, toFace.y) * Mathf.Rad2Deg);
                 break;
             }
@@ -409,7 +412,7 @@ public class FieldScenery : MonoBehaviour
 
     private void BuildFootpath(FieldMeshBuilder b, System.Random rng)
     {
-        const float step = 0.6f;
+        const float step = 0.4f;
         foreach (Vector2[] path in FieldSceneryRoute.Paths)
         {
             var samples = new List<Vector2>();
@@ -428,13 +431,18 @@ public class FieldScenery : MonoBehaviour
                 Vector2 tangent = (samples[Mathf.Min(i + 1, samples.Count - 1)] - samples[Mathf.Max(i - 1, 0)]).normalized;
                 Vector2 left = new Vector2(-tangent.y, tangent.x);
                 float half = 0.42f + 0.12f * Mathf.PerlinNoise(samples[i].x * 0.6f, samples[i].y * 0.6f);
-                if (!Ground(samples[i] + left * half, out Vector3 l, out _) || !Ground(samples[i] - left * half, out Vector3 r, out _))
+                if (!Ground(samples[i] + left * half, out Vector3 l, out _, true) ||
+                    !Ground(samples[i] - left * half, out Vector3 r, out _, true) ||
+                    !Ground(samples[i], out Vector3 c, out _, true))
                 {
                     havePrevious = false;
                     continue;
                 }
-                l += Vector3.up * 0.035f;
-                r += Vector3.up * 0.035f;
+                // Sit the row on the highest of its three ground points so the terrain cannot poke
+                // through the middle of the path between samples.
+                float top = Mathf.Max(c.y, Mathf.Max(l.y, r.y)) + 0.05f;
+                l.y = Mathf.Max(l.y + 0.05f, top - 0.04f);
+                r.y = Mathf.Max(r.y + 0.05f, top - 0.04f);
                 if (havePrevious)
                 {
                     float k = 1f + ((float)rng.NextDouble() * 2f - 1f) * 0.06f;
@@ -481,24 +489,37 @@ public class FieldScenery : MonoBehaviour
         return 1f - Mathf.Clamp01(Mathf.InverseLerp(_coveredAngle, _outcropAngle, OutcropSurface.SlopeAngle(normal)));
     }
 
-    /// <summary>Drops a point onto the strata. False when the first thing below is not a stratum (a building, the player, a tool).</summary>
-    private bool Ground(Vector2 xz, out Vector3 point, out Vector3 normal)
+    /// <summary>
+    /// Drops a point onto the strata. Moving bodies (the player, NPCs, dropped samples) are looked through.
+    /// Unless <paramref name="throughStatic"/> is set, false when a static object (a building, a placed tool)
+    /// is the first thing above the ground, so vegetation never grows inside it.
+    /// </summary>
+    private bool Ground(Vector2 xz, out Vector3 point, out Vector3 normal, bool throughStatic = false)
     {
         point = default;
         normal = Vector3.up;
         var origin = new Vector3(xz.x, 400f, xz.y);
         int count = Physics.RaycastNonAlloc(origin, Vector3.down, _hits, 800f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         if (count == 0) return false;
-        int nearest = 0;
-        for (int i = 1; i < count; i++)
+        int nearest = -1;
+        for (int i = 0; i < count; i++)
         {
-            if (_hits[i].distance < _hits[nearest].distance) nearest = i;
+            Collider collider = _hits[i].collider;
+            if (collider is CharacterController || collider.attachedRigidbody != null) continue;
+            bool stratum = IsStratum(collider);
+            if (throughStatic && !stratum) continue;
+            if (nearest < 0 || _hits[i].distance < _hits[nearest].distance) nearest = i;
         }
-        GeologyLayer layer = _hits[nearest].collider.GetComponentInParent<GeologyLayer>();
-        if (layer == null || !_strata.Contains(layer)) return false;
+        if (nearest < 0 || !IsStratum(_hits[nearest].collider)) return false;
         point = _hits[nearest].point;
         normal = _hits[nearest].normal;
         return true;
+    }
+
+    private bool IsStratum(Collider collider)
+    {
+        GeologyLayer layer = collider.GetComponentInParent<GeologyLayer>();
+        return layer != null && _strata.Contains(layer);
     }
 
     private bool IsCleared(Vector2 p, System.Func<Anchor, float> radius)
@@ -548,8 +569,9 @@ public class FieldScenery : MonoBehaviour
 
     private FieldMeshBuilder Builder(Kind kind, Vector2 p)
     {
-        long cx = Mathf.FloorToInt(p.x / ChunkSize) + 2048;
-        long cz = Mathf.FloorToInt(p.y / ChunkSize) + 2048;
+        float size = kind == Kind.Trees ? TreeChunkSize : ChunkSize;
+        long cx = Mathf.FloorToInt(p.x / size) + 2048;
+        long cz = Mathf.FloorToInt(p.y / size) + 2048;
         long key = ((long)kind << 48) | (cx << 16) | cz;
         if (!_builders.TryGetValue(key, out FieldMeshBuilder builder))
         {
@@ -605,12 +627,23 @@ public class FieldScenery : MonoBehaviour
         UpdateCulling(false);
     }
 
+    /// <summary>Applies distance culling as seen from <paramref name="eye"/> (for helper cameras such as screenshots).</summary>
+    public void UpdateCullingFrom(Vector3 eye)
+    {
+        ApplyCulling(eye);
+        _nextCullTime = Time.unscaledTime + 5f;
+    }
+
     private void UpdateCulling(bool force)
     {
         _nextCullTime = Time.unscaledTime + 0.25f;
         Camera cam = Camera.main;
         if (cam == null && !force) return;
-        Vector3 eye = cam != null ? cam.transform.position : FieldSiteLayout.ArrivalPosition;
+        ApplyCulling(cam != null ? cam.transform.position : FieldSiteLayout.ArrivalPosition);
+    }
+
+    private void ApplyCulling(Vector3 eye)
+    {
         bool tufts = TuftsAllowed(QualitySettings.GetQualityLevel());
         foreach (Chunk chunk in _chunks)
         {

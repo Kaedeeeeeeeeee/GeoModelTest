@@ -149,6 +149,8 @@ public class FieldSceneryTests
             "groundCoverRenderers = " + Get(_scenery, "GroundCoverRendererCount"),
             "buildSeconds = " + ((float)Get(_scenery, "BuildSeconds")).ToString("0.000"),
             "buildFrames = " + Get(_scenery, "BuildFrames"),
+            "groundRays = " + Get(_scenery, "GroundRayCount"),
+            "qualityLevel = " + QualitySettings.GetQualityLevel() + " (" + QualitySettings.names[QualitySettings.GetQualityLevel()] + ")",
         };
 
         Vector3 arrival = (Vector3)T("FieldSiteLayout").GetField("ArrivalPosition").GetValue(null);
@@ -160,9 +162,9 @@ public class FieldSceneryTests
         {
             ("01-arrival-player-view", arrival + Vector3.up * 1.6f, arrival + Vector3.up * 1.2f + forward * 20f),
             ("02-arrival-look-back", arrival + Vector3.up * 1.6f + forward * 4f, arrival - forward * 8f),
-            ("03-site-a", targets[0].position + Vector3.up * 2.2f + (targets[0].position - FieldSiteTestData.HammerFacePoints[0]).normalized * 6f, FieldSiteTestData.HammerFacePoints[0]),
+            ("03-site-a", InFrontOfFace(targets[0].position, FieldSiteTestData.HammerFacePoints[0], 6f), FieldSiteTestData.HammerFacePoints[0]),
             ("04-site-b-and-drill", drill + new Vector3(-9f, 5f, -9f), drill),
-            ("05-site-c", targets[2].position + Vector3.up * 2.2f + (targets[2].position - FieldSiteTestData.HammerFacePoints[2]).normalized * 7f, FieldSiteTestData.HammerFacePoints[2]),
+            ("05-site-c", InFrontOfFace(targets[2].position, FieldSiteTestData.HammerFacePoints[2], 7f), FieldSiteTestData.HammerFacePoints[2]),
             ("06-mountain-panorama", drill + new Vector3(-30f, 22f, 30f), drill + new Vector3(10f, 0f, -15f)),
             ("07-route-overview", arrival + new Vector3(-25f, 45f, 25f), (arrival + drill) * 0.5f),
         };
@@ -173,12 +175,26 @@ public class FieldSceneryTests
             {
                 bool visible = pass == 0;
                 Call(_scenery, "SetDressingVisible", visible);
+                // Distance culling follows the capture camera, not the player's.
+                Call(_scenery, "UpdateCullingFrom", view.position);
                 yield return null;
                 yield return Render(view.position, view.lookAt, Path.Combine(output, view.name + (visible ? "" : "-before") + ".png"));
             }
         }
         Call(_scenery, "SetDressingVisible", true);
         File.WriteAllLines(Path.Combine(output, "notes.txt"), notes);
+    }
+
+    /// <summary>A standing eye some metres back from a cliff face (horizontally), 1.7 m above the ground there.</summary>
+    private static Vector3 InFrontOfFace(Vector3 foot, Vector3 face, float distance)
+    {
+        Vector3 back = Vector3.ProjectOnPlane(foot - face, Vector3.up);
+        if (back.sqrMagnitude < 1e-4f) back = Vector3.back;
+        Vector3 at = foot + back.normalized * distance;
+        float ground = foot.y;
+        if (Physics.Raycast(at + Vector3.up * 200f, Vector3.down, out RaycastHit hit, 400f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            ground = hit.point.y;
+        return new Vector3(at.x, ground + 1.7f, at.z);
     }
 
     private static IEnumerator Render(Vector3 position, Vector3 lookAt, string path)
