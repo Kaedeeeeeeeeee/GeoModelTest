@@ -53,6 +53,14 @@ public class FieldScenery : MonoBehaviour
     public bool IsBuilt { get; private set; }
     public int TriangleCount { get; private set; }
     public int GroundCoverRendererCount { get; private set; }
+    public int MeshCount => _chunks.Count;
+    /// <summary>Wall-clock time from the first build step to the last, spread over frames.</summary>
+    public float BuildSeconds { get; private set; }
+    public int BuildFrames { get; private set; }
+    public bool DressingVisible => !_hidden;
+
+    private bool _hidden;
+    private bool _sceneFog;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -100,6 +108,7 @@ public class FieldScenery : MonoBehaviour
             _outcropAngle = OutcropSurface.Config.outcropAngle;
         }
 
+        _sceneFog = RenderSettings.fog;
         ApplyFog();
         CollectStrata();
         CreateMaterials();
@@ -116,6 +125,23 @@ public class FieldScenery : MonoBehaviour
         RenderSettings.fogColor = FogColor;
         RenderSettings.fogStartDistance = FogStart;
         RenderSettings.fogEndDistance = FogEnd;
+    }
+
+    /// <summary>Shows or hides everything this component adds (fog, grass coat, meshes), for before/after comparisons.</summary>
+    public void SetDressingVisible(bool visible)
+    {
+        _hidden = !visible;
+        if (visible)
+        {
+            ApplyFog();
+            ApplyGroundCover();
+        }
+        else
+        {
+            RenderSettings.fog = _sceneFog;
+            RemoveGroundCover();
+        }
+        UpdateCulling(true);
     }
 
     // ------------------------------------------------------------------ 2. grass coat
@@ -183,6 +209,20 @@ public class FieldScenery : MonoBehaviour
         }
     }
 
+    private void RemoveGroundCover()
+    {
+        if (_coverMaterial == null) return;
+        foreach (GeologyLayer layer in _strata)
+        {
+            if (layer == null) continue;
+            var renderer = layer.GetComponent<MeshRenderer>();
+            var kept = new List<Material>(renderer.sharedMaterials);
+            if (kept.RemoveAll(m => m == _coverMaterial) == 0) continue;
+            renderer.sharedMaterials = kept.ToArray();
+            GroundCoverRendererCount--;
+        }
+    }
+
     // ------------------------------------------------------------------ 3 + 4. vegetation, path, props
 
     private struct Anchor
@@ -203,6 +243,8 @@ public class FieldScenery : MonoBehaviour
     {
         // Let the scene's own initialisers settle (player, tools, story) before the first raycasts.
         yield return null;
+        float started = Time.realtimeSinceStartup;
+        int startFrame = Time.frameCount;
         if (_solidMaterial == null || _strata.Count == 0)
         {
             IsBuilt = true;
@@ -304,8 +346,10 @@ public class FieldScenery : MonoBehaviour
         _builders.Clear();
 
         IsBuilt = true;
+        BuildSeconds = Time.realtimeSinceStartup - started;
+        BuildFrames = Time.frameCount - startFrame;
         UpdateCulling(true);
-        Debug.Log($"[FieldScenery] built: {_chunks.Count} meshes, {TriangleCount} triangles, {rays} ground rays, grass coat on {GroundCoverRendererCount} strata");
+        Debug.Log($"[FieldScenery] built: {_chunks.Count} meshes, {TriangleCount} triangles, {rays} ground rays in {BuildSeconds:0.00}s over {BuildFrames} frames, grass coat on {GroundCoverRendererCount} strata");
     }
 
     private void BuildCamp(FieldMeshBuilder b, Vector2 arrival, Vector2 forward, Vector2 right, System.Random rng)
@@ -571,7 +615,7 @@ public class FieldScenery : MonoBehaviour
         foreach (Chunk chunk in _chunks)
         {
             if (chunk.Renderer == null) continue;
-            bool visible = chunk.Kind != Kind.Tufts || tufts;
+            bool visible = !_hidden && (chunk.Kind != Kind.Tufts || tufts);
             float max = ViewDistance(chunk.Kind);
             if (visible && max < float.MaxValue)
             {
