@@ -127,6 +127,21 @@ namespace StorySystem
             coveredSince = Time.unscaledTime;
         }
 
+        /// <summary>
+        /// Hides the overlay and resets its state, e.g. when story playback is cancelled
+        /// (return to title) while the white-out coroutine was interrupted.
+        /// </summary>
+        public static void CancelAll()
+        {
+            if (_instance == null) return;
+            _instance.StopAllCoroutines();
+            _instance.revealRoutine = null;
+            _instance.covering = false;
+            _instance.revealing = false;
+            _instance.whitingOut = false;
+            _instance.HideOverlay();
+        }
+
         private void HandleSceneLoaded(string sceneName)
         {
             if (sceneName == LabSceneName && covering)
