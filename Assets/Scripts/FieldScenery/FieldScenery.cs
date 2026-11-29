@@ -150,7 +150,7 @@ public class FieldScenery : MonoBehaviour
 
     private void CollectStrata()
     {
-        foreach (GeologyLayer layer in FindObjectsByType<GeologyLayer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (GeologyLayer layer in GeologyLayer.Active)
         {
             if (layer == null || layer.gameObject.scene != gameObject.scene) continue;
             var renderer = layer.GetComponent<MeshRenderer>();
@@ -496,11 +496,14 @@ public class FieldScenery : MonoBehaviour
 
     private Vector2[] ResolveHammerTargets()
     {
-        var result = new Vector2[FieldSceneryRoute.HammerTargetNames.Length];
+        var result = new Vector2[FieldSceneryRoute.HammerTargetIds.Length];
         for (int i = 0; i < result.Length; i++)
         {
-            GameObject target = GameObject.Find(FieldSceneryRoute.HammerTargetNames[i]);
-            result[i] = target != null ? XZ(target.transform.position) : FieldSceneryRoute.HammerTargetFallbacks[i];
+            // The guidance targets register themselves with the GuidanceManager; fall back to the surveyed anchors.
+            GuidanceSystem.GuidanceManager guidance = GuidanceSystem.GuidanceManager.Current;
+            result[i] = guidance != null && guidance.TryGetTargetPosition(FieldSceneryRoute.HammerTargetIds[i], out Vector3 position)
+                ? XZ(position)
+                : FieldSceneryRoute.HammerTargetFallbacks[i];
         }
         return result;
     }

@@ -8,9 +8,10 @@ using UnityEngine;
 /// </summary>
 public static class FieldSceneryRoute
 {
-    public static readonly string[] HammerTargetNames = { "FieldGuidanceTarget_A", "FieldGuidanceTarget_B", "FieldGuidanceTarget_C" };
+    /// <summary>Guidance ids of hammer sites A, B, C (same as QuestManager's field target sequence).</summary>
+    public static readonly string[] HammerTargetIds = { "chapter3.field.sample_site_a", "chapter3.field.sample_site_b", "chapter3.field.sample_site_c" };
 
-    /// <summary>Fallback XZ of the hammer anchors when the scene objects are missing.</summary>
+    /// <summary>XZ of the hammer anchors in MainScene, used when the guidance targets are not registered.</summary>
     public static readonly Vector2[] HammerTargetFallbacks = { new Vector2(125f, 153f), new Vector2(143f, 160.5f), new Vector2(154.5f, 128f) };
 
     /// <summary>Points on the cliff faces the students strike (keep these in clear view).</summary>
