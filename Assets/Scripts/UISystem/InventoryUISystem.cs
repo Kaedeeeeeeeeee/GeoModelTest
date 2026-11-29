@@ -356,6 +356,7 @@ public class InventoryUISystem : MonoBehaviour
     {
         canvas = GetComponentInParent<Canvas>();
         if (canvas == null) return;
+        UISystem.GameUI.RegisterScreenCanvas(canvas);
         var scaler = canvas.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = canvas.gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

@@ -152,6 +152,7 @@ public class InventoryUI : MonoBehaviour
 
             // 确保Canvas设置正确
             inventoryCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(inventoryCanvas);
             inventoryCanvas.sortingOrder = 10000; // 确保在移动端UI之上，能够接收点击事件
 
             Debug.Log($"[InventoryUI] Canvas组件检查完成 - RenderMode: {inventoryCanvas.renderMode}, SortingOrder: {inventoryCanvas.sortingOrder}");
@@ -209,6 +210,7 @@ public class InventoryUI : MonoBehaviour
         
         inventoryCanvas = canvasObj.AddComponent<Canvas>();
         inventoryCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(inventoryCanvas);
         inventoryCanvas.sortingOrder = 10000; // 确保在移动端UI之上，能够接收点击事件
         
         canvasObj.AddComponent<GraphicRaycaster>();

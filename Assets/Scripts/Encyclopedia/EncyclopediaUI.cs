@@ -94,6 +94,7 @@ namespace Encyclopedia
             var canvasObject = new GameObject("EncyclopediaCanvas", typeof(RectTransform));
             dedicatedCanvas = canvasObject.AddComponent<Canvas>();
             dedicatedCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(dedicatedCanvas);
             dedicatedCanvas.sortingOrder = 10001;
             var scaler = canvasObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -2119,6 +2120,7 @@ namespace Encyclopedia
                 // 设置为比InventoryCanvas(10000)更高的层级
                 canvas.sortingOrder = 10001;
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                UISystem.GameUI.RegisterScreenCanvas(canvas);
 
                 // 确保GraphicRaycaster存在且启用
                 var raycaster = canvas.GetComponent<GraphicRaycaster>();

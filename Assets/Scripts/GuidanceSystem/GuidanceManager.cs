@@ -84,7 +84,8 @@ namespace GuidanceSystem
         {
             if (lineRenderer == null) return;
 
-            if (playerTransform == null || activeTarget == null)
+            // The guide line runs from the player; it has no place in a shot that has left the player.
+            if (playerTransform == null || activeTarget == null || Core.CinematicState.IsPlaying)
             {
                 lineRenderer.enabled = false;
                 return;

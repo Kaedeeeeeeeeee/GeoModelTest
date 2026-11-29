@@ -111,6 +111,7 @@ public class WarehouseUI : MonoBehaviour
         GameObject canvasObj = new GameObject("WarehouseCanvas");
         warehouseCanvas = canvasObj.AddComponent<Canvas>();
         warehouseCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(warehouseCanvas);
         warehouseCanvas.sortingOrder = 200; // 确保高于移动端UI(100)，但低于样本详情UI
         warehouseCanvas.overrideSorting = true; // 强制覆盖排序
         

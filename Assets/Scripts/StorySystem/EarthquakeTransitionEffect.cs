@@ -207,6 +207,7 @@ namespace StorySystem
             canvasGo.transform.SetParent(transform, false);
             canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(canvas);
             canvas.overrideSorting = true;
             canvas.sortingOrder = OverlaySortingOrder;
             var scaler = canvasGo.AddComponent<CanvasScaler>();

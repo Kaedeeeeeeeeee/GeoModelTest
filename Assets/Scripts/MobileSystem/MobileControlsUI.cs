@@ -320,6 +320,7 @@ public class MobileControlsUI : MonoBehaviour
 
         // 强制设置为屏幕覆盖模式
         controlsCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(controlsCanvas);
         controlsCanvas.sortingOrder = 100; // 设置为较低层级，让仓库UI等功能性UI在上层
 
         // 重要：重置transform，确保不受父对象影响

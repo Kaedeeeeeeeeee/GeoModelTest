@@ -187,16 +187,37 @@ public class FieldToolRealismCaptureTests
         // First drilling cycle, timed from the F press until the boxed core can be picked up.
         var cores = (IList)Get(tower, "collectedSamples");
         float drillStart = Time.realtimeSinceStartup;
+        // The cycle plays as a camera sequence, so these are what the player actually sees.
+        var hudBefore = VisibleHud();
+        var eye = Camera.main.transform;
+        var eyeParent = eye.parent;
+        Vector3 eyeLocalPosition = eye.localPosition;
+        Quaternion eyeLocalRotation = eye.localRotation;
+        GivePlayerControl();
         yield return Press(Key.F);
         Assert.IsTrue((bool)Get(tower, "isDrilling"), "F starts drilling.");
-        yield return WaitUntilElapsed(drillStart, 1.2f);
-        yield return Capture("13-drilling-player-gauge");
-        yield return WaitUntilElapsed(drillStart, 2.6f);
-        yield return CaptureFrom("14-drilling-rod-and-cuttings", tower.transform.position + Vector3.up * 0.9f, 3.2f, 1.2f, 20f);
-        yield return WaitUntilElapsed(drillStart, 4.8f);
-        yield return CaptureFrom("15-core-hoist", tower.transform.position + new Vector3(0.9f, 1.6f, 0f), 5f, 1.4f);
-        yield return WaitUntilElapsed(drillStart, 5.55f);
-        yield return CaptureFrom("16-core-into-box", tower.transform.position + new Vector3(1.4f, 0.6f, 0f), 4.5f, 2.2f);
+        var cinematic = tower.GetComponent(T("DrillCinematic"));
+        Note("cinematic.started", cinematic != null && (bool)Prop(cinematic, "IsActive"));
+        Note("cinematic.hud_before", string.Join(", ", hudBefore));
+        yield return WaitForCinematic(cinematic, 0.3f);
+        yield return Capture("13a-cinematic-leaving-player");
+        yield return WaitForCinematic(cinematic, 0.95f);
+        yield return Capture("13b-cinematic-wide");
+        Note("cinematic.hud_during", string.Join(", ", VisibleHud()));
+        Note("cinematic.gameplay_blocked", Prop(T("Core.GameInputState"), "GameplayBlocked"));
+        Note("cinematic.cursor", Cursor.lockState + " visible=" + Cursor.visible);
+        yield return WaitForCinematic(cinematic, 1.5f);
+        yield return Capture("14a-cinematic-hole-start");
+        yield return WaitForCinematic(cinematic, 3.3f);
+        yield return Capture("14b-cinematic-hole-late");
+        yield return WaitForCinematic(cinematic, 4.75f);
+        yield return Capture("15-cinematic-hoist");
+        yield return WaitForCinematic(cinematic, 5.5f);
+        yield return Capture("16-cinematic-into-box");
+        yield return WaitForCinematic(cinematic, 6.3f);
+        yield return Capture("17a-cinematic-box-rest");
+        yield return WaitForCinematic(cinematic, 6.8f);
+        yield return Capture("17b-cinematic-returning");
         float pickable = -1f;
         while (Time.realtimeSinceStartup - drillStart < 20f)
         {
@@ -208,6 +229,15 @@ public class FieldToolRealismCaptureTests
             yield return null;
         }
         Note("rig.seconds_F_to_core_pickable", pickable.ToString("F2"));
+        yield return WaitForDrill(tower);
+        Note("cinematic.seconds_F_to_control_back", (Time.realtimeSinceStartup - drillStart).ToString("F2"));
+        Note("cinematic.still_playing_after", Prop(T("Core.CinematicState"), "IsPlaying"));
+        Note("cinematic.camera_restored", eye.parent == eyeParent &&
+            Vector3.Distance(eye.localPosition, eyeLocalPosition) < 0.001f && Quaternion.Angle(eye.localRotation, eyeLocalRotation) < 0.1f);
+        var hudAfter = VisibleHud();
+        Note("cinematic.hud_after", string.Join(", ", hudAfter));
+        Note("cinematic.hud_restored", hudBefore.All(n => hudAfter.Contains(n)));
+        yield return Capture("17c-after-cinematic-player-view");
         var box = (Component)Get(tower, "coreBox");
         Vector3 boxCenter = box != null ? box.transform.position : tower.transform.position;
         yield return CaptureFrom("17-core-in-box", boxCenter + Vector3.up * 0.1f, 2.4f, 2.0f, 15f);
@@ -231,11 +261,21 @@ public class FieldToolRealismCaptureTests
             int index = (int)Get(tower, "currentDrillCount");
             PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
             yield return Frames(4);
+            GivePlayerControl();
             Call(tower, "StartDrilling");
-            yield return new WaitForSecondsRealtime(2f);
+            var phoneCinematic = tower.GetComponent(T("DrillCinematic"));
             Note("mobile." + tag + ".screen", Screen.width + "x" + Screen.height);
+            yield return WaitForCinematic(phoneCinematic, 0.95f);
+            yield return Capture("18a-mobile-" + tag + "-wide");
+            yield return WaitForCinematic(phoneCinematic, 2.4f);
             yield return Capture("18-mobile-" + tag + "-gauge");
             CheckOverlaps("mobile." + tag + ".gauge", "DrillDepthGaugeCanvas/Panel");
+            CheckOverlaps("mobile." + tag + ".caption", "DrillCinematicCanvas/Caption");
+            Note("mobile." + tag + ".hud_during", string.Join(", ", VisibleHud()));
+            yield return WaitForCinematic(phoneCinematic, 4.75f);
+            yield return Capture("18b-mobile-" + tag + "-hoist");
+            yield return WaitForCinematic(phoneCinematic, 6.3f);
+            yield return Capture("18c-mobile-" + tag + "-box");
             yield return WaitForDrill(tower);
             var core = cores.Cast<GameObject>().LastOrDefault(c => c != null);
             Assert.IsNotNull(core, "Cycle " + (index + 1) + " boxes a core.");
@@ -257,6 +297,7 @@ public class FieldToolRealismCaptureTests
         while ((bool)Call(tower, "CanDrill"))
         {
             PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
+            GivePlayerControl();
             Call(tower, "StartDrilling");
             yield return WaitForDrill(tower);
         }
@@ -364,7 +405,7 @@ public class FieldToolRealismCaptureTests
         {
             if (!graphic.isActiveAndEnabled || graphic.transform.IsChildOf(go.transform) || go.transform.IsChildOf(graphic.transform)) continue;
             var canvas = graphic.canvas;
-            if (canvas == null || canvas.renderMode == RenderMode.WorldSpace) continue;
+            if (canvas == null || canvas.renderMode == RenderMode.WorldSpace || !canvas.rootCanvas.enabled) continue;
             if (!(graphic is Text || graphic is Image img && (img.raycastTarget || graphic.GetComponent<Button>() != null))) continue;
             if (graphic is Text text && string.IsNullOrWhiteSpace(text.text)) continue;
             if (graphic.color.a < 0.05f) continue;
@@ -500,6 +541,17 @@ public class FieldToolRealismCaptureTests
         Physics.SyncTransforms();
     }
 
+    /// <summary>
+    /// PlacePlayer switches the player script off to hold the pose, but the drilling sequence only starts for a
+    /// player in control. Mouse look stays off so the placed view is kept until the sequence takes the camera.
+    /// </summary>
+    private void GivePlayerControl()
+    {
+        var player = Player();
+        Set(player, "enableMouseLook", false);
+        ((Behaviour)player).enabled = true;
+    }
+
     private static Rect ScreenRect(RectTransform rect)
     {
         var corners = new Vector3[4];
@@ -530,10 +582,18 @@ public class FieldToolRealismCaptureTests
         yield return null;
     }
 
-    private static IEnumerator WaitUntilElapsed(float start, float seconds)
+    /// <summary>Waits until the drilling sequence has reached a time on its own clock (or has ended).</summary>
+    private static IEnumerator WaitForCinematic(Component cinematic, float seconds)
     {
-        while (Time.realtimeSinceStartup - start < seconds) yield return null;
+        float deadline = Time.realtimeSinceStartup + 20f;
+        while (cinematic != null && (bool)Prop(cinematic, "IsActive") && (float)Prop(cinematic, "Seconds") < seconds &&
+               Time.realtimeSinceStartup < deadline) yield return null;
     }
+
+    /// <summary>Names of the screen-space canvases that are really being drawn.</summary>
+    private static string[] VisibleHud() => UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+        .Where(c => c.isRootCanvas && c.enabled && c.gameObject.activeInHierarchy && c.renderMode != RenderMode.WorldSpace)
+        .Select(c => c.name).Distinct().OrderBy(n => n).ToArray();
 
     private static IEnumerator Frames(int count) { for (int i = 0; i < count; i++) yield return null; }
 

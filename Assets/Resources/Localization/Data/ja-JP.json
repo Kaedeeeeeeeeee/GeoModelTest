@@ -4643,6 +4643,18 @@
     {
       "key": "drill_tower.gauge.depth",
       "value": "深さ {0:0.0} m"
+    },
+    {
+      "key": "drill_tower.cinematic.drilling",
+      "value": "ボーリング：ロッドを回して、地面の下へ掘り進む"
+    },
+    {
+      "key": "drill_tower.cinematic.hoist",
+      "value": "引き上げ：地層がそのまま入った岩芯を取り出す"
+    },
+    {
+      "key": "drill_tower.cinematic.box",
+      "value": "コア箱：岩芯を深さの順に並べる"
     }
   ]
 }

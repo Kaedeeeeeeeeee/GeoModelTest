@@ -299,8 +299,55 @@ public class FieldOutcropSceneTests
         Record("DRILL_PLACEMENT can_confirm_placement=True tower=" + tower.transform.position +
             " ground_slope=" + Vector3.Angle(GroundAt(tower.transform.position).normal, Vector3.up).ToString("F2") + " deg");
         Assert.IsTrue((bool)Call(tower, "CanDrill"));
+
+        // Drilling plays as a camera sequence: the view leaves the player, every HUD except the depth
+        // gauge is hidden, the controls are locked, and all of it is handed back afterwards.
+        Canvas[] hudBefore = VisibleHud();
+        Transform eyeParent = drillCamera.transform.parent;
+        Vector3 eyeLocalPosition = drillCamera.transform.localPosition;
+        Quaternion eyeLocalRotation = drillCamera.transform.localRotation;
+        CursorLockMode cursorBefore = Cursor.lockState;
+        Assert.IsNotEmpty(hudBefore, "The field HUD is on screen before drilling.");
+        // The walk drives the CharacterController itself with the player script off. The sequence only starts
+        // for a player in control, as in the game, so the script is on for the frame that starts drilling.
+        var playerBehaviour = (Behaviour)player;
+        playerBehaviour.enabled = true;
         Call(tower, "StartDrilling");
+        playerBehaviour.enabled = false;
+        var cinematic = tower.GetComponent(T("DrillCinematic"));
+        Assert.IsNotNull(cinematic, "Drilling starts its camera sequence.");
+        Assert.IsTrue((bool)Prop(cinematic, "IsActive"));
+        float cinematicDeadline = Time.realtimeSinceStartup + 20f;
+        while ((bool)Prop(cinematic, "IsActive") && (float)Prop(cinematic, "Seconds") < 2.5f &&
+               Time.realtimeSinceStartup < cinematicDeadline) yield return null;
+        yield return null;
+        Assert.IsTrue((bool)Prop(T("Core.CinematicState"), "IsPlaying"), "The sequence is still playing halfway through drilling.");
+        Assert.IsTrue((bool)Prop(T("Core.GameInputState"), "GameplayBlocked"), "Movement and tools are locked during the sequence.");
+        Assert.AreEqual(1, (int)Prop(cinematic, "CurrentShot"), "Halfway through drilling the camera is on the hole.");
+        Assert.AreNotEqual(eyeParent, drillCamera.transform.parent, "The camera has left the player.");
+        Vector3 hole = tower.transform.position + Vector3.up * 0.45f;
+        Assert.Less(Vector3.Distance(drillCamera.transform.position, hole), 3f, "The close shot stands by the hole.");
+        Assert.Less(Vector3.Angle(drillCamera.transform.forward, hole - drillCamera.transform.position), 6f,
+            "The close shot looks at the hole.");
+        Assert.Greater(drillCamera.transform.position.y, GroundAt(drillCamera.transform.position).point.y + 0.2f,
+            "The camera stays above the terrace.");
+        string[] shown = VisibleHud().Select(c => c.name).ToArray();
+        CollectionAssert.Contains(shown, "DrillDepthGaugeCanvas", "The depth gauge stays on screen.");
+        CollectionAssert.Contains(shown, "DrillCinematicCanvas", "The letterbox bars are up.");
+        Assert.IsEmpty(shown.Where(n => !(bool)Call(T("DrillCinematicPlan"), "KeepsCanvas", n)).ToArray(),
+            "Every other HUD is hidden during the sequence.");
+        Assert.AreEqual(cursorBefore, Cursor.lockState, "The sequence does not free or grab the cursor.");
+        Record("DRILL_CINEMATIC hud_before=" + string.Join(",", hudBefore.Select(c => c.name)) + " hud_during=" + string.Join(",", shown));
+
         yield return WaitForDrill(tower);
+        Assert.IsFalse((bool)Prop(T("Core.CinematicState"), "IsPlaying"), "The lock is released with the sequence.");
+        Assert.IsFalse((bool)Prop(cinematic, "IsActive"));
+        Assert.AreEqual(eyeParent, drillCamera.transform.parent, "The camera is back on the player.");
+        Assert.Less(Vector3.Distance(drillCamera.transform.localPosition, eyeLocalPosition), 0.001f);
+        Assert.Less(Quaternion.Angle(drillCamera.transform.localRotation, eyeLocalRotation), 0.1f);
+        Assert.IsEmpty(hudBefore.Where(c => c != null && !c.enabled).Select(c => c.name).ToArray(), "The HUD is switched back on.");
+        Assert.IsNull(GameObject.Find("DrillCinematicCanvas"), "The letterbox bars are gone.");
+        Assert.AreEqual(cursorBefore, Cursor.lockState);
         Assert.AreEqual(1, (int)Get(tower, "currentDrillCount"), "One actual drilling operation completes.");
         var cores = (IList)Get(tower, "collectedSamples");
         Assert.AreEqual(1, cores.Count, "One actual drilling operation creates one core.");
@@ -336,6 +383,11 @@ public class FieldOutcropSceneTests
         for (int i = 1; i < path.Length; i++) length += Vector3.Distance(path[i - 1], path[i]);
         return length;
     }
+
+    /// <summary>Screen-space canvases that are really being drawn.</summary>
+    private static Canvas[] VisibleHud() => UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+        .Where(c => c.isRootCanvas && c.enabled && c.gameObject.activeInHierarchy && c.renderMode != RenderMode.WorldSpace)
+        .ToArray();
 
     private static string[] SampleLayers(object sample) => ((IEnumerable)Get(sample, "geologicalLayers")).Cast<object>()
         .Select(layer => (string)Get(layer, "layerName")).ToArray();

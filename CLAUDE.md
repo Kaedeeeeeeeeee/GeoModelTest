@@ -274,6 +274,14 @@ All tools feature:
 - **Tower status indicators**: Visual feedback for active/inactive states
 - **Global ray detection integration**: Uses v1.1 geological detection system
 
+### Drilling Cinematic (2026-11-29)
+- **DrillCinematic.cs / DrillCinematicPlan.cs** (`Assets/Scripts/FieldTools/`): every staged drilling cycle plays as a 4-shot camera sequence (whole rig → hole close-up → core hoist → core box), about 7 s, never skippable (user decision 2026-11-29).
+- The player's own camera is detached and moved (no second camera); it starts from and returns to the player's eyes. The player is passed in by the tower's tool (`DrillTowerTool.Operator`), not searched for. Shot positions are tower-local and mirrored to the player's side; they are lifted above terrain and stopped short of anything that blocks the view (with no room left, that shot is taken from the player's own position).
+- While it plays: `Core.CinematicState.IsPlaying` is true, which is folded into `GameInputState.GameplayBlocked` and `StoryDirector.IsStoryPlaybackActive` (movement, tools, wheel, prompts, NPC talk all locked; time keeps running, cursor untouched).
+- HUD: every root screen-space canvas is disabled except those in `DrillCinematicPlan.KeptCanvases` (depth gauge, letterbox bars, subtitles); toasts wait and show afterwards; the depth gauge moves to `DrillDepthGauge.CinematicAnchors`; a one-line caption per step sits in the lower bar (`drill_tower.cinematic.*`). The canvases it hides are the ones registered with `UISystem.GameUI.RegisterScreenCanvas`: `GameUI.Canvas(...)` registers its own, and a script that builds a screen canvas by hand must register it (an EditMode test checks this). Add a name to `KeptCanvases` only if a canvas must stay visible.
+- Opening a modal (e.g. ESC settings) ends the sequence early and hands everything back; drilling itself continues.
+- `DrillCinematic.Enabled = false` turns the sequence off (tests/tools).
+
 ## Recent Implementations (2025-07-08)
 
 ### DrillTower System

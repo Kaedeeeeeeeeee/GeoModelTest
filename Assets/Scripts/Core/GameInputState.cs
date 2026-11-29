@@ -22,7 +22,8 @@ namespace Core
         private bool _playerWasEnabled;
 
         public static bool IsModalOpen => Scopes.Count > 0;
-        public static bool GameplayBlocked => IsModalOpen || Time.frameCount <= _releaseFrame;
+        /// <summary>True while a modal is open, just after it closed, or while a camera sequence plays.</summary>
+        public static bool GameplayBlocked => IsModalOpen || CinematicState.IsPlaying || Time.frameCount <= _releaseFrame;
         public static bool EscapeConsumed => _escapeFrame == Time.frameCount;
         public static double ActiveTime => Time.realtimeSinceStartupAsDouble - _pausedSeconds;
 
