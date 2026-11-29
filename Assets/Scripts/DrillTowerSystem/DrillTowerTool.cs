@@ -522,10 +522,18 @@ public class DrillTower : MonoBehaviour
         float currentDepthEnd = currentDepthStart + toolReference.depthPerDrill;
 
         BoringRigVisual rig = GetComponent<BoringRigVisual>();
+        DrillCinematic cinematic = null;
         if (rig != null && rig.IsBuilt)
         {
+            rig.CompleteUnfold();
+            if (coreBox == null)
+            {
+                coreBox = CoreBox.Create(this, toolReference.depthPerDrill);
+            }
+            // 钻探演出：镜头离开玩家去拍装置，期间锁定操作并隐藏界面（拍不了时返回 null，照旧在玩家视角里进行）
+            cinematic = DrillCinematic.TryBegin(this, coreBox);
             // 钻进 → 提钻 → 岩芯入箱
-            yield return StagedDrilling(rig, drillLoop, currentDepthStart, currentDepthEnd);
+            yield return StagedDrilling(rig, drillLoop, currentDepthStart, currentDepthEnd, cinematic);
         }
         else
         {
@@ -539,6 +547,9 @@ public class DrillTower : MonoBehaviour
         StopDrillingEffects();
         audio.PlaySFX3D(GeoModel.AudioSystem.AudioKeys.SFX.DrillComplete, transform.position);
 
+        // 镜头在岩芯箱上停一下，再回到玩家眼前，然后才交还操作
+        if (cinematic != null) yield return cinematic.PlayOutro();
+
         currentDrillCount++;
         isDrilling = false;
         UpdateTowerAppearance();
@@ -549,15 +560,10 @@ public class DrillTower : MonoBehaviour
     /// 一次完整的钻探：钻杆旋转下钻并显示深度，随后提钻，岩芯从孔里吊出来放进岩芯箱。
     /// 岩芯在开始时就切好（先不显示），所以深度计的颜色和孔口岩屑都跟着真实地层变化。
     /// </summary>
-    IEnumerator StagedDrilling(BoringRigVisual rig, AudioSource drillLoop, float depthStart, float depthEnd)
+    IEnumerator StagedDrilling(BoringRigVisual rig, AudioSource drillLoop, float depthStart, float depthEnd, DrillCinematic cinematic)
     {
         var audio = GeoModel.AudioSystem.AudioManager.Instance;
         int drillIndex = currentDrillCount;
-        rig.CompleteUnfold();
-        if (coreBox == null)
-        {
-            coreBox = CoreBox.Create(this, toolReference.depthPerDrill);
-        }
 
         GameObject core = PerformDrilling(depthStart, depthEnd, true);
         pendingCore = core;
@@ -575,6 +581,7 @@ public class DrillTower : MonoBehaviour
         while (elapsed < BoringRigLayout.DrillSeconds)
         {
             float progress = elapsed / BoringRigLayout.DrillSeconds;
+            if (cinematic != null) cinematic.SetTime(elapsed);
             rig.SetSwivelTop(BoringRigLayout.SwivelTopWhileDrilling(progress));
             UISystem.DrillDepthGauge.SetProgress(progress);
 
@@ -614,6 +621,7 @@ public class DrillTower : MonoBehaviour
         while (elapsed < liftSeconds)
         {
             float t = elapsed / liftSeconds;
+            if (cinematic != null) cinematic.SetTime(BoringRigLayout.DrillSeconds + elapsed);
             rig.SetSwivelTop(Mathf.Lerp(BoringRigLayout.SwivelDrilledTop, BoringRigLayout.SwivelPulledTop, Mathf.SmoothStep(0f, 1f, t)));
             rig.SetHeadRetract(t);
             elapsed += Time.deltaTime;
@@ -633,6 +641,7 @@ public class DrillTower : MonoBehaviour
             while (elapsed < hoistSeconds && core != null)
             {
                 float t = Mathf.Sin(Mathf.Clamp01(elapsed / hoistSeconds) * Mathf.PI * 0.5f);
+                if (cinematic != null) cinematic.SetTime(BoringRigLayout.DrillSeconds + liftSeconds + elapsed);
                 Vector3 top = Vector3.Lerp(hole, rig.SwivelBottomWorld, t);
                 core.transform.SetPositionAndRotation(top, Quaternion.identity);
                 rig.SetSling(top);
@@ -648,6 +657,7 @@ public class DrillTower : MonoBehaviour
             while (elapsed < BoringRigLayout.BoxSeconds && core != null)
             {
                 float t = Mathf.SmoothStep(0f, 1f, elapsed / BoringRigLayout.BoxSeconds);
+                if (cinematic != null) cinematic.SetTime(BoringRigLayout.DrillSeconds + BoringRigLayout.PullSeconds + elapsed);
                 core.transform.SetPositionAndRotation(
                     BoringRigLayout.CoreTransferPoint(from, to, t), Quaternion.Slerp(Quaternion.identity, lying, t));
                 rig.SetHeadRetract(1f - t);
@@ -658,7 +668,14 @@ public class DrillTower : MonoBehaviour
         }
         else
         {
-            yield return new WaitForSeconds(hoistSeconds + BoringRigLayout.BoxSeconds);
+            // 没切出岩芯：等同样长的时间，演出镜头照常走完
+            elapsed = 0f;
+            while (elapsed < hoistSeconds + BoringRigLayout.BoxSeconds)
+            {
+                if (cinematic != null) cinematic.SetTime(BoringRigLayout.DrillSeconds + liftSeconds + elapsed);
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
         }
 
         rig.SetHeadRetract(0f);

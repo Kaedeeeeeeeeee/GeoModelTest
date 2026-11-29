@@ -34,9 +34,11 @@ namespace StorySystem
 
         /// <summary>
         /// 剧情协程已经启动、对话框正在显示，或对话刚关闭的保护帧内，都阻止游戏操作。
+        /// 现场的镜头演出（钻探）进行中也一样：工具、轮盘、对话、提示都按剧情播放处理。
         /// </summary>
         public static bool IsStoryPlaybackActive =>
-            (_instance != null && _instance._isRunningCinematic) || SubtitleUI.IsPlayerInputBlocked;
+            (_instance != null && _instance._isRunningCinematic) || SubtitleUI.IsPlayerInputBlocked ||
+            Core.CinematicState.IsPlaying;
 
         public static bool HasFinishedLabIntroduction =>
             _instance != null && _instance.HasFlag("story.lab.intro");

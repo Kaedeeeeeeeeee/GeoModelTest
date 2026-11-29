@@ -4475,6 +4475,18 @@
     {
       "key": "drill_tower.gauge.depth",
       "value": "深度 {0:0.0} m"
+    },
+    {
+      "key": "drill_tower.cinematic.drilling",
+      "value": "钻进：钻杆旋转，一层层向地下钻"
+    },
+    {
+      "key": "drill_tower.cinematic.hoist",
+      "value": "提钻：把保留着地层原样的岩芯取出来"
+    },
+    {
+      "key": "drill_tower.cinematic.box",
+      "value": "岩芯箱：把岩芯按深度顺序摆好"
     }
   ]
 }

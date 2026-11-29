@@ -4475,6 +4475,18 @@
     {
       "key": "drill_tower.gauge.depth",
       "value": "Depth {0:0.0} m"
+    },
+    {
+      "key": "drill_tower.cinematic.drilling",
+      "value": "Drilling: the turning rod cuts down through the layers"
+    },
+    {
+      "key": "drill_tower.cinematic.hoist",
+      "value": "Pulling: the core comes up with its layers intact"
+    },
+    {
+      "key": "drill_tower.cinematic.box",
+      "value": "Core box: cores are laid out in order of depth"
     }
   ]
 }
