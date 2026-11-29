@@ -82,7 +82,14 @@ Shader "GeoModel/FieldGroundCover"
             v2f vert (appdata v)
             {
                 v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
+                // The strata are drawn by another shader, and WebGL does not promise that two shaders put
+                // the same vertex at exactly the same depth: with one offset unit most of the grass lost
+                // the depth test at flat viewing angles. Moving it 0.02 % towards the eye keeps every point
+                // at the same place on the screen, and unlike a slope factor the gap stays small for
+                // surfaces seen edge-on (4 mm at 20 m). Do not raise it: at 0.1 % buried contact faces
+                // showed as thin grass lines and the footpath, lifted only 5 cm, was covered in far views.
+                float3 viewPos = UnityObjectToViewPos(v.vertex.xyz);
+                o.pos = mul(UNITY_MATRIX_P, float4(viewPos * 0.9998, 1.0));
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.worldNormal = UnityObjectToWorldNormal(v.normal);
                 o.ambient = ShadeSH9(half4(o.worldNormal, 1));
