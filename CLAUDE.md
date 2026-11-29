@@ -278,7 +278,7 @@ All tools feature:
 - **DrillCinematic.cs / DrillCinematicPlan.cs** (`Assets/Scripts/FieldTools/`): every staged drilling cycle plays as a 4-shot camera sequence (whole rig → hole close-up → core hoist → core box), about 7 s, never skippable (user decision 2026-11-29).
 - The player's own camera is detached and moved (no second camera); it starts from and returns to the player's eyes. Shot positions are tower-local and mirrored to the player's side; they are lifted above terrain and pulled in front of obstacles.
 - While it plays: `Core.CinematicState.IsPlaying` is true, which is folded into `GameInputState.GameplayBlocked` and `StoryDirector.IsStoryPlaybackActive` (movement, tools, wheel, prompts, NPC talk all locked; time keeps running, cursor untouched).
-- HUD: every root screen-space canvas is disabled except those in `DrillCinematicPlan.KeptCanvases` (depth gauge, letterbox bars, toast, subtitles); a one-line caption per step sits in the lower bar (`drill_tower.cinematic.*`). New HUD canvases are hidden automatically; add a name to `KeptCanvases` only if it must stay visible.
+- HUD: every root screen-space canvas is disabled except those in `DrillCinematicPlan.KeptCanvases` (depth gauge, letterbox bars, subtitles); toasts wait and show afterwards; the depth gauge moves to `DrillDepthGauge.CinematicAnchors`; a one-line caption per step sits in the lower bar (`drill_tower.cinematic.*`). New HUD canvases are hidden automatically; add a name to `KeptCanvases` only if it must stay visible.
 - Opening a modal (e.g. ESC settings) ends the sequence early and hands everything back; drilling itself continues.
 - `DrillCinematic.Enabled = false` turns the sequence off (tests/tools).
 

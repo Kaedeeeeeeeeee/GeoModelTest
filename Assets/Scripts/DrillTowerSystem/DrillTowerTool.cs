@@ -602,7 +602,11 @@ public class DrillTower : MonoBehaviour
                 // 孔口冒出当前地层颜色的岩屑
                 nextCuttings += 0.12f;
                 Material cuttings = segment >= 0 ? layerMaterials[segment] : null;
-                DebrisBurst.Emit(rig.HoleWorldPosition + Vector3.up * 0.05f, Vector3.up, cuttings, 2, 1.3f, 0.028f, 0.55f);
+                // 演出的孔口特写里岩屑要看得清颜色，所以更大、更多一些
+                bool closeUp = cinematic != null && cinematic.IsActive;
+                DebrisBurst.Emit(rig.HoleWorldPosition + Vector3.up * 0.05f, Vector3.up, cuttings,
+                    closeUp ? DrillCinematicPlan.CloseUpCuttings : 2, closeUp ? 1.7f : 1.3f,
+                    closeUp ? DrillCinematicPlan.CloseUpCuttingSize : 0.028f, closeUp ? 0.75f : 0.55f);
             }
 
             elapsed += Time.deltaTime;

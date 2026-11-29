@@ -26,11 +26,18 @@ public static class DrillCinematicPlan
     public const float TotalSeconds = BoringRigLayout.CycleSeconds + OutroSeconds;
     public const float BarSeconds = 0.3f;
 
-    /// <summary>Screen-space canvases that stay visible during the sequence; every other HUD is hidden.</summary>
+    /// <summary>Cuttings thrown up at the hole per burst, and their size in metres, while the close-up plays.</summary>
+    public const int CloseUpCuttings = 5;
+    public const float CloseUpCuttingSize = 0.055f;
+
+    /// <summary>
+    /// Screen-space canvases that stay visible during the sequence; every other HUD is hidden.
+    /// Toasts are hidden too: <see cref="UISystem.GameToast"/> waits and shows them afterwards.
+    /// </summary>
     public const string BarCanvasName = "DrillCinematicCanvas";
     private static readonly string[] KeptCanvases =
     {
-        BarCanvasName, "DrillDepthGaugeCanvas", "GameToastCanvas", "SubtitleCanvas"
+        BarCanvasName, "DrillDepthGaugeCanvas", "SubtitleCanvas"
     };
 
     public struct Shot
@@ -97,31 +104,31 @@ public static class DrillCinematicPlan
         switch (shot)
         {
             case WideShot:
-                // The whole rig with the core box beside it, drifting slowly closer.
-                result.FromPosition = new Vector3(2.0f, 1.8f, s * 5.6f);
-                result.ToPosition = new Vector3(1.8f, 1.7f, s * 5.1f);
-                result.FromFocus = result.ToFocus = new Vector3(0.55f, 1.5f, 0f);
+                // The whole rig with the core box beside it, drifting slowly closer; high enough to see over nearby slopes.
+                result.FromPosition = new Vector3(1.1f, 2.15f, s * 5.0f);
+                result.ToPosition = new Vector3(1.0f, 2.1f, s * 4.6f);
+                result.FromFocus = result.ToFocus = new Vector3(0.75f, 1.45f, 0f);
                 break;
             case HoleShot:
-                // Low, close to the hole: the turning rod going down and the cuttings of each layer.
-                result.FromPosition = new Vector3(1.15f, 0.75f, s * 1.55f);
-                result.ToPosition = new Vector3(0.85f, 0.6f, s * 1.25f);
-                result.FromFocus = new Vector3(0f, 0.5f, 0f);
-                result.ToFocus = new Vector3(0f, 0.42f, 0f);
+                // Close to the hole, looking down over the skid frame: the turning rod going down and the cuttings of each layer.
+                result.FromPosition = new Vector3(0.95f, 1.15f, s * 1.55f);
+                result.ToPosition = new Vector3(0.75f, 1.0f, s * 1.3f);
+                result.FromFocus = new Vector3(0f, 0.42f, 0f);
+                result.ToFocus = new Vector3(0f, 0.35f, 0f);
                 break;
             case HoistShot:
                 // The core is pulled out of the hole and hangs under the swivel.
-                result.FromPosition = new Vector3(2.3f, 1.1f, s * 3.1f);
-                result.ToPosition = new Vector3(2.2f, 1.35f, s * 2.9f);
-                result.FromFocus = new Vector3(0f, 1.0f, 0f);
-                result.ToFocus = new Vector3(0.1f, 1.45f, 0f);
+                result.FromPosition = new Vector3(1.55f, 1.15f, s * 3.95f);
+                result.ToPosition = new Vector3(1.4f, 1.35f, s * 3.7f);
+                result.FromFocus = new Vector3(0.25f, 1.1f, 0f);
+                result.ToFocus = new Vector3(0.25f, 1.45f, 0f);
                 break;
             default:
                 // Follows the core from the rig over to the core box and rests on the box.
                 result.MoveSeconds = BoringRigLayout.BoxSeconds;
                 result.Ease = true;
-                result.FromPosition = new Vector3(3.4f, 1.75f, s * 2.6f);
-                result.ToPosition = new Vector3(3.15f, 1.5f, s * 2.25f);
+                result.FromPosition = new Vector3(2.7f, 1.75f, s * 2.7f);
+                result.ToPosition = new Vector3(2.4f, 1.4f, s * 2.15f);
                 result.FromFocus = new Vector3(1.1f, 0.9f, 0f);
                 result.ToFocus = BoxFocus;
                 break;
@@ -169,11 +176,13 @@ public static class DrillCinematicPlan
     }
 
     /// <summary>
-    /// A narrow (upright phone) screen sees less to the sides, so the camera stands further back.
+    /// A narrow (upright phone) screen sees less to the sides, so the camera stands further back,
+    /// most of all in the opening shot, which has the widest subject (rig and core box).
     /// </summary>
-    public static float DistanceScale(float aspect)
+    public static float DistanceScale(float aspect, int shot)
     {
-        return Mathf.Lerp(1.3f, 1f, Mathf.InverseLerp(0.5f, 1.3f, aspect));
+        float narrow = shot == WideShot ? 1.5f : 1.3f;
+        return Mathf.Lerp(narrow, 1f, Mathf.InverseLerp(0.5f, 1.3f, aspect));
     }
 
     public static Vector3 ScaleFromFocus(Vector3 position, Vector3 focus, float scale)

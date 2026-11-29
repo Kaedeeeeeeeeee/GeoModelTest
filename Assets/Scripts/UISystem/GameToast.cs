@@ -87,6 +87,12 @@ namespace UISystem
         private void Update()
         {
             if (_toast == null || !_toast.activeSelf) return;
+            if (Core.CinematicState.IsPlaying)
+            {
+                // The HUD is hidden during a camera sequence; the toast keeps its remaining time for afterwards.
+                _shownAt += Time.unscaledDeltaTime;
+                return;
+            }
             float age = Time.unscaledTime - _shownAt;
             _group.alpha = Mathf.Clamp01((_duration - age) / FadeOut);
             if (age >= _duration) _toast.SetActive(false);

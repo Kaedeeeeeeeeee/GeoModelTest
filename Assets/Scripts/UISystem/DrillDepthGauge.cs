@@ -163,14 +163,35 @@ namespace UISystem
             }
         }
 
+        /// <summary>
+        /// Screen region of the gauge during the drilling camera sequence. The rest of the HUD is hidden
+        /// then, so the gauge moves out of the picture: to the left edge on a wide screen and to the
+        /// lower-left corner (over the ground in front of the rig) on an upright phone.
+        /// </summary>
+        public static void CinematicAnchors(bool portrait, out Vector2 min, out Vector2 max)
+        {
+            if (portrait)
+            {
+                min = new Vector2(0.03f, 0.065f);
+                max = new Vector2(0.24f, 0.33f);
+            }
+            else
+            {
+                LayoutAnchors(false, false, out min, out max);
+            }
+        }
+
         private void ApplyLayout()
         {
             bool touch = FirstControlGuide.UsesTouch();
             bool portrait = Screen.height > Screen.width;
-            int layout = (touch ? 2 : 0) + (portrait ? 1 : 0);
+            bool cinematic = Core.CinematicState.IsPlaying;
+            int layout = (touch ? 2 : 0) + (portrait ? 1 : 0) + (cinematic ? 4 : 0);
             if (layout == _layout || _panel == null) return;
             _layout = layout;
-            LayoutAnchors(touch, portrait, out Vector2 min, out Vector2 max);
+            Vector2 min, max;
+            if (cinematic) CinematicAnchors(portrait, out min, out max);
+            else LayoutAnchors(touch, portrait, out min, out max);
             _panel.anchorMin = min;
             _panel.anchorMax = max;
             _panel.offsetMin = _panel.offsetMax = Vector2.zero;

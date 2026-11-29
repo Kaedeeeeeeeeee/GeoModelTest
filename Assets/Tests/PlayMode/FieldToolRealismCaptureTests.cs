@@ -193,6 +193,7 @@ public class FieldToolRealismCaptureTests
         var eyeParent = eye.parent;
         Vector3 eyeLocalPosition = eye.localPosition;
         Quaternion eyeLocalRotation = eye.localRotation;
+        GivePlayerControl();
         yield return Press(Key.F);
         Assert.IsTrue((bool)Get(tower, "isDrilling"), "F starts drilling.");
         var cinematic = tower.GetComponent(T("DrillCinematic"));
@@ -260,6 +261,7 @@ public class FieldToolRealismCaptureTests
             int index = (int)Get(tower, "currentDrillCount");
             PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
             yield return Frames(4);
+            GivePlayerControl();
             Call(tower, "StartDrilling");
             var phoneCinematic = tower.GetComponent(T("DrillCinematic"));
             Note("mobile." + tag + ".screen", Screen.width + "x" + Screen.height);
@@ -295,6 +297,7 @@ public class FieldToolRealismCaptureTests
         while ((bool)Call(tower, "CanDrill"))
         {
             PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
+            GivePlayerControl();
             Call(tower, "StartDrilling");
             yield return WaitForDrill(tower);
         }
@@ -536,6 +539,17 @@ public class FieldToolRealismCaptureTests
         Camera.main.transform.LookAt(lookAt);
         if (controller != null) controller.enabled = true;
         Physics.SyncTransforms();
+    }
+
+    /// <summary>
+    /// PlacePlayer switches the player script off to hold the pose, but the drilling sequence only starts for a
+    /// player in control. Mouse look stays off so the placed view is kept until the sequence takes the camera.
+    /// </summary>
+    private void GivePlayerControl()
+    {
+        var player = Player();
+        Set(player, "enableMouseLook", false);
+        ((Behaviour)player).enabled = true;
     }
 
     private static Rect ScreenRect(RectTransform rect)

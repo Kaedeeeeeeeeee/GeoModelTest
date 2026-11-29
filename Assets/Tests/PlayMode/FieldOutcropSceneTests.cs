@@ -308,7 +308,12 @@ public class FieldOutcropSceneTests
         Quaternion eyeLocalRotation = drillCamera.transform.localRotation;
         CursorLockMode cursorBefore = Cursor.lockState;
         Assert.IsNotEmpty(hudBefore, "The field HUD is on screen before drilling.");
+        // The walk drives the CharacterController itself with the player script off. The sequence only starts
+        // for a player in control, as in the game, so the script is on for the frame that starts drilling.
+        var playerBehaviour = (Behaviour)player;
+        playerBehaviour.enabled = true;
         Call(tower, "StartDrilling");
+        playerBehaviour.enabled = false;
         var cinematic = tower.GetComponent(T("DrillCinematic"));
         Assert.IsNotNull(cinematic, "Drilling starts its camera sequence.");
         Assert.IsTrue((bool)Prop(cinematic, "IsActive"));

@@ -164,14 +164,30 @@ public class DrillCinematicTests
         }
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DepthGauge_ShouldMoveToTheEdgeOfThePictureDuringTheSequence(bool portrait)
+    {
+        float bar = F("BarHeight", portrait ? 390f / 844f : 16f / 9f);
+        object[] args = { portrait, null, null };
+        BackendTestReflection.InvokeStatic(T("UISystem.DrillDepthGauge"), "CinematicAnchors", args);
+        Vector2 min = (Vector2)args[1], max = (Vector2)args[2];
+        Assert.GreaterOrEqual(min.y, bar, "Clear of the lower bar and its caption.");
+        Assert.LessOrEqual(max.y, 1f - bar);
+        Assert.Less(max.x, 0.25f, "Kept to the left edge, away from the rig in the middle.");
+        Assert.Greater(max.x - min.x, 0.09f);
+        Assert.Greater(max.y - min.y, 0.25f, "Still tall enough to read the layers.");
+        if (portrait) Assert.Less(max.y, 0.35f, "On an upright phone it sits over the ground, below the rig.");
+    }
+
     [Test]
     public void Hud_ShouldBeHiddenExceptTheDepthGauge()
     {
-        foreach (string kept in new[] { "DrillDepthGaugeCanvas", "DrillCinematicCanvas", "GameToastCanvas" })
+        foreach (string kept in new[] { "DrillDepthGaugeCanvas", "DrillCinematicCanvas" })
             Assert.IsTrue((bool)Static("KeepsCanvas", kept), kept + " stays visible.");
         foreach (string hidden in new[]
                  {
-                     "QuestUICanvas", "CurrentToolCanvas", "CollectionGuidanceCanvas", "MobileControlsCanvas",
+                     "GameToastCanvas", "QuestUICanvas", "CurrentToolCanvas", "CollectionGuidanceCanvas", "MobileControlsCanvas",
                      "DrillTowerInteractionCanvas", "QuestNpcMarker", "ControlGuideAccess", "InventoryUICanvas"
                  })
             Assert.IsFalse((bool)Static("KeepsCanvas", hidden), hidden + " is hidden.");
@@ -181,11 +197,16 @@ public class DrillCinematicTests
     [Test]
     public void NarrowScreen_ShouldPlaceTheCameraFurtherBack()
     {
-        Assert.AreEqual(1f, F("DistanceScale", 16f / 9f), 0.0001f);
-        Assert.AreEqual(1f, F("DistanceScale", 844f / 390f), 0.0001f);
-        float portrait = F("DistanceScale", 390f / 844f);
-        Assert.Greater(portrait, 1.2f);
-        Assert.LessOrEqual(portrait, 1.3001f);
+        for (int shot = 0; shot < ShotCount; shot++)
+        {
+            Assert.AreEqual(1f, F("DistanceScale", 16f / 9f, shot), 0.0001f);
+            Assert.AreEqual(1f, F("DistanceScale", 844f / 390f, shot), 0.0001f);
+            float portrait = F("DistanceScale", 390f / 844f, shot);
+            Assert.Greater(portrait, 1.2f);
+            Assert.LessOrEqual(portrait, 1.5001f);
+        }
+        Assert.Greater(F("DistanceScale", 390f / 844f, 0), F("DistanceScale", 390f / 844f, 1),
+            "The opening shot has the widest subject, so it steps back the most.");
 
         Vector3 scaled = (Vector3)Static("ScaleFromFocus", new Vector3(0f, 1f, -4f), new Vector3(0f, 1f, 0f), 1.25f);
         Assert.AreEqual(-5f, scaled.z, 0.0001f);

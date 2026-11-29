@@ -170,9 +170,9 @@ public class DrillCinematic : MonoBehaviour
     private void PlanShots(Vector3 playerPosition, float aspect, CoreBox box)
     {
         float side = DrillCinematicPlan.SideOf(transform.InverseTransformPoint(playerPosition).z);
-        float scale = DrillCinematicPlan.DistanceScale(aspect);
         for (int i = 0; i < shots.Length; i++)
         {
+            float scale = DrillCinematicPlan.DistanceScale(aspect, i);
             DrillCinematicPlan.Shot local = DrillCinematicPlan.GetShot(i, side);
             DrillCinematicPlan.Shot world = local;
             // The core box sits on its own patch of ground, which can be higher or lower than the rig.
