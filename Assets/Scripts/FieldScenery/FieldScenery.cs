@@ -194,9 +194,32 @@ public class FieldScenery : MonoBehaviour
         }
     }
 
+    // Bare outcrop radii around the sampling sites (grass fades back in between the two radii).
+    public const float HammerBareRadius = 3.5f, HammerBareFade = 6f;
+    public const float DrillBareRadius = 3f, DrillBareFade = 5.5f;
+
+    /// <summary>Tells the grass coat where the sampling sites are, so they stay bare outcrops (露頭).</summary>
+    private void SetBareSpots()
+    {
+        Vector2[] targets = ResolveHammerTargets();
+        var spots = new Vector4[4];
+        for (int i = 0; i < 3 && i < targets.Length; i++)
+        {
+            // Centred between the foot and the struck face, so both are bare.
+            Vector2 centre = i < FieldSceneryRoute.HammerFacePoints.Length
+                ? (targets[i] + FieldSceneryRoute.HammerFacePoints[i]) * 0.5f
+                : targets[i];
+            spots[i] = new Vector4(centre.x, centre.y, HammerBareRadius, HammerBareFade);
+        }
+        Vector3 drill = FieldSiteLayout.DrillPosition;
+        spots[3] = new Vector4(drill.x, drill.z, DrillBareRadius, DrillBareFade);
+        for (int i = 0; i < spots.Length; i++) _coverMaterial.SetVector("_Bare" + i, spots[i]);
+    }
+
     private void ApplyGroundCover()
     {
         if (_coverMaterial == null) return;
+        SetBareSpots();
         foreach (GeologyLayer layer in _strata)
         {
             var renderer = layer.GetComponent<MeshRenderer>();
@@ -264,9 +287,10 @@ public class FieldScenery : MonoBehaviour
 
         // Clear zones: keep the cliffs in view and the tool footprints free.
         _anchors.Add(new Anchor(arrival, 7f, 3.5f, 1.0f, 2f));
-        _anchors.Add(new Anchor(drill, 9f, 5.5f, 3.2f, 4f));
-        foreach (Vector2 t in targets) _anchors.Add(new Anchor(t, 10f, 4.5f, 1.0f, 2.5f));
-        foreach (Vector2 f in FieldSceneryRoute.HammerFacePoints) _anchors.Add(new Anchor(f, 10f, 4.5f, 1.0f, 2.5f));
+        // The sampling sites are bare outcrops (no grass coat, no tufts or bushes) out to the fade radius.
+        _anchors.Add(new Anchor(drill, 9f, DrillBareFade, DrillBareFade, 4f));
+        foreach (Vector2 t in targets) _anchors.Add(new Anchor(t, 10f, HammerBareFade, HammerBareFade, 2.5f));
+        foreach (Vector2 f in FieldSceneryRoute.HammerFacePoints) _anchors.Add(new Anchor(f, 10f, HammerBareFade, HammerBareFade, 2.5f));
 
         // ---- 4. props (placed first so vegetation keeps clear of them)
         var fixedBuilder = new FieldMeshBuilder();

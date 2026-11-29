@@ -17,6 +17,11 @@ Shader "GeoModel/FieldGroundCover"
         _OutcropAngle ("Outcrop Angle (bare rock above)", Range(1, 90)) = 32
         _NoiseScale ("Patch Noise Scale (1/m)", Float) = 0.11
         _Coverage ("Overall Coverage", Range(0, 1)) = 1
+        // Bare outcrops around the sampling sites: (centre x, centre z, bare radius, fade-out radius).
+        _Bare0 ("Bare Spot 0", Vector) = (0, 0, 0, 0)
+        _Bare1 ("Bare Spot 1", Vector) = (0, 0, 0, 0)
+        _Bare2 ("Bare Spot 2", Vector) = (0, 0, 0, 0)
+        _Bare3 ("Bare Spot 3", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -50,6 +55,14 @@ Shader "GeoModel/FieldGroundCover"
             float _OutcropAngle;
             float _NoiseScale;
             float _Coverage;
+            float4 _Bare0, _Bare1, _Bare2, _Bare3;
+
+            float bareFactor(float2 xz, float4 spot)
+            {
+                // 0 inside the bare radius, 1 beyond the fade-out radius; spots with no radius are ignored.
+                if (spot.w <= 0.0) return 1.0;
+                return smoothstep(spot.z, spot.w, distance(xz, spot.xy));
+            }
 
             struct appdata
             {
@@ -110,6 +123,9 @@ Shader "GeoModel/FieldGroundCover"
                 float jitter = (fine - 0.5) * 6.0;
                 float cover = 1.0 - smoothstep(_CoveredAngle + jitter, _OutcropAngle + jitter, slope);
                 cover *= _Coverage;
+                // Sampling sites are outcrops (露頭): no grass there, whatever the slope.
+                float2 xz = i.worldPos.xz + (fine - 0.5) * 0.8;
+                cover *= bareFactor(xz, _Bare0) * bareFactor(xz, _Bare1) * bareFactor(xz, _Bare2) * bareFactor(xz, _Bare3);
                 if (n.y <= 0.0) cover = 0.0;
 
                 fixed3 albedo = lerp(_GrassColor.rgb, _GrassColorDry.rgb, smoothstep(0.35, 0.85, broad));
