@@ -1,27 +1,27 @@
 {
-  "version": "2026.11.28-field-tool-realism",
-  "gameVersion": "2026.11.28-field-tool-realism",
+  "version": "2026.11.29-field-scenery-cinematics",
+  "gameVersion": "2026.11.29-field-scenery-cinematics",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-11-28T13:39:00.226Z",
-  "sourceCommit": "7b3e3f3bda441cec49d52c3f3662b5b9c767d55a",
+  "builtAt": "2026-11-29T05:34:23.805Z",
+  "sourceCommit": "d815e4a507e9a1325fac43fa15fc22bdaa564398",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 124164319,
-      "sha256": "0ecb08516e70821858b250fa6fc18082cf0371e353361fbd9a021f9692ed8949"
+      "bytes": 124371937,
+      "sha256": "347099b8b0d0f3a333c6558a3ab2b7d6de843b1c0a59a6411034f80cf8b58448"
     },
     "Build/WebGL.framework.js.unityweb": {
-      "bytes": 97375,
-      "sha256": "514a8ec6e99ee463b35f0566cf270981ca2048e1145bfb62b7c93176d563f1e5"
+      "bytes": 97412,
+      "sha256": "96a16743458b93a0b6098680eca7376a3403d806a9c7242646af79bba9d0569b"
     },
     "Build/WebGL.loader.js": {
       "bytes": 47338,
-      "sha256": "8b2598b6ea8b04499c93296fd68d7b7da1f0eb17fe3c79891b140566a7a8bf73"
+      "sha256": "c2e3bcb8e0371f7a269197f90f4880e362df70ad31f6078463c81d5d3cf114a1"
     },
     "Build/WebGL.wasm.unityweb": {
-      "bytes": 12165399,
-      "sha256": "6ea29f92ea40a63191a2a293870fd2f972e87e9d9d50d10f4fe600ee8b095c70"
+      "bytes": 12203132,
+      "sha256": "e7f03e57b313fbc066ee6dab0e56457570db51160a32f3c9d3cd60f26f823dda"
     }
   },
   "webAssets": {
@@ -42,8 +42,8 @@
       "sha256": "9833c5a1676a83f8e4f1038da354a0c3be0548b406fb4898adf48ea8eadc9c22"
     },
     "index.html": {
-      "bytes": 10205,
-      "sha256": "7c90dc38f626d84ceb3a9f415ab8f55af5a7513d9e8cfd6d2cb46a85a837d8c1"
+      "bytes": 10211,
+      "sha256": "b1274cc7195d4ce1ace5ca73f4b5c930a95389c32c32a8eb6aa9e79de868208d"
     }
   },
   "surveyAssets": {
