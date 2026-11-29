@@ -216,8 +216,9 @@ namespace StorySystem
             glowRect.pivot = new Vector2(0.5f, 0.5f);
             glowRect.sizeDelta = new Vector2(1080f, 1080f);
             glowRect.localScale = Vector3.one * 0.15f;
-            // Draw the glow above the white layer so its warm tint reads during the reveal.
-            glowGo.transform.SetAsLastSibling();
+            // Keep the glow below the white layer: its warm tint and gradient banding must not show
+            // on the covered screen, or pop to pure white when the reveal clears the glow.
+            glowGo.transform.SetSiblingIndex(white.transform.GetSiblingIndex());
 
             canvasGo.SetActive(false);
         }
