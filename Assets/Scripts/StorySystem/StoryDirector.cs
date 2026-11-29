@@ -289,7 +289,10 @@ namespace StorySystem
                 lines, 0.6f, () => EarthquakeTransitionEffect.Instance.PlayWhiteOut()));
 
             SetFlag("story.main.rescue");
-            // 演出结束后，自动切换到实验室，触发第二段剧情
+            // 演出结束后，自动切换到实验室，触发第二段剧情。
+            // 白屏保持一小段再切：主摄像机此时才还原，先让它在白屏下稳定一帧以上；
+            // PlayMode 测试也依赖这段间隔，在教室被隐藏前确认新游戏的教室入口。
+            yield return new WaitForSeconds(0.35f);
             if (enableDebugLog) Debug.Log("[StoryDirector] 切换到 Laboratory Scene 以进入第二段剧情");
             SwitchToLaboratoryScene();
 
