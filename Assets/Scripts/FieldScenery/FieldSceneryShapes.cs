@@ -22,7 +22,7 @@ public static class FieldSceneryShapes
 
     // ---------------------------------------------------------------- vegetation
 
-    /// <summary>Grass tuft: 5–7 blades, about 6 triangles, occasionally with small flowers. Needs Cull Off.</summary>
+    /// <summary>Grass tuft: 5–7 blades, about 6 triangles. Needs Cull Off.</summary>
     public static void GrassTuft(FieldMeshBuilder b, Vector3 ground, System.Random rng)
     {
         Color baseColor = Vary(new Color(0.22f, 0.36f, 0.13f), rng, 0.15f);
@@ -40,32 +40,24 @@ public static class FieldSceneryShapes
             Vector3 tip = root + Vector3.up * h + dir * h * Range(rng, 0.25f, 0.55f);
             b.Triangle(root - side * width, tip, root + side * width, baseColor, tipColor, baseColor, Vector3.up);
         }
-
-        if (rng.NextDouble() < 0.12)
-        {
-            Color[] petals = { new Color(0.97f, 0.88f, 0.30f), new Color(0.95f, 0.95f, 0.92f), new Color(0.78f, 0.62f, 0.90f) };
-            Color petal = petals[rng.Next(petals.Length)];
-            for (int i = 0; i < 2; i++)
-            {
-                Vector3 head = ground + new Vector3(Range(rng, -0.08f, 0.08f), height * Range(rng, 0.8f, 1.05f), Range(rng, -0.08f, 0.08f));
-                const float s = 0.045f;
-                b.Triangle(head + new Vector3(-s, 0f, -s), head + new Vector3(0f, 0.01f, s), head + new Vector3(s, 0f, -s), petal, petal, petal, Vector3.up);
-            }
-        }
     }
 
     /// <summary>Bush: one or two lumpy blobs, 32–64 triangles.</summary>
+    /// <param name="ground">Lowest ground point under the bush, so no side floats on a slope.</param>
     public static void Bush(FieldMeshBuilder b, Vector3 ground, System.Random rng)
     {
         Color leaf = Vary(new Color(0.24f, 0.42f, 0.17f), rng, 0.18f);
         float r = Range(rng, 0.45f, 0.85f);
-        Matrix4x4 m = Place(ground + Vector3.up * (r * 0.45f), Range(rng, 0f, 360f));
-        b.Blob(m, new Vector3(r, r * Range(rng, 0.6f, 0.8f), r * Range(rng, 0.8f, 1.1f)), leaf, rng, 0.18f);
+        float h = r * Range(rng, 0.6f, 0.8f);
+        // Sunk by a third of its height: reads as a shrub growing out of the ground, not a ball on it.
+        Matrix4x4 m = Place(ground + Vector3.up * (h * 0.6f), Range(rng, 0f, 360f));
+        b.Blob(m, new Vector3(r, h, r * Range(rng, 0.8f, 1.1f)), leaf, rng, 0.15f, leaf * 0.9f);
         if (rng.NextDouble() < 0.5)
         {
             Matrix4x4 m2 = Place(ground + new Vector3(Range(rng, -0.5f, 0.5f), r * 0.35f, Range(rng, -0.5f, 0.5f)), Range(rng, 0f, 360f));
             float r2 = r * Range(rng, 0.55f, 0.8f);
-            b.Blob(m2, new Vector3(r2, r2 * 0.75f, r2), Vary(leaf, rng, 0.1f), rng, 0.2f);
+            Color leaf2 = Vary(leaf, rng, 0.1f);
+            b.Blob(m2, new Vector3(r2, r2 * 0.75f, r2), leaf2, rng, 0.15f, leaf2 * 0.9f);
         }
     }
 
@@ -152,7 +144,7 @@ public static class FieldSceneryShapes
         Matrix4x4 m = Place(ground - Vector3.up * 0.1f, yaw);
         b.Box(m, new Vector3(0f, 0.55f, 0f), new Vector3(0.06f, 1.1f, 0.06f), Wood);
         b.Box(m, new Vector3(0f, 1.05f, 0f), new Vector3(0.065f, 0.1f, 0.065f), new Color(0.85f, 0.15f, 0.15f));
-        Color pink = new Color(0.98f, 0.38f, 0.62f);
+        Color pink = new Color(0.92f, 0.16f, 0.45f); // survey-tape magenta
         Vector3 a = m.MultiplyPoint3x4(new Vector3(0.03f, 0.98f, 0f));
         Vector3 c = m.MultiplyPoint3x4(new Vector3(0.03f, 0.92f, 0f));
         Vector3 tail1 = m.MultiplyPoint3x4(new Vector3(0.32f, 0.86f, 0.06f));
@@ -169,8 +161,8 @@ public static class FieldSceneryShapes
     public static void Tent(FieldMeshBuilder b, Vector3 ground, float yaw)
     {
         Matrix4x4 m = Place(ground - Vector3.up * 0.05f, yaw);
-        Color fly = new Color(0.20f, 0.52f, 0.78f);
-        Color flyDark = new Color(0.15f, 0.40f, 0.62f);
+        Color fly = new Color(0.24f, 0.43f, 0.62f);
+        Color flyDark = new Color(0.18f, 0.33f, 0.50f);
         Color door = new Color(0.10f, 0.14f, 0.20f);
         float w = 0.95f, h = 1.25f, l = 1.1f;
         Vector3 P(float x, float y, float z) => m.MultiplyPoint3x4(new Vector3(x, y, z));
@@ -189,7 +181,7 @@ public static class FieldSceneryShapes
     public static void FieldTable(FieldMeshBuilder b, Vector3 ground, float yaw)
     {
         Matrix4x4 m = Place(ground, yaw);
-        b.Box(m, new Vector3(0f, 0.7f, 0f), new Vector3(1.2f, 0.04f, 0.6f), White * 0.95f);
+        b.Box(m, new Vector3(0f, 0.7f, 0f), new Vector3(1.2f, 0.04f, 0.6f), new Color(0.74f, 0.74f, 0.70f));
         for (int sx = -1; sx <= 1; sx += 2)
         for (int sz = -1; sz <= 1; sz += 2)
             b.Box(m, new Vector3(sx * 0.55f, 0.34f, sz * 0.25f), new Vector3(0.03f, 0.68f, 0.03f), Metal);
@@ -210,7 +202,7 @@ public static class FieldSceneryShapes
     /// </summary>
     public static void RouteBoard(FieldMeshBuilder b, Vector3 ground, float yaw, Color[] stripes)
     {
-        Matrix4x4 m = Place(ground - Vector3.up * 0.1f, yaw);
+        Matrix4x4 m = Matrix4x4.TRS(ground - Vector3.up * 0.1f, Quaternion.Euler(0f, yaw, 0f), Vector3.one * 0.8f);
         b.Box(m, new Vector3(-0.55f, 0.75f, 0f), new Vector3(0.09f, 1.5f, 0.09f), WoodDark);
         b.Box(m, new Vector3(0.55f, 0.75f, 0f), new Vector3(0.09f, 1.5f, 0.09f), WoodDark);
         b.Box(m, new Vector3(0f, 1.2f, -0.02f), new Vector3(1.3f, 0.75f, 0.04f), Wood);

@@ -164,7 +164,7 @@ public class FieldSceneryTests
             ("02-arrival-look-back", arrival + Vector3.up * 1.6f + forward * 4f, arrival - forward * 8f),
             ("03-site-a", InFrontOfFace(targets[0].position, FieldSiteTestData.HammerFacePoints[0], 6f), FieldSiteTestData.HammerFacePoints[0]),
             ("04-site-b-and-drill", drill + new Vector3(-9f, 5f, -9f), drill),
-            ("05-site-c", InFrontOfFace(targets[2].position, FieldSiteTestData.HammerFacePoints[2], 7f), FieldSiteTestData.HammerFacePoints[2]),
+            ("05-site-c", InFrontOfFace(targets[2].position, FieldSiteTestData.HammerFacePoints[2], 4.5f), FieldSiteTestData.HammerFacePoints[2]),
             ("06-mountain-panorama", drill + new Vector3(-30f, 22f, 30f), drill + new Vector3(10f, 0f, -15f)),
             ("07-route-overview", arrival + new Vector3(-25f, 45f, 25f), (arrival + drill) * 0.5f),
         };

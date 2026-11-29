@@ -29,7 +29,9 @@ Shader "GeoModel/FieldGroundCover"
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
             ZTest LEqual
-            Offset -1, -1
+            // Units only: a slope factor pulls the buried contact faces between strata in front of
+            // the surface at grazing angles, which drew thin grass lines across the view.
+            Offset 0, -1
             Cull Back
 
             CGPROGRAM
@@ -117,7 +119,7 @@ Shader "GeoModel/FieldGroundCover"
 
                 // Soft (half-Lambert) light keeps the cartoon look of the field tools.
                 half ndl = dot(n, _WorldSpaceLightPos0.xyz) * 0.5 + 0.5;
-                fixed3 lit = albedo * (_LightColor0.rgb * ndl * ndl + i.ambient);
+                fixed3 lit = albedo * (_LightColor0.rgb * ndl * ndl * 0.8 + i.ambient * 0.85);
 
                 fixed4 col = fixed4(lit, saturate(cover * 1.15));
                 UNITY_APPLY_FOG(i.fogCoord, col);

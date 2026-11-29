@@ -176,8 +176,9 @@ public class FieldScenery : MonoBehaviour
             _bladeMaterial = Own(new Material(scenery) { name = "FieldScenery_Blades" });
             _bladeMaterial.SetFloat("_Cull", (float)CullMode.Off);
             _pathMaterial = Own(new Material(scenery) { name = "FieldScenery_Path" });
-            _pathMaterial.SetFloat("_OffsetFactor", -2f);
-            _pathMaterial.SetFloat("_OffsetUnits", -4f);
+            // The path is lifted 5 cm; a units-only bias is enough and cannot pull buried faces forward.
+            _pathMaterial.SetFloat("_OffsetFactor", 0f);
+            _pathMaterial.SetFloat("_OffsetUnits", -1f);
         }
 
         Shader cover = Shader.Find(GroundCoverShaderName);
@@ -314,6 +315,12 @@ public class FieldScenery : MonoBehaviour
             if (IsCleared(p, a => a.Bushes)) continue;
             if (++rays % RaysPerFrame == 0) yield return null;
             if (!Ground(p, out Vector3 ground, out Vector3 normal) || Coverage(normal) < 0.6f) continue;
+            // Rest on the lowest of the ground around it, so the downhill side does not float.
+            foreach (Vector2 o in BushFootprint)
+            {
+                if (Ground(p + o, out Vector3 around, out _)) ground.y = Mathf.Min(ground.y, around.y);
+            }
+            rays += BushFootprint.Length;
             FieldSceneryShapes.Bush(Builder(Kind.Bushes, p), ground, rng);
         }
         foreach (Vector2 p in Grid(Expand(routeRect, 25f), 6f))
@@ -384,11 +391,11 @@ public class FieldScenery : MonoBehaviour
 
     private void BuildRouteBoard(FieldMeshBuilder b, Vector2 arrival, Vector2 forward, Vector2 right)
     {
-        Vector2 at = arrival + forward * 3f + right * 2.1f;
+        Vector2 at = arrival + forward * 5.5f + right * 2.4f;
         if (!Ground(at, out Vector3 ground, out _, true)) return;
         Vector2 toArrival = (arrival - at).normalized;
         float yaw = Mathf.Atan2(toArrival.x, toArrival.y) * Mathf.Rad2Deg;
-        FieldSceneryShapes.RouteBoard(b, ground, yaw, StrataColours(5));
+        FieldSceneryShapes.RouteBoard(b, ground, yaw, BoardStripes);
         _anchors.Add(new Anchor(at, 3f, 1.5f, 0.8f, 1.5f));
     }
 
@@ -400,9 +407,12 @@ public class FieldScenery : MonoBehaviour
             if (toFace.sqrMagnitude < 1e-4f) continue;
             toFace.Normalize();
             Vector2 side = new Vector2(toFace.y, -toFace.x);
-            foreach (float s in new[] { 1.4f, -1.4f })
+            Vector2 a = targets[i] + side * 1.4f - toFace * 0.3f;
+            Vector2 c = targets[i] - side * 1.4f - toFace * 0.3f;
+            // Off the footpath: try the side farther from the route first.
+            Vector2[] spots = DistanceToRoute(a) >= DistanceToRoute(c) ? new[] { a, c } : new[] { c, a };
+            foreach (Vector2 at in spots)
             {
-                Vector2 at = targets[i] + side * s - toFace * 0.3f;
                 if (!Ground(at, out Vector3 ground, out Vector3 normal, true) || OutcropSurface.SlopeAngle(normal) > 30f) continue;
                 FieldSceneryShapes.SurveyStake(b, ground, Mathf.Atan2(toFace.x, toFace.y) * Mathf.Rad2Deg);
                 break;
@@ -425,7 +435,7 @@ public class FieldScenery : MonoBehaviour
             samples.Add(path[path.Length - 1]);
 
             bool havePrevious = false;
-            Vector3 prevLeft = default, prevRight = default;
+            Vector3 prevLeft = default, prevCentre = default, prevRight = default;
             for (int i = 0; i < samples.Count; i++)
             {
                 Vector2 tangent = (samples[Mathf.Min(i + 1, samples.Count - 1)] - samples[Mathf.Max(i - 1, 0)]).normalized;
@@ -438,18 +448,20 @@ public class FieldScenery : MonoBehaviour
                     havePrevious = false;
                     continue;
                 }
-                // Sit the row on the highest of its three ground points so the terrain cannot poke
-                // through the middle of the path between samples.
-                float top = Mathf.Max(c.y, Mathf.Max(l.y, r.y)) + 0.05f;
-                l.y = Mathf.Max(l.y + 0.05f, top - 0.04f);
-                r.y = Mathf.Max(r.y + 0.05f, top - 0.04f);
+                // Each edge follows its own ground; the centre line rides on whichever is higher, the
+                // ground there or the mid-point of the edges, so the terrain cannot poke through.
+                l.y += 0.05f;
+                r.y += 0.05f;
+                c.y = Mathf.Max(c.y + 0.05f, (l.y + r.y) * 0.5f);
                 if (havePrevious)
                 {
                     float k = 1f + ((float)rng.NextDouble() * 2f - 1f) * 0.06f;
                     var dirt = new Color(0.52f * k, 0.42f * k, 0.30f * k);
-                    b.Quad(prevLeft, l, r, prevRight, dirt);
+                    b.Quad(prevLeft, l, c, prevCentre, dirt);
+                    b.Quad(prevCentre, c, r, prevRight, dirt);
                 }
                 prevLeft = l;
+                prevCentre = c;
                 prevRight = r;
                 havePrevious = true;
             }
@@ -469,20 +481,17 @@ public class FieldScenery : MonoBehaviour
         return result;
     }
 
-    private Color[] StrataColours(int max)
+    // A generic stratigraphic column for the route board (sand, silt, tuff, gravel, mudstone).
+    private static readonly Vector2[] BushFootprint =
     {
-        var layers = new List<GeologyLayer>(_strata);
-        // Highest stratum first, like a stratigraphic column.
-        layers.Sort((a, b) => b.GetComponent<Renderer>().bounds.max.y.CompareTo(a.GetComponent<Renderer>().bounds.max.y));
-        var colours = new List<Color>();
-        foreach (GeologyLayer layer in layers)
-        {
-            if (colours.Count >= max) break;
-            Material material = layer.GetComponent<Renderer>().sharedMaterial;
-            colours.Add(FieldToolModels.ReadColor(material, layer.layerColor));
-        }
-        return colours.ToArray();
-    }
+        new Vector2(0.6f, 0f), new Vector2(-0.6f, 0f), new Vector2(0f, 0.6f), new Vector2(0f, -0.6f)
+    };
+
+    private static readonly Color[] BoardStripes =
+    {
+        new Color(0.86f, 0.74f, 0.50f), new Color(0.66f, 0.52f, 0.36f), new Color(0.90f, 0.88f, 0.80f),
+        new Color(0.58f, 0.58f, 0.55f), new Color(0.48f, 0.38f, 0.30f)
+    };
 
     private float Coverage(Vector3 normal)
     {

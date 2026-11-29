@@ -54,7 +54,8 @@ Shader "GeoModel/FieldVertexColorLit"
                 // Lighting per vertex: the meshes are low-poly and flat-coloured, so this is enough
                 // and keeps the fragment shader to a single multiply.
                 half ndl = dot(n, _WorldSpaceLightPos0.xyz) * 0.5 + 0.5;
-                half3 light = _LightColor0.rgb * ndl * ndl + ShadeSH9(half4(n, 1));
+                // Toned down so bright vertex colours (tent, table) do not burn out in direct sun.
+                half3 light = _LightColor0.rgb * ndl * ndl * 0.75 + ShadeSH9(half4(n, 1)) * 0.85;
                 o.color = fixed4(v.color.rgb * _Tint.rgb * light, 1);
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
