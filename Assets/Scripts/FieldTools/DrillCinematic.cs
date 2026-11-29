@@ -18,7 +18,7 @@ public class DrillCinematic : MonoBehaviour
 
     private const float GroundClearance = 0.45f;
     /// <summary>Lowest the camera may come to the ground while it travels between the two ends of a shot.</summary>
-    private const float MovingClearance = 0.3f;
+    private const float MovingClearance = 0.25f;
     private const float HudSweepSeconds = 0.25f;
 
     private readonly DrillCinematicPlan.Shot[] shots = new DrillCinematicPlan.Shot[DrillCinematicPlan.ShotCount];
