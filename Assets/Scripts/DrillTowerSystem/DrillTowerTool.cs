@@ -50,6 +50,22 @@ public class DrillTowerTool : PlaceableTool
     public Material inactiveDrillMaterial; // 闲置状态材质
     
     public DrillTower placedTower; // 已放置的钻塔引用
+
+    /// <summary>
+    /// The player who carries this tool and works the rig. The tool sits on the player; in a scene
+    /// set up otherwise it is the owner of the camera the tool aims with.
+    /// </summary>
+    public FirstPersonController Operator
+    {
+        get
+        {
+            FirstPersonController player = GetComponentInParent<FirstPersonController>();
+            if (player != null) return player;
+            Camera view = GetPlayerCamera();
+            return view != null ? view.GetComponentInParent<FirstPersonController>() : null;
+        }
+    }
+
     public bool IsPlayerNearTower => placedTower != null && GetPlayerCamera() != null &&
         Vector3.Distance(GetPlayerCamera().transform.position, placedTower.transform.position) <= interactionRange;
     private MobileInputManager mobileInputManager; // 移动端输入管理器
@@ -531,7 +547,7 @@ public class DrillTower : MonoBehaviour
                 coreBox = CoreBox.Create(this, toolReference.depthPerDrill);
             }
             // 钻探演出：镜头离开玩家去拍装置，期间锁定操作并隐藏界面（拍不了时返回 null，照旧在玩家视角里进行）
-            cinematic = DrillCinematic.TryBegin(this, coreBox);
+            cinematic = DrillCinematic.TryBegin(this, coreBox, toolReference.Operator);
             // 钻进 → 提钻 → 岩芯入箱
             yield return StagedDrilling(rig, drillLoop, currentDepthStart, currentDepthEnd, cinematic);
         }

@@ -729,6 +729,7 @@ namespace WorkbenchSystem
             GameObject canvasObj = new GameObject("WorkbenchPromptCanvas");
             Canvas canvas = canvasObj.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(canvas);
             canvas.sortingOrder = 180;
 
             CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();

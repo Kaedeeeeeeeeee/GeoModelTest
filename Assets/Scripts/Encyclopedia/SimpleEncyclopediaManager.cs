@@ -256,6 +256,7 @@ namespace Encyclopedia
                 var canvasGO = new GameObject("EncyclopediaCanvas");
                 canvas = canvasGO.AddComponent<Canvas>();
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                UISystem.GameUI.RegisterScreenCanvas(canvas);
                 canvas.sortingOrder = 100;
                 
                 var scaler = canvasGO.AddComponent<CanvasScaler>();

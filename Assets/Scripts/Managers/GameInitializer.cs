@@ -176,6 +176,7 @@ public class GameInitializer : MonoBehaviour
         GameObject canvasObj = new GameObject("Collection UI Canvas");
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(canvas);
         canvas.sortingOrder = 100;
 
         // 添加CanvasScaler保证UI自适应

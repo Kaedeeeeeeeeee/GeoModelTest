@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -192,6 +194,68 @@ public class DrillCinematicTests
                  })
             Assert.IsFalse((bool)Static("KeepsCanvas", hidden), hidden + " is hidden.");
         Assert.AreEqual("DrillCinematicCanvas", (string)BackendTestReflection.GetField(Plan, "BarCanvasName"));
+    }
+
+    [Test]
+    public void ScreenCanvases_ShouldBeKnownWhileTheyExist()
+    {
+        Type ui = T("UISystem.GameUI");
+        var probe = new GameObject("ScreenCanvasProbe", typeof(Canvas));
+        try
+        {
+            Canvas canvas = probe.GetComponent<Canvas>();
+            BackendTestReflection.InvokeStatic(ui, "RegisterScreenCanvas", canvas);
+            BackendTestReflection.InvokeStatic(ui, "RegisterScreenCanvas", canvas);
+            var known = new List<Canvas>();
+            BackendTestReflection.InvokeStatic(ui, "GetScreenCanvases", known);
+            Assert.AreEqual(1, known.Count(found => found == canvas), "A canvas is registered once.");
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(probe);
+        }
+
+        var left = new List<Canvas>();
+        BackendTestReflection.InvokeStatic(ui, "GetScreenCanvases", left);
+        Assert.IsFalse(left.Any(found => found == null), "A destroyed canvas drops out of the list.");
+    }
+
+    [Test]
+    public void ScreenCanvases_BuiltByHandShouldRegisterThemselves()
+    {
+        // The sequence hides the canvases it is told about, so a script that puts a canvas on the
+        // screen has to register it (GameUI.Canvas does this for the canvases it makes).
+        string[] exempt = { "EncyclopediaDebugHelper.cs", "LocalizationDemo.cs" };
+        string scripts = Path.Combine(Application.dataPath, "Scripts");
+        foreach (string file in Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories))
+        {
+            string path = file.Replace('\\', '/');
+            if (path.Contains("/Editor/") || exempt.Contains(Path.GetFileName(path))) continue;
+            string source = File.ReadAllText(file);
+            if (!source.Contains("renderMode = RenderMode.ScreenSpaceOverlay")) continue;
+            Assert.IsTrue(source.Contains("RegisterScreenCanvas("),
+                Path.GetFileName(path) + " puts a canvas on the screen without registering it.");
+        }
+    }
+
+    [Test]
+    public void BlockedShot_ShouldStandInFrontOfWhatBlocksIt()
+    {
+        Assert.AreEqual(5f, F("ClearedDistance", 5f, 5f), 0.0001f, "A clear line of sight keeps the planned position.");
+        Assert.AreEqual(5f, F("ClearedDistance", 5f, 8f), 0.0001f);
+
+        float margin = Const("ObstacleMargin"), closest = Const("MinShotDistance");
+        Assert.AreEqual(2f - margin, F("ClearedDistance", 5f, 2f), 0.0001f);
+        // Planned 5 m back with a slope 1 m from the subject: the camera may not end up behind the slope.
+        Assert.Less(F("ClearedDistance", 5f, 1f), 1f);
+        for (float clear = 0.05f; clear < 5f; clear += 0.05f)
+        {
+            float distance = F("ClearedDistance", 5f, clear);
+            if (distance < 0f) continue;
+            Assert.LessOrEqual(distance, clear - margin + 0.0001f, "Blocked " + clear + " m out.");
+            Assert.GreaterOrEqual(distance, closest - 0.0001f);
+        }
+        Assert.Less(F("ClearedDistance", 5f, closest), 0f, "With no room left the shot is taken from the player's view.");
     }
 
     [Test]

@@ -19,12 +19,12 @@ public class DrillCinematic : MonoBehaviour
     private const float GroundClearance = 0.45f;
     /// <summary>Lowest the camera may come to the ground while it travels between the two ends of a shot.</summary>
     private const float MovingClearance = 0.3f;
-    private const float ObstacleMargin = 0.3f;
     private const float HudSweepSeconds = 0.25f;
 
     private readonly DrillCinematicPlan.Shot[] shots = new DrillCinematicPlan.Shot[DrillCinematicPlan.ShotCount];
     private readonly List<Renderer> hiddenRenderers = new List<Renderer>();
     private readonly List<Canvas> hiddenCanvases = new List<Canvas>();
+    private readonly List<Canvas> screenCanvases = new List<Canvas>();
     private Camera viewCamera;
     private Transform cameraParent;
     private Vector3 cameraLocalPosition;
@@ -46,16 +46,16 @@ public class DrillCinematic : MonoBehaviour
     public int CurrentShot => DrillCinematicPlan.ShotAt(seconds);
 
     /// <summary>
-    /// Starts the sequence for a drilling cycle on this rig. Returns null, leaving the game exactly
-    /// as it is, when the shots cannot be taken (no player camera, a vehicle or story owns the view).
+    /// Starts the sequence for a drilling cycle on this rig, seen through the camera of the player
+    /// who operates it. Returns null, leaving the game exactly as it is, when the shots cannot be
+    /// taken (no player camera, a vehicle or story owns the view).
     /// </summary>
-    public static DrillCinematic TryBegin(DrillTower tower, CoreBox box)
+    public static DrillCinematic TryBegin(DrillTower tower, CoreBox box, FirstPersonController player)
     {
         if (!Enabled || tower == null || !Application.isPlaying) return null;
         if (CinematicState.IsPlaying || GameInputState.IsModalOpen || VehicleController.Active != null ||
             StorySystem.StoryDirector.IsStoryPlaybackActive) return null;
 
-        FirstPersonController player = FindFirstObjectByType<FirstPersonController>();
         if (player == null || !player.isActiveAndEnabled) return null;
         Camera camera = player.GetComponentInChildren<Camera>();
         // The camera is moved on its own, so it has to be a child of the player, not the player itself.
@@ -195,8 +195,8 @@ public class DrillCinematic : MonoBehaviour
     }
 
     /// <summary>
-    /// Keeps a planned camera position usable on real terrain: above the ground, and pulled in
-    /// front of any slope or rock that would stand between the camera and what it looks at.
+    /// Keeps a planned camera position usable on real terrain: above the ground, and in front of
+    /// any slope or rock that would stand between the camera and what it looks at.
     /// </summary>
     private Vector3 ClearPosition(Vector3 focus, Vector3 wanted)
     {
@@ -212,7 +212,11 @@ public class DrillCinematic : MonoBehaviour
             if (hit.distance > 0.05f && hit.distance < clear && IsScenery(hit.collider)) clear = hit.distance;
         }
         if (clear >= distance) return position;
-        return LiftAboveGround(focus + direction * Mathf.Max(clear - ObstacleMargin, distance * 0.35f), GroundClearance);
+        // Something stands in the way: the camera stops short of it. With too little room left
+        // for a picture, this end of the shot is taken from where the player stands instead.
+        float room = DrillCinematicPlan.ClearedDistance(distance, clear);
+        if (room < 0f) return eyePosition;
+        return LiftAboveGround(focus + direction * room, GroundClearance);
     }
 
     private Vector3 LiftAboveGround(Vector3 position, float clearance)
@@ -296,7 +300,9 @@ public class DrillCinematic : MonoBehaviour
 
     private void HideHud()
     {
-        foreach (Canvas canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        screenCanvases.Clear();
+        UISystem.GameUI.GetScreenCanvases(screenCanvases);
+        foreach (Canvas canvas in screenCanvases)
         {
             if (!canvas.enabled || !canvas.isRootCanvas || canvas.renderMode == RenderMode.WorldSpace) continue;
             if (DrillCinematicPlan.KeepsCanvas(canvas.name)) continue;

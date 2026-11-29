@@ -30,6 +30,11 @@ public static class DrillCinematicPlan
     public const int CloseUpCuttings = 9;
     public const float CloseUpCuttingSize = 0.06f;
 
+    /// <summary>Gap kept between the camera and a slope or rock that blocks its planned position.</summary>
+    public const float ObstacleMargin = 0.3f;
+    /// <summary>Closest the camera may stand to what it looks at and still show it.</summary>
+    public const float MinShotDistance = 0.6f;
+
     /// <summary>
     /// Screen-space canvases that stay visible during the sequence; every other HUD is hidden.
     /// Toasts are hidden too: <see cref="UISystem.GameToast"/> waits and shows them afterwards.
@@ -184,6 +189,18 @@ public static class DrillCinematicPlan
     {
         float narrow = shot == WideShot ? 1.85f : shot == HoistShot ? 1.6f : 1.3f;
         return Mathf.Lerp(narrow, 1f, Mathf.InverseLerp(0.5f, 1.3f, aspect));
+    }
+
+    /// <summary>
+    /// How far from its subject the camera stands when something blocks the line of sight
+    /// <paramref name="clear"/> metres out from the subject: short of the obstruction, never behind
+    /// it. Negative when that leaves too little room for a picture.
+    /// </summary>
+    public static float ClearedDistance(float planned, float clear)
+    {
+        if (clear >= planned) return planned;
+        float room = clear - ObstacleMargin;
+        return room >= MinShotDistance ? room : -1f;
     }
 
     public static Vector3 ScaleFromFocus(Vector3 position, Vector3 focus, float scale)

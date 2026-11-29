@@ -96,6 +96,7 @@ public class EncyclopediaCanvasFixer : MonoBehaviour
         // 设置高优先级层级
         canvas.sortingOrder = targetSortingOrder;
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(canvas);
 
         // 确保GraphicRaycaster存在且启用
         var raycaster = canvas.GetComponent<GraphicRaycaster>();

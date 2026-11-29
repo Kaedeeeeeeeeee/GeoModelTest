@@ -171,6 +171,7 @@ public class PlacedSampleCollector : MonoBehaviour
         
         promptCanvas = canvasObj.AddComponent<Canvas>();
         promptCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(promptCanvas);
         promptCanvas.sortingOrder = 96; // 比普通采集提示稍高
         
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();

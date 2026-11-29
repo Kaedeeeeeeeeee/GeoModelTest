@@ -148,6 +148,7 @@ namespace SampleCuttingSystem
             GameObject canvasObj = new GameObject("CuttingUICanvas");
             Canvas newCanvas = canvasObj.AddComponent<Canvas>();
             newCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(newCanvas);
             newCanvas.sortingOrder = 50; // 低于移动端UI的100
 
             canvasObj.AddComponent<CanvasScaler>();
@@ -183,6 +184,7 @@ namespace SampleCuttingSystem
             GameObject promptCanvasObj = new GameObject("InteractionPromptCanvas");
             promptCanvas = promptCanvasObj.AddComponent<Canvas>();
             promptCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(promptCanvas);
             promptCanvas.sortingOrder = 500; // 确保在其他UI之上
 
             // 添加必要组件

@@ -194,6 +194,7 @@ public class GameSceneManager : MonoBehaviour
         GameObject uiRoot = new GameObject("SceneSelectionUI");
         Canvas canvas = uiRoot.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(canvas);
         canvas.sortingOrder = 32767; // 最高排序优先级
         canvas.overrideSorting = true;
 

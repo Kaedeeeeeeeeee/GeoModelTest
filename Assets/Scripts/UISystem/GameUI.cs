@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -16,11 +17,39 @@ namespace UISystem
 
         public static string L(string key) => LocalizationManager.Instance.GetText(key);
 
+        private static readonly List<Canvas> _screenCanvases = new List<Canvas>();
+
+        /// <summary>
+        /// Makes a screen-space canvas known to code that has to clear the screen: the drilling
+        /// sequence hides every canvas registered here. <see cref="Canvas(string,int)"/> registers
+        /// the canvases it makes; a canvas built by hand, or one that lives in a scene or prefab,
+        /// is registered by the script that sets it up.
+        /// </summary>
+        public static void RegisterScreenCanvas(Canvas canvas)
+        {
+            _screenCanvases.RemoveAll(known => known == null);
+            if (canvas != null && !_screenCanvases.Contains(canvas)) _screenCanvases.Add(canvas);
+        }
+
+        /// <summary>Adds the registered canvases that still exist to <paramref name="into"/>.</summary>
+        public static void GetScreenCanvases(List<Canvas> into)
+        {
+            _screenCanvases.RemoveAll(known => known == null);
+            into.AddRange(_screenCanvases);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetScreenCanvases()
+        {
+            _screenCanvases.Clear();
+        }
+
         public static Canvas Canvas(string name, int order)
         {
             var go = new GameObject(name, typeof(RectTransform));
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            RegisterScreenCanvas(canvas);
             canvas.sortingOrder = order;
             var scaler = go.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

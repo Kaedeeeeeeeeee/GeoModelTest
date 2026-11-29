@@ -236,6 +236,7 @@ public class SettingsManager : MonoBehaviour
         
         settingsCanvas = canvasObj.AddComponent<Canvas>();
         settingsCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(settingsCanvas);
         settingsCanvas.overrideSorting = true;
         settingsCanvas.sortingOrder = 31000; // 高于剧情、背包等运行时Canvas
         

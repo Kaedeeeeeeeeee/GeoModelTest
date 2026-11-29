@@ -318,6 +318,7 @@ public class SceneAutoSetup : MonoBehaviour
         GameObject canvasObj = new GameObject("InventoryUICanvas");
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(canvas);
         canvas.sortingOrder = 100;
         
         // 添加Canvas Scaler

@@ -174,6 +174,7 @@ namespace SampleCuttingSystem
             GameObject canvasObj = new GameObject("CuttingGameCanvas");
             Canvas canvas_new = canvasObj.AddComponent<Canvas>();
             canvas_new.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(canvas_new);
             canvas_new.sortingOrder = 1000; // 高优先级，在仓库UI之上
             
             // 添加CanvasScaler

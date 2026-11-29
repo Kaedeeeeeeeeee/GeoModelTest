@@ -355,6 +355,7 @@ namespace WorkbenchSystem
             GameObject canvasObj = new GameObject("MicroscopeCanvas");
             var canvas = canvasObj.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            UISystem.GameUI.RegisterScreenCanvas(canvas);
             canvas.sortingOrder = 220;
             var scaler = canvasObj.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;

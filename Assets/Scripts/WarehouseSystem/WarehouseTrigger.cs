@@ -203,6 +203,7 @@ public class WarehouseTrigger : MonoBehaviour
         
         promptCanvas = canvasObj.AddComponent<Canvas>();
         promptCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        UISystem.GameUI.RegisterScreenCanvas(promptCanvas);
         promptCanvas.sortingOrder = 150; // 高于样本收集系统提示
         
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
