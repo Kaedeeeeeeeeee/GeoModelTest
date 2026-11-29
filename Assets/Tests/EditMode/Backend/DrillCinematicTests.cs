@@ -203,7 +203,7 @@ public class DrillCinematicTests
             Assert.AreEqual(1f, F("DistanceScale", 844f / 390f, shot), 0.0001f);
             float portrait = F("DistanceScale", 390f / 844f, shot);
             Assert.Greater(portrait, 1.2f);
-            Assert.LessOrEqual(portrait, 1.5001f);
+            Assert.LessOrEqual(portrait, 1.9f);
         }
         Assert.Greater(F("DistanceScale", 390f / 844f, 0), F("DistanceScale", 390f / 844f, 1),
             "The opening shot has the widest subject, so it steps back the most.");

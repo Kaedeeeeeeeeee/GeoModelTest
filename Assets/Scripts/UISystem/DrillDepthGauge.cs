@@ -173,7 +173,7 @@ namespace UISystem
             if (portrait)
             {
                 min = new Vector2(0.03f, 0.065f);
-                max = new Vector2(0.24f, 0.33f);
+                max = new Vector2(0.24f, 0.32f);
             }
             else
             {

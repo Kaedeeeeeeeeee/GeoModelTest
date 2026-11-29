@@ -27,8 +27,8 @@ public static class DrillCinematicPlan
     public const float BarSeconds = 0.3f;
 
     /// <summary>Cuttings thrown up at the hole per burst, and their size in metres, while the close-up plays.</summary>
-    public const int CloseUpCuttings = 5;
-    public const float CloseUpCuttingSize = 0.055f;
+    public const int CloseUpCuttings = 9;
+    public const float CloseUpCuttingSize = 0.06f;
 
     /// <summary>
     /// Screen-space canvases that stay visible during the sequence; every other HUD is hidden.
@@ -177,11 +177,12 @@ public static class DrillCinematicPlan
 
     /// <summary>
     /// A narrow (upright phone) screen sees less to the sides, so the camera stands further back,
-    /// most of all in the opening shot, which has the widest subject (rig and core box).
+    /// most of all in the opening shot, which has the widest subject (rig and core box), then in the
+    /// hoist shot (the whole tripod).
     /// </summary>
     public static float DistanceScale(float aspect, int shot)
     {
-        float narrow = shot == WideShot ? 1.5f : 1.3f;
+        float narrow = shot == WideShot ? 1.85f : shot == HoistShot ? 1.6f : 1.3f;
         return Mathf.Lerp(narrow, 1f, Mathf.InverseLerp(0.5f, 1.3f, aspect));
     }
 

@@ -17,6 +17,8 @@ public class DrillCinematic : MonoBehaviour
     public static bool Enabled = true;
 
     private const float GroundClearance = 0.45f;
+    /// <summary>Lowest the camera may come to the ground while it travels between the two ends of a shot.</summary>
+    private const float MovingClearance = 0.3f;
     private const float ObstacleMargin = 0.3f;
     private const float HudSweepSeconds = 0.25f;
 
@@ -198,7 +200,7 @@ public class DrillCinematic : MonoBehaviour
     /// </summary>
     private Vector3 ClearPosition(Vector3 focus, Vector3 wanted)
     {
-        Vector3 position = LiftAboveGround(wanted);
+        Vector3 position = LiftAboveGround(wanted, GroundClearance);
         Vector3 offset = position - focus;
         float distance = offset.magnitude;
         if (distance < 0.01f) return position;
@@ -210,10 +212,10 @@ public class DrillCinematic : MonoBehaviour
             if (hit.distance > 0.05f && hit.distance < clear && IsScenery(hit.collider)) clear = hit.distance;
         }
         if (clear >= distance) return position;
-        return LiftAboveGround(focus + direction * Mathf.Max(clear - ObstacleMargin, distance * 0.35f));
+        return LiftAboveGround(focus + direction * Mathf.Max(clear - ObstacleMargin, distance * 0.35f), GroundClearance);
     }
 
-    private Vector3 LiftAboveGround(Vector3 position)
+    private Vector3 LiftAboveGround(Vector3 position, float clearance)
     {
         // Only surfaces the camera could be standing in or just under count as ground here.
         float ground = float.NegativeInfinity;
@@ -221,7 +223,7 @@ public class DrillCinematic : MonoBehaviour
         {
             if (hit.point.y > ground && IsScenery(hit.collider)) ground = hit.point.y;
         }
-        if (position.y < ground + GroundClearance) position.y = ground + GroundClearance;
+        if (position.y < ground + clearance) position.y = ground + clearance;
         return position;
     }
 
@@ -238,6 +240,8 @@ public class DrillCinematic : MonoBehaviour
     {
         if (viewCamera == null) return;
         DrillCinematicPlan.Pose(shots[DrillCinematicPlan.ShotAt(seconds)], seconds, out Vector3 position, out Vector3 focus);
+        // Only the two ends of a shot were cleared; a rise in the ground between them must not swallow the camera.
+        position = LiftAboveGround(position, MovingClearance);
         Vector3 look = focus - position;
         Quaternion rotation = look.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(look, Vector3.up) : eyeRotation;
         float eye = DrillCinematicPlan.EyeWeight(seconds);
