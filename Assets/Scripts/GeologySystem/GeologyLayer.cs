@@ -30,6 +30,21 @@ public class GeologyLayer : MonoBehaviour
     private MeshCollider meshCollider;
     private Bounds layerBounds;
     
+    private static readonly System.Collections.Generic.List<GeologyLayer> ActiveLayers = new System.Collections.Generic.List<GeologyLayer>();
+
+    /// <summary>Enabled layers, kept by the layers themselves so other systems need no scene search.</summary>
+    public static System.Collections.Generic.IReadOnlyList<GeologyLayer> Active => ActiveLayers;
+
+    void OnEnable()
+    {
+        if (!ActiveLayers.Contains(this)) ActiveLayers.Add(this);
+    }
+
+    void OnDisable()
+    {
+        ActiveLayers.Remove(this);
+    }
+
     void Start()
     {
         InitializeLayer();

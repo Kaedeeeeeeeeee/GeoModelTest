@@ -283,11 +283,13 @@ namespace StorySystem
 
             // 进入场景即切第三人称，正面朝向角色，并在期间保持震动与字幕推进
             var lines = LoadStoryLines(mainRescueSequenceResource, DefaultMainRescueLines);
-            yield return StartCoroutine(ThirdPersonCinematicAction.ExecuteWithShakeFacingFront(lines, 0.6f));
+            // 最后一句（「目の前が、まっ白な光につつまれた」）之后：镜头继续震动，同时画面被白光吞没；
+            // 白屏期间切换到实验室，由 EarthquakeTransitionEffect 在实验室加载完成后淡出白屏。
+            yield return StartCoroutine(ThirdPersonCinematicAction.ExecuteWithShakeFacingFront(
+                lines, 0.6f, () => EarthquakeTransitionEffect.Instance.PlayWhiteOut()));
 
             SetFlag("story.main.rescue");
             // 演出结束后，自动切换到实验室，触发第二段剧情
-            yield return new WaitForSeconds(0.35f);
             if (enableDebugLog) Debug.Log("[StoryDirector] 切换到 Laboratory Scene 以进入第二段剧情");
             SwitchToLaboratoryScene();
 
@@ -320,6 +322,14 @@ namespace StorySystem
             {
                 previousControllerState = controller.enabled;
                 controller.enabled = false;
+            }
+
+            // 等开场白光淡出后再开始对白（白屏超时也会自行淡出，这里再加一层上限防止卡住）
+            float waitTransition = 0f;
+            while (EarthquakeTransitionEffect.IsBusy && waitTransition < 15f)
+            {
+                waitTransition += Time.unscaledDeltaTime;
+                yield return null;
             }
 
             // 简易对白（可复用字幕UI）
@@ -374,6 +384,8 @@ namespace StorySystem
             StoryDirectorRunner.Instance.StopAllCoroutines();
             _isRunningCinematic = false;
             SubtitleUI.CancelAll();
+            // 白光过场的协程由上面的 Runner 驱动，被停掉后要手动收起遮罩，否则会盖住标题画面
+            EarthquakeTransitionEffect.CancelAll();
             StoryVoice.Stop();
             // 序列中途被取消（回标题）时不会走到 ShowSequence 末尾的清理，环境音要在这里停
             AudioManager.Instance?.StopAmbience(0f);
@@ -559,8 +571,10 @@ namespace StorySystem
     {
         /// <summary>
         /// 立即切至第三人称，镜头位于角色前方对脸，并在期间对镜头加入震动与字幕推进。
+        /// outro（可选）：字幕结束后、还原主摄像机之前播放的收尾演出，期间镜头保持并加强震动。
         /// </summary>
-        public static IEnumerator ExecuteWithShakeFacingFront(IReadOnlyList<SubtitleUI.SubtitleLine> lines, float shakeAmplitude)
+        public static IEnumerator ExecuteWithShakeFacingFront(IReadOnlyList<SubtitleUI.SubtitleLine> lines, float shakeAmplitude,
+            Func<IEnumerator> outro = null)
         {
             var player = GameObject.Find("Lily");
             var mainCam = Camera.main;
@@ -577,6 +591,7 @@ namespace StorySystem
             {
                 // 兜底：仅播放字幕
                 yield return SubtitleUI.ShowSequence(lines);
+                if (outro != null) yield return outro();
                 if (fpc != null) fpc.enabled = fpcPrev;
                 yield break;
             }
@@ -622,8 +637,26 @@ namespace StorySystem
             cam.transform.position = target.position + Vector3.up * cameraHeight + target.forward * cameraDistance;
             cam.transform.LookAt(initialFocus);
 
-            while (!subtitlesFinished)
+            bool outroStarted = false;
+            bool outroFinished = outro == null;
+            float outroBaseAmplitude = 0f;
+            float outroElapsed = 0f;
+            while (!subtitlesFinished || !outroFinished)
             {
+                if (subtitlesFinished && !outroStarted)
+                {
+                    outroStarted = true;
+                    shakeActive = true;
+                    outroBaseAmplitude = Mathf.Max(activeShakeAmplitude, shakeAmplitude);
+                    subtitleRunner.Run(RunThenFlag(outro(), () => outroFinished = true));
+                }
+                if (outroStarted)
+                {
+                    // 收尾期间震动逐渐加强
+                    outroElapsed += Time.unscaledDeltaTime;
+                    activeShakeAmplitude = outroBaseAmplitude * (1f + Mathf.Clamp01(outroElapsed / 1.2f) * 0.5f);
+                }
+
                 // 角色正面：在角色前方一定距离，看向头部
                 var focus = target.position + Vector3.up * focusHeight;
                 var inFront = target.position + Vector3.up * cameraHeight + target.forward * cameraDistance;
@@ -650,6 +683,12 @@ namespace StorySystem
 
             // 恢复玩家控制
             if (fpc != null) fpc.enabled = fpcPrev;
+        }
+
+        private static IEnumerator RunThenFlag(IEnumerator routine, Action onDone)
+        {
+            if (routine != null) yield return routine;
+            onDone?.Invoke();
         }
     }
 
