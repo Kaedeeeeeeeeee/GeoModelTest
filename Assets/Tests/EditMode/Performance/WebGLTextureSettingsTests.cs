@@ -14,7 +14,8 @@ public class WebGLTextureSettingsTests
             "Soil_Rocks_BaseColor", "Soil_Rocks_Normal", "Soil_Rocks_MaskMap",
             "Pebbles_A_BaseColor", "Pebbles_A_Normal", "Pebbles_A_MaskMap",
             "Rock_BaseColor", "Rock_Normal", "Rock_MaskMap",
-            "Grass_Dry_BaseColor", "Grass_Dry_Normal", "Grass_A_MaskMap"
+            "Grass_Dry_BaseColor", "Grass_Dry_Normal", "Grass_A_MaskMap",
+            "Sand_BaseColor", "Sand_Normal", "Sand_MaskMap"
         };
         foreach (string name in names)
         {
