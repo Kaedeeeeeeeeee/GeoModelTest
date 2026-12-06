@@ -1,0 +1,208 @@
+{
+ "input": "0629final.fbx @ a2e5d17 (original)",
+ "knots_m": "0:0,1.3:1.3,6.03:3.0,17.14:7.0,20:12",
+ "grid_units": 1.0,
+ "planes": [
+  -1.3759679794311523,
+  1.4030323028564453,
+  4.181032180786133,
+  6.960100173950195,
+  9.739029884338379,
+  12.51708984375,
+  15.296029090881348
+ ],
+ "probe_before": [
+  [
+   "GeologyStratum_Layer_7",
+   0.0,
+   0.475
+  ],
+  [
+   "GeologyStratum_Layer_6",
+   0.475,
+   6.031
+  ],
+  [
+   "GeologyStratum_Layer_5",
+   6.031,
+   11.589
+  ],
+  [
+   "GeologyStratum_Layer_4",
+   11.589,
+   17.147
+  ],
+  [
+   "GeologyStratum_Layer_3",
+   17.147,
+   20.0
+  ]
+ ],
+ "layers": {
+  "GeologyStratum_Layer_1": {
+   "outline_edges_split": 0,
+   "grid_points": 1284,
+   "faces_removed": 25,
+   "faces_created": 6039,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 0,
+   "refine_unfinished": 0,
+   "verts_before": 37792,
+   "faces_before": 70184,
+   "verts_after": 39076,
+   "faces_after": 76198,
+   "verts_moved": 38886,
+   "max_rise_m": 10.139
+  },
+  "GeologyStratum_Layer_2": {
+   "outline_edges_split": 0,
+   "grid_points": 3088,
+   "faces_removed": 32,
+   "faces_created": 13468,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 0,
+   "refine_unfinished": 0,
+   "verts_before": 21012,
+   "faces_before": 30975,
+   "verts_after": 24100,
+   "faces_after": 44471,
+   "verts_moved": 23578,
+   "max_rise_m": 10.139
+  },
+  "GeologyStratum_Layer_3": {
+   "outline_edges_split": 0,
+   "grid_points": 6720,
+   "faces_removed": 17,
+   "faces_created": 19874,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 10,
+   "refine_unfinished": 0,
+   "verts_before": 18012,
+   "faces_before": 26347,
+   "verts_after": 24742,
+   "faces_after": 46212,
+   "verts_moved": 24230,
+   "max_rise_m": 10.133
+  },
+  "GeologyStratum_Layer_4": {
+   "outline_edges_split": 5,
+   "grid_points": 18071,
+   "faces_removed": 41,
+   "faces_created": 42842,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 33,
+   "refine_unfinished": 0,
+   "verts_before": 18339,
+   "faces_before": 27720,
+   "verts_after": 36454,
+   "faces_after": 71856,
+   "verts_moved": 23617,
+   "max_rise_m": 10.14
+  },
+  "GeologyStratum_Layer_5": {
+   "outline_edges_split": 14,
+   "grid_points": 17929,
+   "faces_removed": 48,
+   "faces_created": 43372,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 35,
+   "refine_unfinished": 0,
+   "verts_before": 40674,
+   "faces_before": 71820,
+   "verts_after": 58873,
+   "faces_after": 116396,
+   "verts_moved": 15048,
+   "max_rise_m": 10.14
+  },
+  "GeologyStratum_Layer_6": {
+   "outline_edges_split": 0,
+   "grid_points": 7781,
+   "faces_removed": 23,
+   "faces_created": 21180,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 15,
+   "refine_unfinished": 0,
+   "verts_before": 18079,
+   "faces_before": 27711,
+   "verts_after": 25875,
+   "faces_after": 48904,
+   "verts_moved": 6756,
+   "max_rise_m": 9.85
+  },
+  "GeologyStratum_Layer_7": {
+   "outline_edges_split": 0,
+   "grid_points": 2979,
+   "faces_removed": 14,
+   "faces_created": 8760,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 3,
+   "refine_unfinished": 0,
+   "verts_before": 12733,
+   "faces_before": 19338,
+   "verts_after": 15715,
+   "faces_after": 29340,
+   "verts_moved": 2498,
+   "max_rise_m": 6.295
+  },
+  "GeologyStratum_Layer_8": {
+   "outline_edges_split": 0,
+   "grid_points": 8,
+   "faces_removed": 4,
+   "faces_created": 111,
+   "merged_outline_verts": 0,
+   "skipped_duplicate_faces": 0,
+   "refine_points": 0,
+   "refine_unfinished": 0,
+   "verts_before": 4754,
+   "faces_before": 7453,
+   "verts_after": 4762,
+   "faces_after": 8800,
+   "verts_moved": 66,
+   "max_rise_m": 2.737
+  }
+ },
+ "probe_after": [
+  [
+   "GeologyStratum_Layer_7",
+   0.0,
+   0.475
+  ],
+  [
+   "GeologyStratum_Layer_6",
+   0.475,
+   2.997
+  ],
+  [
+   "GeologyStratum_Layer_5",
+   2.997,
+   5.068
+  ],
+  [
+   "GeologyStratum_Layer_4",
+   5.068,
+   7.297
+  ],
+  [
+   "GeologyStratum_Layer_3",
+   7.297,
+   12.0
+  ]
+ ],
+ "check": {
+  "samples": 42025,
+  "ground_changed_samples": 0,
+  "max_ground_change_m": 0.00049,
+  "max_ground_change_at": [
+   -88.46,
+   31.03
+  ],
+  "order_errors": 2
+ }
+}
