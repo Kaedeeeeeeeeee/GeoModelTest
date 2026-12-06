@@ -242,8 +242,13 @@ public class GeometricSampleReconstructor : MonoBehaviour
             float segmentTop = currentBottom;
             float segmentCenter = -(segmentTop + thickness * 0.5f);
             
+            // 只在岩芯内部真正跨层的地方画层界线，岩芯两端的切口不画
+            bool lineAtTop = segments.Count > 0 && adjustedStart > depthStart + 0.001f;
+            bool lineAtBottom = i < filteredIntersections.Count - 1 && adjustedEnd < depthEnd - 0.011f;
+
             // 创建地层段
-            LayerSegment segment = CreateLayerSegment(intersection, i, parent, segmentCenter, thickness, radius);
+            LayerSegment segment = CreateLayerSegment(intersection, i, parent, segmentCenter, thickness, radius,
+                adjustedStart, lineAtTop, lineAtBottom);
             if (segment != null)
             {
                 segments.Add(segment);
@@ -259,14 +264,15 @@ public class GeometricSampleReconstructor : MonoBehaviour
     /// <summary>
     /// 创建地层段
     /// </summary>
-    private LayerSegment CreateLayerSegment(LayerIntersection intersection, int index, Transform parent, float segmentCenter, float thickness, float radius)
+    private LayerSegment CreateLayerSegment(LayerIntersection intersection, int index, Transform parent, float segmentCenter, float thickness, float radius,
+        float depthTop, bool lineAtTop, bool lineAtBottom)
     {
         GameObject segmentObj = new GameObject("LayerSegment_" + index + "_" + intersection.layer.layerName);
         segmentObj.transform.SetParent(parent);
         segmentObj.transform.localPosition = new Vector3(0, segmentCenter, 0);
         
         // 创建网格
-        Mesh layerMesh = CreateCylinderMesh(radius, thickness);
+        Mesh layerMesh = CoreStrataAppearance.BuildSegmentMesh(radius, thickness, depthTop, lineAtTop, lineAtBottom);
         
         // 直接使用地层的原始材质
         Material segmentMaterial = GetOriginalLayerMaterial(intersection.layer);
@@ -276,7 +282,9 @@ public class GeometricSampleReconstructor : MonoBehaviour
         meshFilter.mesh = layerMesh;
         
         MeshRenderer meshRenderer = segmentObj.AddComponent<MeshRenderer>();
-        meshRenderer.material = segmentMaterial;
+        // 显示用材质：保留地层自己的贴图和颜色，加上层内层理和层界线。
+        // LayerSegment.material 仍记录地层原材质，供背包、图鉴、切割台读取。
+        meshRenderer.sharedMaterial = CoreStrataAppearance.MaterialFor(segmentMaterial, intersection.layer.layerName);
         
         // 添加碰撞器
         if (useCompoundColliders)
@@ -311,76 +319,6 @@ public class GeometricSampleReconstructor : MonoBehaviour
         };
         
         return segment;
-    }
-    
-    /// <summary>
-    /// 创建圆柱体网格
-    /// </summary>
-    private Mesh CreateCylinderMesh(float radius, float height)
-    {
-        Mesh mesh = new Mesh();
-        mesh.name = "CylinderMesh";
-        
-        List<Vector3> vertices = new List<Vector3>();
-        List<int> triangles = new List<int>();
-        List<Vector2> uvs = new List<Vector2>();
-        
-        int segments = 12;
-        float halfHeight = height * 0.5f;
-        
-        // 底面中心
-        vertices.Add(Vector3.down * halfHeight);
-        uvs.Add(new Vector2(0.5f, 0.5f));
-        
-        // 顶面中心
-        vertices.Add(Vector3.up * halfHeight);
-        uvs.Add(new Vector2(0.5f, 0.5f));
-        
-        // 圆周顶点
-        for (int i = 0; i < segments; i++)
-        {
-            float angle = i * 2f * Mathf.PI / segments;
-            Vector3 circlePoint = new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius);
-            
-            vertices.Add(circlePoint + Vector3.down * halfHeight); // 底面
-            vertices.Add(circlePoint + Vector3.up * halfHeight); // 顶面
-            
-            uvs.Add(new Vector2((float)i / segments, 0));
-            uvs.Add(new Vector2((float)i / segments, 1));
-        }
-        
-        // 创建三角形
-        for (int i = 0; i < segments; i++)
-        {
-            int next = (i + 1) % segments;
-            
-            // 底面
-            triangles.Add(0);
-            triangles.Add(2 + i * 2);
-            triangles.Add(2 + next * 2);
-            
-            // 顶面
-            triangles.Add(1);
-            triangles.Add(2 + next * 2 + 1);
-            triangles.Add(2 + i * 2 + 1);
-            
-            // 侧面
-            triangles.Add(2 + i * 2);
-            triangles.Add(2 + i * 2 + 1);
-            triangles.Add(2 + next * 2);
-            
-            triangles.Add(2 + next * 2);
-            triangles.Add(2 + i * 2 + 1);
-            triangles.Add(2 + next * 2 + 1);
-        }
-        
-        mesh.vertices = vertices.ToArray();
-        mesh.triangles = triangles.ToArray();
-        mesh.uv = uvs.ToArray();
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        
-        return mesh;
     }
     
     /// <summary>
