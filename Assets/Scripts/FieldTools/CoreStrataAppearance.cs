@@ -11,6 +11,9 @@ public static class CoreStrataAppearance
 {
     public const string ShaderResource = "Shaders/CoreStrata";
     public const int Sides = 20;
+    /// <summary>Width (m) and darkness of the line where a core passes into another layer.</summary>
+    public const float LineWidth = 0.02f;
+    public const float LineDarkness = 0.7f;
 
     /// <summary>Bedding of one stratum. Always the same for the same layer name.</summary>
     public readonly struct Bedding
@@ -72,13 +75,13 @@ public static class CoreStrataAppearance
         float seed = Next01(ref state) * 40f;
         float coarse = Mathf.Lerp(5f, 11f, Next01(ref state));
         float fine = Mathf.Lerp(26f, 52f, Next01(ref state));
-        float strength = Mathf.Lerp(0.20f, 0.30f, Next01(ref state));
+        float strength = Mathf.Lerp(0.24f, 0.34f, Next01(ref state));
         float wobble = Mathf.Lerp(0.008f, 0.03f, Next01(ref state));
         // Warm (iron-stained) or cool (clay-rich) beds; pale laminae read as ash or sand.
         bool warm = Next01(ref state) < 0.5f;
         float tintAmount = Mathf.Lerp(0.35f, 0.6f, Next01(ref state));
         Color bedTint = warm ? new Color(1f, 0.90f, 0.76f, tintAmount) : new Color(0.86f, 0.93f, 1f, tintAmount);
-        Color paleTint = new Color(0.86f, 0.85f, 0.80f, Mathf.Lerp(0.3f, 0.55f, Next01(ref state)));
+        Color paleTint = new Color(0.86f, 0.85f, 0.80f, Mathf.Lerp(0.18f, 0.32f, Next01(ref state)));
         return new Bedding(seed, coarse, fine, strength, wobble, bedTint, paleTint);
     }
 
@@ -216,6 +219,8 @@ public static class CoreStrataAppearance
         material.SetFloat("_Wobble", bedding.Wobble);
         material.SetColor("_BedTint", bedding.BedTint);
         material.SetColor("_PaleTint", bedding.PaleTint);
+        material.SetFloat("_LineWidth", LineWidth);
+        material.SetFloat("_LineDarkness", LineDarkness);
 
         byLayer[key] = material;
         return material;

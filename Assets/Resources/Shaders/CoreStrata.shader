@@ -7,6 +7,10 @@
 //   TEXCOORD1 = (depth below surface in m, m below the segment top, m above the segment bottom, turn 0..1)
 //   TEXCOORD2 = (line at top 0/1, line at bottom 0/1, 1 = core data present)
 // A mesh without these channels is drawn with the plain texture.
+// Target 3.0 allows 10 interpolators and the surface shader's ForwardBase pass already uses most of them,
+// so the rock UV and the three flags share one interpolator; flags are constant over a segment, so the
+// packing (top + 2 * bottom + 4 * present) survives interpolation. Cores are spawned at runtime and never
+// lightmapped, hence nolightmap.
 Shader "GeoModel/CoreStrata"
 {
     Properties
@@ -20,7 +24,7 @@ Shader "GeoModel/CoreStrata"
         _Wobble ("Bed tilt (m)", Float) = 0.015
         _BedTint ("Tinted bed colour (a = amount)", Color) = (1, 0.93, 0.82, 0.5)
         _PaleTint ("Pale lamina colour (a = amount)", Color) = (0.86, 0.85, 0.8, 0.5)
-        _LineWidth ("Boundary line width (m)", Float) = 0.012
+        _LineWidth ("Boundary line width (m)", Float) = 0.02
         _LineDarkness ("Boundary line darkness", Range(0, 1)) = 0.7
     }
 
@@ -30,10 +34,11 @@ Shader "GeoModel/CoreStrata"
         LOD 200
 
         CGPROGRAM
-        #pragma surface surf Lambert vertex:vert addshadow
+        #pragma surface surf Lambert vertex:vert addshadow nolightmap
         #pragma target 3.0
 
         sampler2D _MainTex;
+        float4 _MainTex_ST;
         fixed4 _Color;
         float _Seed;
         float _CoarseBands;
@@ -47,16 +52,16 @@ Shader "GeoModel/CoreStrata"
 
         struct Input
         {
-            float2 uv_MainTex;
+            float4 rockUvFlags; // xy = rock UV, z = packed flags (a name starting with "uv" would be taken for a texture UV)
             float4 core;
-            float3 coreFlags;
         };
 
         void vert (inout appdata_full v, out Input o)
         {
             UNITY_INITIALIZE_OUTPUT(Input, o);
             o.core = v.texcoord1;
-            o.coreFlags = v.texcoord2.xyz;
+            float3 flags = saturate(round(v.texcoord2.xyz));
+            o.rockUvFlags = float4(TRANSFORM_TEX(v.texcoord.xy, _MainTex), dot(flags, float3(1.0, 2.0, 4.0)), 0.0);
         }
 
         float hash1 (float n)
@@ -75,7 +80,12 @@ Shader "GeoModel/CoreStrata"
 
         void surf (Input IN, inout SurfaceOutput o)
         {
-            fixed4 rock = tex2D(_MainTex, IN.uv_MainTex) * _Color;
+            fixed4 rock = tex2D(_MainTex, IN.rockUvFlags.xy) * _Color;
+            float packed = round(IN.rockUvFlags.z);
+            float present = step(3.5, packed);
+            packed -= 4.0 * present;
+            float lineBottom = step(1.5, packed);
+            float lineTop = packed - 2.0 * lineBottom;
 
             // Beds dip slightly, so around the core each bed traces one sine wave.
             float depth = IN.core.x + _Wobble * sin(IN.core.w * 6.2831853 + _Seed);
@@ -87,15 +97,18 @@ Shader "GeoModel/CoreStrata"
             float tinted = smoothstep(0.55, 0.8, noise1(depth * _CoarseBands * 0.37 + 7.3));
             col = lerp(col, col * _BedTint.rgb * 1.15, tinted * _BedTint.a);
 
-            float pale = smoothstep(0.86, 0.93, noise1(depth * _FineBands * 1.9 + 91.1));
-            col = lerp(col, _PaleTint.rgb, pale * _PaleTint.a);
+            // Pale laminae: soft-edged and only part-way to the pale colour, so they read as ash or sand
+            // in the rock rather than as painted rings.
+            float pale = smoothstep(0.84, 0.97, noise1(depth * _FineBands * 1.9 + 91.1));
+            float3 paleCol = lerp(col * 1.3, _PaleTint.rgb, 0.5);
+            col = lerp(col, paleCol, pale * _PaleTint.a);
 
             float width = max(_LineWidth, 0.0001);
-            float edge = max(IN.coreFlags.x * (1.0 - smoothstep(0.0, width, IN.core.y)),
-                             IN.coreFlags.y * (1.0 - smoothstep(0.0, width, IN.core.z)));
+            float edge = max(lineTop * (1.0 - smoothstep(width * 0.5, width, IN.core.y)),
+                             lineBottom * (1.0 - smoothstep(width * 0.5, width, IN.core.z)));
             col = lerp(col, col * (1.0 - _LineDarkness), edge);
 
-            o.Albedo = lerp(rock.rgb, col, saturate(IN.coreFlags.z));
+            o.Albedo = lerp(rock.rgb, col, present);
             o.Alpha = 1.0;
         }
         ENDCG

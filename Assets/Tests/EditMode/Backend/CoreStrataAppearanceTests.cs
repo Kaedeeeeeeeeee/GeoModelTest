@@ -110,7 +110,7 @@ public class CoreStrataAppearanceTests
                 Assert.AreEqual(BackendTestReflection.GetField(first, field), BackendTestReflection.GetField(second, field), layer + "." + field);
             }
             seeds.Add((float)BackendTestReflection.GetField(first, "Seed"));
-            Assert.That((float)BackendTestReflection.GetField(first, "BandStrength"), Is.InRange(0.2f, 0.3f));
+            Assert.That((float)BackendTestReflection.GetField(first, "BandStrength"), Is.InRange(0.24f, 0.34f));
             Assert.That((float)BackendTestReflection.GetField(first, "CoarseBands"), Is.InRange(5f, 11f));
         }
         Assert.AreEqual(layers.Length, seeds.Distinct().Count(), "Each stratum has its own bedding.");
@@ -130,6 +130,9 @@ public class CoreStrataAppearanceTests
             var core = (Material)Static("MaterialFor", stratum, "向山層");
             Assert.AreEqual("GeoModel/CoreStrata", core.shader.name, "The bedding shader ships in Resources.");
             Assert.IsTrue(core.shader.isSupported);
+            // isSupported stays true when the surface shader fails to generate and Unity draws the error shader.
+            Assert.IsFalse(UnityEditor.ShaderUtil.ShaderHasError(core.shader),
+                string.Join("\n", UnityEditor.ShaderUtil.GetShaderMessages(core.shader).Select(m => m.message)));
             Assert.AreSame(texture, core.GetTexture("_MainTex"));
             Assert.AreEqual(new Color(0.8f, 0.7f, 0.6f, 1f), core.GetColor("_Color"));
             Assert.AreEqual(stratum.color, core.color, "Code that reads material.color still gets the stratum tint.");
@@ -142,6 +145,30 @@ public class CoreStrataAppearanceTests
         {
             UnityEngine.Object.DestroyImmediate(stratum);
             UnityEngine.Object.DestroyImmediate(texture);
+        }
+    }
+
+    [Test]
+    public void CoreShader_ShouldCompileForWebGL_WithTheBusiestLightingVariant()
+    {
+        var shader = Resources.Load<Shader>((string)BackendTestReflection.GetField(T, "ShaderResource"));
+        Assert.IsNotNull(shader);
+        // Fog, shadows, light probes and vertex lights together use the most interpolators.
+        string[] keywords = { "DIRECTIONAL", "LIGHTPROBE_SH", "SHADOWS_SCREEN", "VERTEXLIGHT_ON", "FOG_EXP2" };
+        var data = UnityEditor.ShaderUtil.GetShaderData(shader);
+        var sub = data.GetSubshader(0);
+        Assert.Greater(sub.PassCount, 1, "The surface shader generated its own passes instead of the error shader.");
+        for (int p = 0; p < sub.PassCount; p++)
+        {
+            var pass = sub.GetPass(p);
+            foreach (var stage in new[] { UnityEditor.Rendering.ShaderType.Vertex, UnityEditor.Rendering.ShaderType.Fragment })
+            {
+                if (!pass.HasShaderStage(stage)) continue;
+                var result = pass.CompileVariant(stage, keywords, UnityEditor.Rendering.ShaderCompilerPlatform.GLES3x,
+                    UnityEditor.BuildTarget.WebGL);
+                Assert.IsTrue(result.Success, pass.Name + " " + stage + ": " +
+                    string.Join("\n", result.Messages.Select(m => m.message)));
+            }
         }
     }
 }
