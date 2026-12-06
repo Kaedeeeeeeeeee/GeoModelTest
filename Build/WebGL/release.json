@@ -1,15 +1,15 @@
 {
-  "version": "2026.11.29-field-scenery-cinematics",
-  "gameVersion": "2026.11.29-field-scenery-cinematics",
+  "version": "2026.12.06-thin-strata",
+  "gameVersion": "2026.12.06-thin-strata",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-11-29T05:34:23.805Z",
-  "sourceCommit": "d815e4a507e9a1325fac43fa15fc22bdaa564398",
+  "builtAt": "2026-12-06T12:02:50.251Z",
+  "sourceCommit": "3607b237c3cba0c8867d5873e43fcd9ba4e821c9",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 124371937,
-      "sha256": "347099b8b0d0f3a333c6558a3ab2b7d6de843b1c0a59a6411034f80cf8b58448"
+      "bytes": 126416254,
+      "sha256": "da129007af1642af57bbada9b913b4dfd547289315bf73726f3ca09effcaac36"
     },
     "Build/WebGL.framework.js.unityweb": {
       "bytes": 97412,
@@ -42,8 +42,8 @@
       "sha256": "9833c5a1676a83f8e4f1038da354a0c3be0548b406fb4898adf48ea8eadc9c22"
     },
     "index.html": {
-      "bytes": 10211,
-      "sha256": "b1274cc7195d4ce1ace5ca73f4b5c930a95389c32c32a8eb6aa9e79de868208d"
+      "bytes": 10198,
+      "sha256": "284e3fcc7dcba80d40881e2a8e4b53ec23fba417d33906e2198918d3b7a8dabb"
     }
   },
   "surveyAssets": {
