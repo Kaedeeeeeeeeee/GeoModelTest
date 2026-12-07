@@ -44,6 +44,33 @@ public class LaboratoryLightingTests
     }
 
     [Test]
+    public void Kaede_Should_UseMatteCutoutMaterialsAndLightProbes()
+    {
+        var npc = _scene.GetRootGameObjects().Single(root => root.name == "SceneItem")
+            .transform.Find("DrKaedeQuestCube");
+        var renderers = npc.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        Assert.That(renderers, Is.Not.Empty);
+        foreach (var renderer in renderers)
+        {
+            Assert.That(renderer.lightProbeUsage, Is.EqualTo(UnityEngine.Rendering.LightProbeUsage.BlendProbes),
+                renderer.name);
+        }
+
+        var materials = renderers.SelectMany(renderer => renderer.sharedMaterials).Distinct().ToArray();
+        Assert.That(materials.Length, Is.EqualTo(7));
+        foreach (var material in materials)
+        {
+            Assert.That(AssetDatabase.GetAssetPath(material), Does.StartWith("Assets/Art/LabProps/LabNPC-"));
+            Assert.That(material.GetFloat("_Glossiness"), Is.Zero, material.name);
+            Assert.That(material.GetFloat("_Metallic"), Is.Zero, material.name);
+            Assert.That(material.IsKeywordEnabled("_SPECULARHIGHLIGHTS_OFF"), Is.True, material.name);
+            Assert.That(material.IsKeywordEnabled("_GLOSSYREFLECTIONS_OFF"), Is.True, material.name);
+            Assert.That(material.IsKeywordEnabled("_ALPHATEST_ON"), Is.True, material.name);
+            Assert.That(material.GetFloat("_Cutoff"), Is.EqualTo(0.25f), material.name);
+        }
+    }
+
+    [Test]
     public void Collection_Should_ShareOneMaterialAndStayWithinItsGeometryBudget()
     {
         var collection = _scene.GetRootGameObjects().Single(root => root.name == "Geoscience collection");
