@@ -196,6 +196,40 @@ def make_atlas():
             fill="#d5c49e",
         )
         ART[k] = (5, y + 1, 503, y + 67)
+    # Powder-coated drawer fronts. The inset pocket and folded lip stay legible
+    # on the nearest bench without adding separate draw calls for the hardware.
+    panel = Image.new("RGB", (272, 404), "#817e75")
+    g = ImageDraw.Draw(panel)
+    for top, bottom in [(3, 112), (117, 245), (250, 400)]:
+        g.rectangle((3, top, 268, bottom), fill="#d9d5c8")
+        g.line((4, top + 1, 267, top + 1), fill="#ece9dc", width=2)
+        g.line((267, top + 2, 267, bottom), fill="#b8b5aa", width=2)
+        g.rounded_rectangle((94, top + 15, 179, top + 30), radius=3, fill="#a8a69d")
+        g.rounded_rectangle((97, top + 16, 176, top + 26), radius=2, fill="#424a4a")
+        g.line((99, top + 25, 174, top + 25), fill="#747e7c", width=2)
+    atlas.paste(panel, (524, 401))
+    ART["drawers"] = (524, 401, 795, 804)
+    # Field sketches use anonymous sections, not layers or answers from the game.
+    board = Image.new("RGB", (210, 130), "#eff0e6")
+    g = ImageDraw.Draw(board)
+    g.text((9, 5), "露頭スケッチ", font=font(14), fill="#394e53")
+    g.line((10, 26, 198, 26), fill="#a4b0ac")
+    for i, heights in enumerate([(17, 15, 31), (22, 25, 16), (29, 13, 21)]):
+        x, y = 14 + i * 44, 39
+        for j, height in enumerate(heights):
+            g.rectangle((x, y, x + 21, y + height), outline="#4f6667")
+            for h in range(y + 3, y + height - 2, 5):
+                if j == 1:
+                    g.line((x + 3, h, x + 18, h - 1), fill="#88948d")
+                else:
+                    for dx in (4, 11, 17):
+                        g.point((x + dx + h % 2, h), fill="#667c78")
+            y += height
+        g.text((x + 5, 105), chr(65 + i), font=font(12), fill="#495e64")
+    for y, width in [(43, 39), (56, 46), (69, 30), (91, 41)]:
+        g.line((146, y, 146 + width, y - 1), fill="#8b968d", width=2)
+    atlas.paste(board, (808, 410))
+    ART["whiteboard"] = (808, 410, 1017, 539)
     atlas.save(OUT / "LabAtlas.png")
 
 
@@ -429,6 +463,12 @@ def panel(i):
     return m
 
 
+def drawer_front():
+    front = Prop("BenchDrawers")
+    front.print_face(0, 0, 0, 0.55, 0.84, "drawers")
+    return front
+
+
 def window():
     m = Prop("LandscapeWindow")
     m.block((0, 0, 0), (2.77, 1.26, 0.09), "edge")
@@ -483,20 +523,22 @@ def bench():
 def whiteboard():
     m = Prop("FieldNotes")
     m.block((0, 0, 0), (1.46, 0.93, 0.053), "iron")
-    m.block((0, 0, -0.033), (1.40, 0.87, 0.022), "paper")
-    for x in [-0.36, 0.09, 0.46]:
-        m.block((x, 0, -0.048), (0.14, 0.51, 0.007), "enamel")
-        for j in range(3):
-            m.block((x, -0.17 + j * 0.135, -0.053), (0.14, 0.018, 0.007), "paper")
+    m.print_face(0, 0, -0.033, 1.40, 0.87, "whiteboard")
     m.block((0, -0.49, -0.02), (1.46, 0.032, 0.095), "iron")
     return m
 
 
 if __name__ == "__main__":
     make_atlas()
-    props = [archive(), cabinet(), equipment(), window(), bench(), whiteboard()] + [
-        panel(i) for i in range(4)
-    ]
+    props = [
+        archive(),
+        cabinet(),
+        equipment(),
+        window(),
+        bench(),
+        whiteboard(),
+        drawer_front(),
+    ] + [panel(i) for i in range(4)]
     total = sum(p.write() for p in props)
     print(f"{len(props)} models, {total} triangles")
     if total > 10000:
