@@ -1,27 +1,27 @@
 {
-  "version": "2026.12.07-pickup-fix",
-  "gameVersion": "2026.12.07-pickup-fix",
+  "version": "2026.12.07-geoscience-lab",
+  "gameVersion": "2026.12.07-geoscience-lab",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-12-07T03:44:49.186Z",
-  "sourceCommit": "43b7eb7a9a96707efe86af0703b39c64f6cc8d56",
+  "builtAt": "2026-12-07T07:52:23.602Z",
+  "sourceCommit": "13a29fcd7735a28fe38af251302c79173323431f",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 126417622,
-      "sha256": "9b3eff9dfd35a88ee71cb6baea21b9d2b09cfe0134e928dcbde722cd07b36c72"
+      "bytes": 126214810,
+      "sha256": "acb57fa3575affbd023e430fabdf2259f337701e8b58e23487c8edafb5c3eff5"
     },
     "Build/WebGL.framework.js.unityweb": {
       "bytes": 97412,
-      "sha256": "811e81f658840a48210a88fba491f1581b41392cd3cc3f9b26b33b06c3688fc9"
+      "sha256": "85a88cec5faf6f99fccf92e4bf7488f313648ab8d8324928a60f5a9bf26f1c76"
     },
     "Build/WebGL.loader.js": {
       "bytes": 47338,
-      "sha256": "5ddaeb2368a34f83d49cdbacbfc67e2503230f7caaced03da7b88dcb89a58cd2"
+      "sha256": "83fcb795cc74f5fe5332048a857f42c00423ca480e0aa64ab7d18689f505ef7e"
     },
     "Build/WebGL.wasm.unityweb": {
-      "bytes": 12202678,
-      "sha256": "d8e4ce7edcf0a7f52200d967d27bdb94700aac5d6b5520d6052de2d95b5e2e25"
+      "bytes": 12202294,
+      "sha256": "9c506e7ce40491520f7d30f68a06c0de2150b5fc585b7c3d0418263fbf694fc7"
     }
   },
   "webAssets": {
@@ -42,8 +42,8 @@
       "sha256": "9833c5a1676a83f8e4f1038da354a0c3be0548b406fb4898adf48ea8eadc9c22"
     },
     "index.html": {
-      "bytes": 10197,
-      "sha256": "5fb54d7603d2a57e9f218a1c41768ee4eb1a47fbf9936434dc10d87b2371a3bb"
+      "bytes": 10201,
+      "sha256": "1b386565dea66e97c82a46f5cfbee11275017052342151a15253c651560d563c"
     }
   },
   "surveyAssets": {
