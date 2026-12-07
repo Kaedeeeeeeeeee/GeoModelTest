@@ -134,6 +134,7 @@ public class DrillToolSampleIntegrator : MonoBehaviour
             if (!shouldExclude && 
                 obj.name.Contains("Sample") && 
                 (obj.name.Contains("Drill") || obj.name.Contains("Boring")) &&
+                obj.GetComponentInChildren<Renderer>() != null && // managers and markers are not samples
                 !HasCollectionComponent(obj))
             {
                 StartCoroutine(IntegrateSampleWithDelay(obj, "simple"));
@@ -364,6 +365,7 @@ public class DrillToolSampleIntegrator : MonoBehaviour
             if (!shouldExclude && 
                 obj.name.Contains("Sample") && 
                 (obj.name.Contains("Drill") || obj.name.Contains("Boring")) &&
+                obj.GetComponentInChildren<Renderer>() != null && // managers and markers are not samples
                 !Instance.HasCollectionComponent(obj))
             {
                 IntegrateSample(obj, "simple");

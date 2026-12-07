@@ -7,7 +7,10 @@ public class ManualSampleSetup : MonoBehaviour
 {
     [Header("设置选项")]
     public bool autoSetupOnStart = true;
-    public bool includeExistingSamples = true;
+    // Off by default: the name search below made a pickup out of any object whose name holds
+    // "Sample" or "Drill". 2026-12-07: the drill site's guidance target "Chapter4SampleTarget"
+    // showed 「試料を拾う」 before the player had set up the rig. Tools register their own samples.
+    public bool includeExistingSamples = false;
     public bool enableDebugMode = false;
     
     [Header("搜索关键词")]
@@ -101,6 +104,12 @@ public class ManualSampleSetup : MonoBehaviour
     bool IsSampleObject(GameObject obj)
     {
         string objName = obj.name.ToLower();
+
+        // A sample is something the player can see. Managers and markers have no renderer.
+        if (obj.GetComponentInChildren<Renderer>() == null)
+        {
+            return false;
+        }
         
         // 首先检查排除列表 - 防止实验台被误认为样本
         string[] excludeKeywords = { "laboratory", "cutting", "station", "table", "desk", "workstation" };

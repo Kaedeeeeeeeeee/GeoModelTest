@@ -24,6 +24,15 @@ const allowedEvents = new Set([
   "quiz_hint_viewed",
   "quiz_answered",
   "manual_flush",
+  // Sent by the game since the 2026-11 story rewrite. Keep this list, the
+  // telemetry_events_name_allowed check and the game's Track(...) names in step
+  // (TelemetryEventNameTests checks it): one unknown name rejects the whole batch.
+  "story_line_shown",
+  "knowledge_card_shown",
+  "knowledge_card_done",
+  "evidence_got",
+  "voice_status",
+  "idle_hint_shown",
 ]);
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
