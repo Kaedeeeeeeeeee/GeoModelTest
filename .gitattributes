@@ -36,3 +36,6 @@ Build/*.gz filter=lfs diff=lfs merge=lfs -text
 
 # Script-generated field-tool models are small text files; keep them out of LFS so they stay reviewable.
 /Assets/Resources/Models/FieldTools/*.obj -filter diff merge=text text
+
+# Generated laboratory meshes share a single UV atlas.
+/Assets/Art/LabProps/*.obj -filter diff merge=text text
