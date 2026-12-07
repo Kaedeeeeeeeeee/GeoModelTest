@@ -110,6 +110,12 @@ public class GamePerformanceSettingsTests
         Assert.AreEqual(512, lowTexture.width);
         Assert.AreEqual(1, lowTexture.antiAliasing);
         Assert.IsFalse(camera.enabled, "Closed previews must not render.");
+        Light[] previewLights = camera.GetComponentsInChildren<Light>(true);
+        Assert.IsNotEmpty(previewLights);
+        foreach (Light light in previewLights)
+        {
+            Assert.AreEqual(camera.cullingMask, light.cullingMask, light.name);
+        }
         Call(microscope, "OnEnable");
         try
         {

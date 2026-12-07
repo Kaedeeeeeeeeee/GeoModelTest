@@ -315,6 +315,7 @@ namespace WorkbenchSystem
                 var lightObj = new GameObject("MicroscopeLight");
                 previewLight = lightObj.AddComponent<Light>();
                 previewLight.type = LightType.Spot;
+                previewLight.cullingMask = 1 << previewLayer;
                 previewLight.spotAngle = 85f;
                 previewLight.intensity = 2.4f;
                 previewLight.range = 4f;
@@ -328,6 +329,7 @@ namespace WorkbenchSystem
                 var dirLightObj = new GameObject("MicroscopeFillLight");
                 var dirLight = dirLightObj.AddComponent<Light>();
                 dirLight.type = LightType.Directional;
+                dirLight.cullingMask = 1 << previewLayer;
                 dirLight.intensity = 0.9f;
                 dirLight.color = new Color(1f, 0.98f, 0.95f);
                 dirLight.transform.SetParent(previewRoot, false);
