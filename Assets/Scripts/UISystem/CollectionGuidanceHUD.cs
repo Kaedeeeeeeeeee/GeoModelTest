@@ -232,7 +232,7 @@ namespace UISystem
                 stage = "travel";
             if (stage == "equip") RecommendedToolId = id;
             bool showToolsButton = ShowsToolsButton(touch, stage == "equip");
-            string toolName = CurrentToolHUD.ToolName(tool);
+            string toolName = touch && towerQuest ? GameUI.L("ui.collection.drill_tool.touch") : CurrentToolHUD.ToolName(tool);
             string title = hammerQuest ? HammerTitle(toolName, quests.FieldCollectionSite, quests.FieldCollectionSiteTotal) : toolName;
             if (hammerQuest && showToolsButton)
                 title = toolName + "\n" + string.Format(GameUI.L("ui.collection.site_progress"),

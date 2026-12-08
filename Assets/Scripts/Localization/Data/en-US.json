@@ -173,6 +173,10 @@
       "value": "Drill Tower"
     },
     {
+      "key": "ui.collection.drill_tool.touch",
+      "value": "Drill Tower"
+    },
+    {
       "key": "tool.hammer.name",
       "value": "Rock Hammer"
     },

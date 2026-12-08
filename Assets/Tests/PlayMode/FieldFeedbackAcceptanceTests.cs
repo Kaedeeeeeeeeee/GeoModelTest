@@ -257,6 +257,7 @@ public class FieldFeedbackAcceptanceTests
         PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
         yield return Frames(5);
         Check(Hint().Contains("F"), "Near the placed tower, the prompt switches to F to drill.");
+        StringAssert.Contains("装置（ドリルタワー）", GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text);
         yield return Capture("09-tower-ready");
         yield return Press(Key.F);
         Check((bool)Get(tower, "isDrilling"), "F starts the actual drill coroutine.");
@@ -389,6 +390,7 @@ public class FieldFeedbackAcceptanceTests
         var readyPrompt = Find("DrillTowerInteractionUI");
         CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "interactButton");
         yield return WaitForPickupFeedbackToClear();
+        StringAssert.Contains("装置（そうち）", GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text);
         yield return Capture("15-touch-tower-ready");
         yield return CaptureTouchSizes("drill", (Canvas)Get(readyPrompt, "uiCanvas"), mobileUI);
         // Exercise all three HUD panels together with an active toast at every size.

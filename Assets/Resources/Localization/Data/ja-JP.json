@@ -174,6 +174,10 @@
     },
     {
       "key": "tool.drill_tower.name",
+      "value": "ボーリング装置（ドリルタワー）"
+    },
+    {
+      "key": "ui.collection.drill_tool.touch",
       "value": "ボーリング装置（そうち）"
     },
     {
