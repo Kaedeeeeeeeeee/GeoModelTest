@@ -84,7 +84,7 @@ public class TeacherReviewFlowCaptureTests
         File.WriteAllLines(Path.Combine(_output, "observations.txt"), _observations.Select(kv => kv.Key + " = " + kv.Value));
     }
 
-    [UnityTest]
+    [UnityTest, Timeout(600000)]
     public IEnumerator TeachingRoute_FieldToReport_ShouldCaptureEveryStep()
     {
         _output = Environment.GetEnvironmentVariable("GEOMODEL_TEACHER_REVIEW_CAPTURE");
@@ -422,6 +422,24 @@ public class TeacherReviewFlowCaptureTests
         yield return Capture("keyboard-guide");
         Call(guide, "CloseCurrent");
         yield return Frames(4);
+
+        var canvas = (Canvas)Call(T("UISystem.GameUI"), "Canvas", "ReviewIllustrations", 31000);
+        var subtitles = T("StorySystem.SubtitleUI");
+        foreach (var path in Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Story/Illustrations"), "*.png").OrderBy(p => p))
+        {
+            string key = Path.GetFileNameWithoutExtension(path);
+            var sprite = (Sprite)Call(subtitles, "LoadIllustration", key);
+            Check(sprite != null, "The fullscreen illustration loads: " + key);
+            Call(subtitles, "ShowIllustrationFullscreen", canvas.transform, sprite);
+            var modal = canvas.transform.Find("IllustrationFullscreen");
+            Check(modal != null, "The fullscreen illustration opens: " + key);
+            Observe("illustration." + key, sprite.texture.width + "x" + sprite.texture.height);
+            yield return Frames(2);
+            yield return Capture("illustration-" + key);
+            Call(modal.GetComponent(T("UISystem.IllustrationPreviewModal")), "Close");
+            yield return Frames(2);
+        }
+        UnityEngine.Object.Destroy(canvas.gameObject);
 
         foreach (string station in new[] { "SampleCuttingSystem.CuttingStationInteraction", "WorkbenchSystem.MicroscopeController" })
         {
