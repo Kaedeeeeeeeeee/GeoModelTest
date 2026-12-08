@@ -843,6 +843,18 @@ public class InventoryUISystem : MonoBehaviour
             ToggleWheel(false);
         }
 
+        if (isWheelOpen)
+        {
+            for (int i = 0; i < availableTools.Count && i < 9; i++)
+            {
+                if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
+                {
+                    SelectToolAtSlot(i, "Keyboard");
+                    return;
+                }
+            }
+        }
+
         // 添加I键打开背包功能
         if (keyboard.iKey.wasPressedThisFrame)
         {

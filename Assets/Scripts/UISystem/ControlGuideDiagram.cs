@@ -78,6 +78,7 @@ namespace UISystem
                     KeyLabel("E", 0.10f, 0.29f, 0.35f, 0.47f);
                     KeyLabel("F", 0.55f, 0.29f, 0.35f, 0.47f);
                     break;
+                case Diagram.Mouse: KeyLabel("← ↑ ↓ →", 0f, 0f, 1f, 0.23f); break;
                 case Diagram.ToolKey: KeyLabel("Tab", 0.10f, 0.33f, 0.65f, 0.44f); break;
                 case Diagram.TouchMap:
                     Marker("1", 0.26f, 0.25f, GameUI.Accent);

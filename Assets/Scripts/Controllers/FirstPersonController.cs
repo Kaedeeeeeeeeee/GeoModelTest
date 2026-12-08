@@ -377,18 +377,30 @@ public class FirstPersonController : MonoBehaviour
         }
     }
 
+    // Pointer deltas are displacements. Keep the sensitivity scale used at the 30 Hz study target.
+    private static Vector2 LookDegrees(Vector2 displacement, float sensitivity)
+    {
+        return displacement * (sensitivity / 30f);
+    }
+
     void HandleLook()
     {
         if (playerCamera == null) return;
 
-        float mouseX = lookInput.x * mouseSensitivity * Time.deltaTime;
-        float mouseY = lookInput.y * mouseSensitivity * Time.deltaTime;
+        Vector2 degrees = LookDegrees(lookInput, mouseSensitivity);
+        var keyboard = Keyboard.current;
+        if (keyboard != null && !ShouldUseMobileInputOnly() && !InventoryUISystem.IsAnyWheelOpen)
+        {
+            float yaw = keyboard.rightArrowKey.ReadValue() - keyboard.leftArrowKey.ReadValue();
+            float pitch = keyboard.upArrowKey.ReadValue() - keyboard.downArrowKey.ReadValue();
+            degrees += new Vector2(yaw, pitch) * (90f * Time.deltaTime);
+        }
 
-        xRotation -= mouseY;
+        xRotation -= degrees.y;
         xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
 
         playerCamera.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        transform.Rotate(Vector3.up * mouseX);
+        transform.Rotate(Vector3.up * degrees.x);
     }
 
     public void OnMove(InputAction.CallbackContext context)

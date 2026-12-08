@@ -81,6 +81,7 @@ namespace UISystem
             GameUI.Button(_current._card, "Close", GameUI.L("ui.button.close"),
                 new Vector2(0.38f, 0.03f), new Vector2(0.62f, 0.115f), () => _current.CloseFromEscape());
             _current.RenderPage();
+            if (!_current._touch) _current._next.Select();
         }
 
         public void ChangePage(int delta)

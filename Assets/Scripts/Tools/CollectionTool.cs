@@ -111,7 +111,9 @@ public abstract class CollectionTool : MonoBehaviour
 
     protected bool WasPrimaryUsePressed()
     {
-        if (IsToolInputBlocked || (UnityEngine.EventSystems.EventSystem.current != null &&
+        if (IsToolInputBlocked) return false;
+        if (Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame) return true;
+        if ((UnityEngine.EventSystems.EventSystem.current != null &&
             UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())) return false;
         var mouse = Mouse.current;
         bool pressed = mouse != null && mouse.leftButton.wasPressedThisFrame;

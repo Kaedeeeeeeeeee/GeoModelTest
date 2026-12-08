@@ -3354,7 +3354,7 @@
     },
     {
       "key": "ui.guide.desktop.look",
-      "value": "移动鼠标，调整视角"
+      "value": "移动鼠标或按方向键转动视角。"
     },
     {
       "key": "ui.guide.desktop.interact",
@@ -3362,7 +3362,7 @@
     },
     {
       "key": "ui.guide.desktop.tools",
-      "value": "按 Tab 打开道具，点击选择。\n选中工具不会立即使用。"
+      "value": "按 Tab 后点击道具，或按 1～4 从顶部顺时针选择。"
     },
     {
       "key": "ui.guide.touch.move",
@@ -3486,7 +3486,7 @@
     },
     {
       "key": "ui.guide.desktop.use",
-      "value": "用画面中央瞄准目标后点击鼠标左键。\n与人物或设备交互时，按画面提示的 E / F。"
+      "value": "瞄准后按 Enter 或单击左键。人物和设施按提示使用 E / F。"
     },
     {
       "key": "ui.guide.touch.use",

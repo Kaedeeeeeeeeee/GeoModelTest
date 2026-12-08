@@ -3534,7 +3534,7 @@
     },
     {
       "key": "ui.guide.desktop.look",
-      "value": "マウスを動かして\n見たい方向を向く"
+      "value": "マウスを動（うご）かす。\nマウスがないときは 矢印（やじるし）キー。"
     },
     {
       "key": "ui.guide.desktop.interact",
@@ -3542,7 +3542,7 @@
     },
     {
       "key": "ui.guide.desktop.tools",
-      "value": "Tab で道具を開き、使いたい道具をクリック。\n選ぶだけでは使用されません。"
+      "value": "Tab で道具（どうぐ）をひらく。\n上（うえ）から時計回（とけいまわ）りに 1〜4 でえらぶか、クリック。"
     },
     {
       "key": "ui.guide.touch.move",
@@ -3666,7 +3666,7 @@
     },
     {
       "key": "ui.guide.desktop.use",
-      "value": "画面中央を対象に合わせて左クリック。\n人や設備には画面に出た E / F を使います。"
+      "value": "ねらって Enter か左（ひだり）クリック。\n人（ひと）やものには E / F。"
     },
     {
       "key": "ui.guide.touch.use",
