@@ -1,27 +1,27 @@
 {
-  "version": "2026.12.07-geoscience-lab",
-  "gameVersion": "2026.12.07-geoscience-lab",
+  "version": "2026.12.08-review-fixes",
+  "gameVersion": "2026.12.08-review-fixes",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-12-07T07:52:23.602Z",
-  "sourceCommit": "13a29fcd7735a28fe38af251302c79173323431f",
+  "builtAt": "2026-12-08T10:09:49.184Z",
+  "sourceCommit": "a4889c1",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 126214810,
-      "sha256": "acb57fa3575affbd023e430fabdf2259f337701e8b58e23487c8edafb5c3eff5"
+      "bytes": 93379196,
+      "sha256": "4dd2f6f9a6c97f9aa73f20cea9372a51b702d3a74c1026d7b56fc0a0257fcc84"
     },
     "Build/WebGL.framework.js.unityweb": {
-      "bytes": 97412,
-      "sha256": "85a88cec5faf6f99fccf92e4bf7488f313648ab8d8324928a60f5a9bf26f1c76"
+      "bytes": 97634,
+      "sha256": "f47b53b8e0221bafa08eeb2dcb0655328ce6111cd48cea6e8f337d3f7a045c76"
     },
     "Build/WebGL.loader.js": {
       "bytes": 47338,
-      "sha256": "83fcb795cc74f5fe5332048a857f42c00423ca480e0aa64ab7d18689f505ef7e"
+      "sha256": "2024fcc7b256a116db53791df063433265871ff181a6526e9108cbf151054620"
     },
     "Build/WebGL.wasm.unityweb": {
-      "bytes": 12202294,
-      "sha256": "9c506e7ce40491520f7d30f68a06c0de2150b5fc585b7c3d0418263fbf694fc7"
+      "bytes": 12207025,
+      "sha256": "4100f60781c91beae5fb485c5b60e71a10ad960d6f6e705b697e23916485d01c"
     }
   },
   "webAssets": {
@@ -42,8 +42,8 @@
       "sha256": "9833c5a1676a83f8e4f1038da354a0c3be0548b406fb4898adf48ea8eadc9c22"
     },
     "index.html": {
-      "bytes": 10201,
-      "sha256": "1b386565dea66e97c82a46f5cfbee11275017052342151a15253c651560d563c"
+      "bytes": 10199,
+      "sha256": "73d4135b9ae6c9c3ae47549de43b6578fb3b536302475aff20f105e942f22b44"
     }
   },
   "surveyAssets": {
@@ -90,8 +90,8 @@
       "sha256": "82e790d093246c9ec6bc56dcd171dd619567eb3aa19dd3ef0dfb6126b6d874b7"
     },
     "StreamingAssets/Voice/ja-JP/manifest.json": {
-      "bytes": 2699,
-      "sha256": "cdcc5629c481515ae17f2b64b0186bf5c88df83da5b61e1e938cd7a02299c171"
+      "bytes": 3383,
+      "sha256": "3f0bccf77068fed91ee2825bfe2b21157ec48d86d976c4e34af6d75047073741"
     },
     "StreamingAssets/Voice/ja-JP/slide.coral.intro.mp3": {
       "bytes": 23866,
@@ -178,8 +178,8 @@
       "sha256": "d745aaef17069055180519f490463c23489090fb5582a3d567356486356dc90a"
     },
     "StreamingAssets/Voice/ja-JP/slide.grain.intro.mp3": {
-      "bytes": 36196,
-      "sha256": "3861b3ac8e8e9e121ac19d1593c159215e2c9bba15cb75a133e2b9e807459528"
+      "bytes": 38705,
+      "sha256": "a3364bf7f346f931a64c1c4beb170e7081cab20696d799a0b39c996573c8cda2"
     },
     "StreamingAssets/Voice/ja-JP/slide.grain.s1.mp3": {
       "bytes": 32852,
@@ -206,8 +206,8 @@
       "sha256": "2d7f1ad5b311a50e04e0fbb00f64f3ae478fd9f9ec28e47f38345c93f5eb2bd9"
     },
     "StreamingAssets/Voice/ja-JP/slide.keybed.s1.mp3": {
-      "bytes": 39749,
-      "sha256": "234e0059e52b064f1b5a5e9dc844c3edca91821241629566c841322e1f085dac"
+      "bytes": 66499,
+      "sha256": "e20d911938de0386bbde0efe5f54b25afbda1b02de1e6a6baa4630e95926ad79"
     },
     "StreamingAssets/Voice/ja-JP/slide.keybed.s2.mp3": {
       "bytes": 16134,
@@ -226,8 +226,8 @@
       "sha256": "1de2e65fadbb3a106f33297ba23aaddacaa496e263d2181d3b714da0144839c2"
     },
     "StreamingAssets/Voice/ja-JP/slide.lime.intro.mp3": {
-      "bytes": 27001,
-      "sha256": "10a447fff88aaa3b4088170b290a9e1d6a457763319592217e1e6467cf287e42"
+      "bytes": 19061,
+      "sha256": "d249f870a335c31cfdfe9f7753f9e4bbe438c6e4b083e08dfb1b2600d8af4c39"
     },
     "StreamingAssets/Voice/ja-JP/slide.lime.s1.mp3": {
       "bytes": 19687,
@@ -276,6 +276,30 @@
     "StreamingAssets/Voice/ja-JP/slide.rock.s5.mp3": {
       "bytes": 42674,
       "sha256": "4ae6adc592117cc12043bc642455c35665b452ac06ec2c74116aa29275ebb9cb"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.intro.mp3": {
+      "bytes": 13209,
+      "sha256": "d23dcdec1e063ef0611e35b117ac84719157c992070245c86749d3cfcced6f17"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.s1.mp3": {
+      "bytes": 23240,
+      "sha256": "dbff7852a4493562e97d5599f59138f3453f339134ef62f96b4ca2b4acc47b01"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.s2.mp3": {
+      "bytes": 32226,
+      "sha256": "07736a048dc5a92171b1fb8a1631ffb7d20c0af3bb017716ff5758b656197b7e"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.s3.mp3": {
+      "bytes": 35779,
+      "sha256": "db97970650a4faa2d91b952ea640768496ecd2d9730a72033a62e969a7206687"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.s4.mp3": {
+      "bytes": 42675,
+      "sha256": "fd4794adfab25e1b93a5b25c7a615080236d2102f4f0ce5ad570e9664dc23040"
+    },
+    "StreamingAssets/Voice/ja-JP/slide.summary.s5.mp3": {
+      "bytes": 41630,
+      "sha256": "24c2a1ca70b000f7b75ad0280ebbf056a6019266eec18ce07e2745e604fa0a9d"
     },
     "StreamingAssets/Voice/ja-JP/slide.tuff.intro.mp3": {
       "bytes": 22612,
@@ -334,8 +358,8 @@
       "sha256": "70f498ec48cacdafcd30ccf2edbd106f067921fc4bb598651fc92a1fc9c9b6ca"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q1.prompt.mp3": {
-      "bytes": 49780,
-      "sha256": "de2931a6d1daf7f22e6fbc071ae081202ca1668d7641cbe76ba94a72b55d78b8"
+      "bytes": 49990,
+      "sha256": "dbb6452a4b4b31437a37e284f80db239338c0aaa06f7dc79164307eea33aa1e9"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q2.fb_ng_b.mp3": {
       "bytes": 42465,
@@ -346,16 +370,16 @@
       "sha256": "ee24402a4c1bfefe2cf4686b49590922554525011bd07c0b204f1e5c1fe51ad6"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q2.fb_ok.mp3": {
-      "bytes": 89904,
-      "sha256": "dd57a8eaa8152fc0c03a199529d53ff87647ac710037fbacf2484bb582becba1"
+      "bytes": 89069,
+      "sha256": "7353d3bc816a160d0ea1b7ede2c874cb25aa80df60fb5611f6e24b787d2e5ee1"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q2.hint.mp3": {
       "bytes": 46018,
       "sha256": "7a99c19162e1ae9c5633cf0be8d163fc9d0801052802437de9702d65955c3d1b"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q2.prompt.mp3": {
-      "bytes": 50616,
-      "sha256": "cb74fd3e363f8de1553ad8e7aacd7ba30f4f510f77122696e5775e2f65c05fc2"
+      "bytes": 66499,
+      "sha256": "a4c935c34db4e12be8d20d8efa0a0a804deda57703b61c58bbab451f4d358a62"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q3.fb_ng_b.mp3": {
       "bytes": 43510,
@@ -374,8 +398,8 @@
       "sha256": "19004ce8667a458f5c18bed716da955e5b6fb7a80647f1078b6d068e41748e54"
     },
     "StreamingAssets/Voice/ja-JP/story.beat2.q3.prompt.mp3": {
-      "bytes": 42883,
-      "sha256": "ed9317831f75da84075f319e02d40aea564b80cf7877f394547fc7c9200d39b2"
+      "bytes": 44347,
+      "sha256": "05ffe038bcd73a74a66d2e003cff55ec7c3be7d3a43891804e1d5812e12e9e43"
     },
     "StreamingAssets/Voice/ja-JP/story.beat3.l07.mp3": {
       "bytes": 29509,
@@ -426,8 +450,8 @@
       "sha256": "d8e1adfba3b9bb163a3325e27d38ed0adcf76a154b1ddfbb559dd94be7d5c990"
     },
     "StreamingAssets/Voice/ja-JP/story.beat3.q3.fb_ok.mp3": {
-      "bytes": 52496,
-      "sha256": "ed5c698c8737c95b7ce2cdec086b133c4f5395446b0cbb1b4c64d99cec94f940"
+      "bytes": 57304,
+      "sha256": "4a5c8f3923c314cabda71584d55c1898f6daa9f8be6b11288040f9200a0dc94d"
     },
     "StreamingAssets/Voice/ja-JP/story.beat3.q3.hint.mp3": {
       "bytes": 30972,
@@ -610,8 +634,8 @@
       "sha256": "1f0fa76e990d57348a5e81fc0983373e91da21f6bddbe4d15a5bce3719a5eeb0"
     },
     "StreamingAssets/Voice/ja-JP/story.s9.c3.mp3": {
-      "bytes": 37659,
-      "sha256": "c83b412cc9bb68cf7154f30464f60c1de87e728ea3a88a1635c54ba7da4ba10d"
+      "bytes": 30346,
+      "sha256": "3fd9fe4843b878637e058d782cf371c4a706e50bd63833dc22d19f353a983e96"
     },
     "StreamingAssets/Voice/ja-JP/story.s9.c4.mp3": {
       "bytes": 30136,
