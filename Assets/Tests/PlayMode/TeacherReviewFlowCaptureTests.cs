@@ -284,6 +284,8 @@ public class TeacherReviewFlowCaptureTests
         var progress = GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>();
         var scaler = progress.GetComponentInParent<CanvasScaler>();
         Observe("desktop.hud", $"scale={progress.GetComponentInParent<Canvas>().scaleFactor} ref={scaler.referenceResolution} rect={ScreenRect(progress)}");
+        // Capture the desktop HUD after its existing objective-change pulse settles.
+        yield return new WaitForSecondsRealtime(4f);
         yield return Capture("C00-kaede-prompt");
         yield return CaptureKaedeTouchSizes(npc);
         Call(npc, "BeginInteraction");

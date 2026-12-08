@@ -286,3 +286,66 @@ TeacherReview 让角色在真实采点和设备旁就位，使用真实工具、
 用原 Kaede 参考音色生成 4 条录音。日语转写中，3 条符合目标读音，另 1 条将「塩酸」识别成「変酸」。从符合的候选中选用参考音色相似度最高的第 2 条（seed 311，0.981）。最终 MP3 长 11.06 秒，独立转写末句为「この石ができた頃、ここは暖かい浅い海だったの。」。按实际 MP3 重建 manifest 后仍为相同的 138 个键，目标键恰好出现一次，文件内容与上一轮相同。
 
 Unity 6000.0.51f1 定向 EditMode 共 **34/34 通过，0 失败、0 跳过**：TeachingRouteContentTests 24 项、LocalizationDataTests 7 项、FixedQuizOrderTests 2 项、StoryVoiceTests 1 项。另运行 StoryQuizTests 编辑器自检，579 条断言全部通过；三语镜像、日文回退文字、配音文本与读音字段的一致性检查均通过。
+
+## 触屏优化
+
+基线为本分支的 `13c84a7`。验证使用 Unity 6000.0.51f1、WebGL 活动平台和日语界面。
+
+| 分组 | 学生能看到或操作的变化 |
+|---|---|
+| T1 | 右下情境键的直径由 120 增至 156 个布局单位。没有可执行的动作时变暗。图鉴、仓库、切割台和显微镜全部关闭时隐藏跳跃。摇杆行程达到 90% 开始奔跑，回到阈值以下恢复行走，松手停止。操作说明已同步日、中、英三语。 |
+| T3 | 触控按钮放在同一 Canvas 的安全区域内，窗口尺寸或刘海边距变化时更新锚点。以可见 Canvas 的短边 ≤ 480 像素作为手机判据。WebGL 读取 CSS 显示尺寸，同一帧只读取一次；编辑器和原生端读取 Screen 尺寸。浏览器即使保持 1280×720 渲染缓冲，844×390 的手机也会采用手机字号。手机进度标题、目标及动作提示的参考字号分别为 36、32、36。圆形按钮内的短标签使用无注音文字，最大参考字号 30。 |
+| T2 | 「道具」与「メニュー」在右上。当前道具名显示在「道具」下方；工具图、标题和 Tab 说明让出空间。交互提示压成一行，底边在安全区高度的 22%，保留取芯深度、收塔警示和动作。触屏菜单可以重新打开操作说明，首次教学仍自动弹出。 |
+| T4 | 在安全区左下四分之一按下后出现摇杆。贴近边缘时盘面向内收，移动量仍从手指实际落点计算。松手或取消会归位并变淡。移动和视角按起手的触点 ID 独立跟踪，跨过区域边界仍保留各自操作。 |
+
+野外原有的实地行走用例通过角色碰撞体从入口连续走过 A、B、C 和钻点。此前本地 release 的键盘路线也通过研究室、采样点与取芯点。实证配置的跳跃隐藏以这两项记录为前提，桌面 Shift 奔跑继续沿用原输入路径。
+
+### 验证结果
+
+| 验证 | 实测结果 |
+|---|---|
+| EditMode 全量 | 共 270 项，269 通过。唯一失败仍是已知的 `ClosedStudyIdentityTests.SurveyButton_ShouldSayEntryIsClosedInsteadOfBlamingTheNetwork`。该测试在编辑模式初始化 LocalizationManager 时调用了仅限播放模式的 DontDestroyOnLoad。 |
+| PlayMode 全量 | 共 93 项，86 通过，0 失败。余下 7 项需指定截图目录，已另行启用并通过，合计覆盖全部 93 项。`FieldFeedbackAcceptanceTests` 实际走过三处采样、钻点、放塔、取芯和收塔。严格模式 `TeacherReviewFlowCaptureTests` 通过，从教学开场测验到调查报告的 11 道题均通过既有顺序及答案断言。 |
+| 输入与布局 | 使用 Input System 的两个独立触点验证满幅奔跑、同时移动和转向、依次松手与摇杆归位。菜单、对话、道具轮盘的既有回归通过。在四种横屏尺寸下检查可见控件与任务栏、交互提示、采集指引、当前道具标签的边界和重叠。 |
+| 截图复验 | 改前、改后各自运行相同的两条截图路线，均为 2/2 通过。另在研究室等待既有目标动画自然结束，以相同机位截取 1280×720 桌面 HUD。两张 PNG 的 SHA-256 均为 `16caad699adaa331ff52c4bcceb6e79b5dfe407f382d98e6595965f0562dcbb5`，921,600 个像素全部一致。[桌面改前](touch/before-1280x720-desktop.png) · [桌面改后](touch/after-1280x720-desktop.png) |
+
+四项独立素材截图（工具演出、教学卡、Safari 引导、手机卡片）合跑 4/4。目标动画、触屏提示、轮盘三个截图用例分别单独通过。曾在同一进程启用全部素材截图，出现野外第 2 处敲击、共享 MainScene 和弹窗状态等互相影响；最终以常规全量和上述截图组分别验证。浏览器页面与桥接代码的 Node 测试 28/28 通过。
+
+### 四种尺寸的同机位截图
+
+| 场景 | 844×390 | 1280×720 | 2048×1536 | 2400×1080 |
+|---|---|---|---|---|
+| 空闲 | [前](touch/before-844x390-idle.png) / [后](touch/after-844x390-idle.png) | [前](touch/before-1280x720-idle.png) / [后](touch/after-1280x720-idle.png) | [前](touch/before-2048x1536-idle.png) / [后](touch/after-2048x1536-idle.png) | [前](touch/before-2400x1080-idle.png) / [后](touch/after-2400x1080-idle.png) |
+| 靠近 Kaede | [前](touch/before-844x390-kaede.png) / [后](touch/after-844x390-kaede.png) | [前](touch/before-1280x720-kaede.png) / [后](touch/after-1280x720-kaede.png) | [前](touch/before-2048x1536-kaede.png) / [后](touch/after-2048x1536-kaede.png) | [前](touch/before-2400x1080-kaede.png) / [后](touch/after-2400x1080-kaede.png) |
+| 野外手持地质锤 | [前](touch/before-844x390-hammer.png) / [后](touch/after-844x390-hammer.png) | [前](touch/before-1280x720-hammer.png) / [后](touch/after-1280x720-hammer.png) | [前](touch/before-2048x1536-hammer.png) / [后](touch/after-2048x1536-hammer.png) | [前](touch/before-2400x1080-hammer.png) / [后](touch/after-2400x1080-hammer.png) |
+| 钻塔旁 | [前](touch/before-844x390-tower.png) / [后](touch/after-844x390-tower.png) | [前](touch/before-1280x720-tower.png) / [后](touch/after-1280x720-tower.png) | [前](touch/before-2048x1536-tower.png) / [后](touch/after-2048x1536-tower.png) | [前](touch/before-2400x1080-tower.png) / [后](touch/after-2400x1080-tower.png) |
+
+### 文件与旧测试期望
+
+- T1 更新 `MobileControlsUI`、`ResearchExperienceSettings`、`FirstControlGuide`和两套三语本地化。首次操作教学的测试检查情境键与满幅奔跑。
+- T3 更新 `MobileControlsUI`、`QuestUI`、`InteractionPrompt` 和路线截图测试。轮盘的旧断言采用左侧旧入口的屏幕方向；入口移到右上后，测试按新坐标核对按下、松手不会误选，再验证主动选择另一件工具。
+- T2 更新 `CurrentToolHUD`、`InteractionPrompt`、`ControlGuideAccess`、`DrillTowerInteractionUI`、`ReadingText`、`CollectionGuidanceHUD` 和菜单。触屏提示测试改为检查单行及简短的最大深度说明，桌面仍检查原有提示。六个本地化键的两套镜像一致。
+- T4 在 `MobileControlsUI` 和 `MobileWheelTouchRegressionTests` 中实现并验证浮动摇杆、触点归属及归位。同步调整调试辅助和三语摇杆说明。继续使用原 Canvas 和程序绘制的图标。新增按下处的 UI 命中检查复用指针事件与结果列表。
+- T5 的提示条截图测试同步改变真实 Game View 和相机目标尺寸，断言实际文字生成器绘出的行数、字符数。轮盘网格检查保留汉字和注音的字形计数，去除仅用来标记注音的全角括号；桌面截图等原有 3.2 秒高亮动画自然结束再截取。
+- 同意页、题库及选项、题目版本、遥测事件名、过场、两个场景和钻探演出的资源均保持基线内容。本轮没有变更语音或新增游戏贴图。
+
+### 本地 WebGL release 触摸实测
+
+使用 Unity 6000.0.51f1 的发布配置（`BuildOptions.None`、`DiskSizeLTO`）和 Chromium 设备模拟，Low 档，渲染缓冲 1280×720，最多 5 个触点。通过页面原有同意步骤、标题和开场，走到 Kaede 身边对话并答首题，再用道具轮盘和相位移动前往野外。沿路走至 A、B、C，各在同一岩面敲三次并拾取。回研究室完成三道鉴定题和钻探说明，再到野外放塔、钻进，拾取 **0～2 米的第一根岩芯**。三处岩样、钻点、研究室通道均无需跳跃或单独的奔跑按钮。[A 点采样](touch/webgl-touch-site-a.png) · [放塔](touch/webgl-touch-tower.png) · [第一根岩芯](touch/webgl-touch-first-core.png)
+
+本次路线实际记录 402 次 `touchstart`、67 次 `touchmove` 和 402 次 `touchend`，键盘事件与独立鼠标按下事件均为 0。浏览器另产生 3 次由触摸生成的兼容鼠标按下事件。走位核对使用游戏已有的本地存档；对话、移动、转向、选工具、敲击和取芯均通过 Chromium 触摸事件完成。研究接口在本机返回测试数据，本地服务器限制跨域连接。
+
+在 Kaede 前将视口切到 844×390，实测网页 Canvas 显示为 693×390，渲染缓冲仍为 1280×720。切回 1280×720 后继续同一次游戏。[浏览器手机画面](touch/webgl-touch-phone-kaede.png)
+
+### 包体与待确认事项
+
+| 本地 release 文件 | 基线字节 | 触屏版字节 | 差值 |
+|---|---:|---:|---:|
+| Build/WebGL.data.unityweb | 93,379,196 | 93,374,793 | -4,403 |
+| Build/WebGL.wasm.unityweb | 12,207,025 | 12,206,022 | -1,003 |
+| Build/WebGL.framework.js.unityweb | 97,634 | 97,684 | +50 |
+| Build/WebGL.loader.js | 47,338 | 47,338 | +0 |
+| StreamingAssets | 5,165,073 | 5,165,073 | +0 |
+| 可运行文件合计（排除发布清单） | 110,933,224 | 110,927,873 | -5,351 |
+
+上述为本地文件字节数。基线另有 26,881 字节的发布清单 release.json，总计统一排除该文件；页面构建版本标识长度相差 5 字节。范围内验证已完成，未发现需要用户决定的事项。已知 EditMode 旧失败按任务书保留。本次验证覆盖 Chromium 触屏模拟，未在学校实体设备上测量帧率或 GPU 占用。
