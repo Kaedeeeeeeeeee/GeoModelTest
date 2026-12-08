@@ -3374,11 +3374,11 @@
     },
     {
       "key": "ui.guide.touch.move",
-      "value": "拖动左下角的摇杆"
+      "value": "按住左下区域并滑动即可移动。"
     },
     {
       "key": "ui.guide.touch.look",
-      "value": "在画面右侧空白处\n滑动手指"
+      "value": "在场景其他空白处滑动来转动视角。"
     },
     {
       "key": "ui.guide.touch.interact",

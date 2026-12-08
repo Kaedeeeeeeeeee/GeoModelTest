@@ -3374,11 +3374,11 @@
     },
     {
       "key": "ui.guide.touch.move",
-      "value": "Move the stick\nat the bottom left"
+      "value": "Touch the lower left and slide to move."
     },
     {
       "key": "ui.guide.touch.look",
-      "value": "Swipe an empty area\non the right"
+      "value": "Swipe elsewhere on the scene to look."
     },
     {
       "key": "ui.guide.touch.interact",

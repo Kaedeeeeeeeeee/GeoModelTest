@@ -50,7 +50,10 @@ public class MobileControlsUI : MonoBehaviour
     public RectTransform joystickHandle;
     public float joystickRange = 86f;
     public float joystickHitAreaMultiplier = 1.7f;
-    public bool isDynamicJoystick = false; // 动态摇杆位置（桌面测试建议禁用）
+    private RectTransform movementArea;
+    private readonly List<RaycastResult> movementHits = new List<RaycastResult>();
+    private PointerEventData movementPointer;
+    private EventSystem movementEvents;
 
     [Header("虚拟按钮")]
     public Button jumpButton;
@@ -419,10 +422,14 @@ public class MobileControlsUI : MonoBehaviour
         containerRect.anchoredPosition = joystickPosition;
 
         joystickContainer = container;
+        movementArea = UISystem.GameUI.Rect(transform, "MovementArea", Vector2.zero, new Vector2(0.5f, 0.5f));
+        movementArea.SetAsFirstSibling();
+        var surface = movementArea.gameObject.AddComponent<Image>();
+        surface.color = Color.clear;
 
         Image hitImage = container.AddComponent<Image>();
         hitImage.color = enableDebugVisualization ? new Color(1f, 0.9f, 0f, 0.08f) : new Color(1f, 1f, 1f, 0f);
-        hitImage.raycastTarget = true;
+        hitImage.raycastTarget = false;
 
         // 创建摇杆背景
         GameObject background = new GameObject("JoystickBackground");
@@ -490,7 +497,6 @@ public class MobileControlsUI : MonoBehaviour
             if (containerRect != null)
             {
                 containerRect.anchoredPosition = joystickPosition;
-                Debug.Log($"[MobileControlsUI] 摇杆位置已重置到: {joystickPosition}");
             }
         }
 
@@ -947,9 +953,10 @@ public class MobileControlsUI : MonoBehaviour
         // 为摇杆添加触摸事件
         if (joystickContainer != null)
         {
-            EventTrigger joystickTrigger = joystickContainer.GetComponent<EventTrigger>();
+            var surface = movementArea != null ? movementArea.gameObject : joystickContainer;
+            EventTrigger joystickTrigger = surface.GetComponent<EventTrigger>();
             if (joystickTrigger == null)
-                joystickTrigger = joystickContainer.AddComponent<EventTrigger>();
+                joystickTrigger = surface.AddComponent<EventTrigger>();
             joystickTrigger.triggers.Clear();
 
             // 摇杆按下事件
@@ -970,10 +977,7 @@ public class MobileControlsUI : MonoBehaviour
             joystickUpEntry.callback.AddListener(OnJoystickPointerUp);
             joystickTrigger.triggers.Add(joystickUpEntry);
 
-            EventTrigger.Entry joystickExitEntry = new EventTrigger.Entry();
-            joystickExitEntry.eventID = EventTriggerType.PointerExit;
-            joystickExitEntry.callback.AddListener(OnJoystickPointerUp);
-            joystickTrigger.triggers.Add(joystickExitEntry);
+
         }
 
         // 为视角触摸区域添加事件
@@ -1050,7 +1054,7 @@ public class MobileControlsUI : MonoBehaviour
     {
         if (!isActiveAndEnabled) return false;
 
-        return IsScreenPointInRect(GetRectTransform(joystickContainer), screenPosition) ||
+        return IsScreenPointInRect(movementArea, screenPosition) ||
                IsScreenPointInButton(jumpButton, screenPosition) ||
                IsScreenPointInButton(interactButton, screenPosition) ||
                IsScreenPointInButton(inventoryButton, screenPosition) ||
@@ -1281,13 +1285,13 @@ public class MobileControlsUI : MonoBehaviour
     Color GetJoystickBackgroundColor(bool active)
     {
         Color color = ResolveLegacyColor(joystickBackgroundColor, LegacyJoystickBackgroundColor, ModernJoystickBackgroundColor);
-        return SetAlpha(color, Mathf.Clamp01(color.a + (active ? 0.16f : 0f)));
+        return SetAlpha(color, Mathf.Clamp01(active ? color.a + 0.16f : color.a * 0.65f));
     }
 
     Color GetJoystickHandleColor(bool active)
     {
         Color color = ResolveLegacyColor(joystickHandleColor, LegacyJoystickHandleColor, ModernJoystickHandleColor);
-        return SetAlpha(color, Mathf.Clamp01(color.a + (active ? 0.12f : 0f)));
+        return SetAlpha(color, Mathf.Clamp01(active ? color.a + 0.12f : color.a * 0.65f));
     }
 
     Color ResolveLegacyColor(Color configuredColor, Color legacyColor, Color modernColor)
@@ -1553,6 +1557,7 @@ public class MobileControlsUI : MonoBehaviour
         rawDescendTouchId = NoTouchId;
         hasPublishedJoystickInput = false;
         ResetButtonVisuals();
+        ResetJoystickPosition();
 
         if (joystickHandle != null)
         {
@@ -1812,13 +1817,12 @@ public class MobileControlsUI : MonoBehaviour
     void OnJoystickPointerDown(BaseEventData eventData)
     {
         PointerEventData pointerData = eventData as PointerEventData;
-        if (pointerData != null)
+        if (pointerData != null && !isJoystickActive && !MovementBlocked &&
+            !(enableRawTouchFallback && pointerData is ExtendedPointerEventData touch && touch.pointerType == UIPointerType.Touch))
         {
-            isJoystickActive = true;
+            BeginMovement(pointerData.position);
             joystickPointerId = pointerData.pointerId;
-            joystickStartPosition = pointerData.position;
-            SetJoystickVisualActive(true);
-            UpdateJoystickFromPointer(pointerData);
+
 
             Debug.Log("[MobileControlsUI] 摇杆激活");
         }
@@ -1846,27 +1850,50 @@ public class MobileControlsUI : MonoBehaviour
         UpdateJoystickFromScreenPoint(pointerData.position, pointerData.pressEventCamera);
     }
 
+    private bool MovementBlocked => Core.GameInputState.GameplayBlocked ||
+        StorySystem.StoryDirector.IsStoryPlaybackActive || InventoryUISystem.IsAnyWheelOpen ||
+        UISystem.PhaseShifterCoach.IsBlockingTouch;
+
+    private bool CanBeginMovement(Vector2 point)
+    {
+        if (MovementBlocked || !IsScreenPointInRect(movementArea, point)) return false;
+        var events = EventSystem.current;
+        if (events == null) return true;
+        if (movementEvents != events)
+        {
+            movementEvents = events;
+            movementPointer = new PointerEventData(events);
+        }
+        movementPointer.Reset();
+        movementPointer.position = point;
+        movementHits.Clear();
+        events.RaycastAll(movementPointer, movementHits);
+        return movementHits.Count == 0 || movementHits[0].gameObject == movementArea.gameObject;
+    }
+
+    private void BeginMovement(Vector2 point)
+    {
+        isJoystickActive = true;
+        joystickStartPosition = point;
+        var stick = (RectTransform)joystickContainer.transform;
+        var parent = (RectTransform)stick.parent;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, point, null, out Vector2 local);
+        Vector2 center = local - parent.rect.min;
+        // At the screen edge keep the art visible, but measure travel from the actual finger-down.
+        float radius = joystickRange + joystickHandle.rect.width / 2f;
+        stick.anchoredPosition = new Vector2(Mathf.Clamp(center.x, radius, parent.rect.width - radius),
+            Mathf.Clamp(center.y, radius, parent.rect.height - radius));
+        joystickInput = joystickHandle.anchoredPosition = Vector2.zero;
+        SetJoystickVisualActive(true);
+    }
+
     void UpdateJoystickFromScreenPoint(Vector2 screenPosition, Camera eventCamera = null)
     {
-        RectTransform referenceRect = joystickBackground != null ? joystickBackground : GetRectTransform(joystickContainer);
-        if (referenceRect == null || joystickRange <= 0f)
-        {
-            joystickInput = Vector2.zero;
-            return;
-        }
-
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(referenceRect, screenPosition, eventCamera, out Vector2 localPoint))
-        {
-            return;
-        }
-
-        Vector2 clampedPoint = Vector2.ClampMagnitude(localPoint, joystickRange);
+        if (joystickRange <= 0f) return;
+        Vector2 travel = (screenPosition - joystickStartPosition) / Mathf.Max(0.01f, controlsCanvas.scaleFactor);
+        Vector2 clampedPoint = Vector2.ClampMagnitude(travel, joystickRange);
         joystickInput = clampedPoint / joystickRange;
-
-        if (joystickHandle != null)
-        {
-            joystickHandle.anchoredPosition = clampedPoint;
-        }
+        joystickHandle.anchoredPosition = clampedPoint;
     }
 
     void OnJoystickPointerUp(BaseEventData eventData)
@@ -1874,24 +1901,17 @@ public class MobileControlsUI : MonoBehaviour
         PointerEventData pointerData = eventData as PointerEventData;
         if (pointerData != null && pointerData.pointerId == joystickPointerId)
         {
-            isJoystickActive = false;
-            joystickInput = Vector2.zero;
-            joystickPointerId = -1;
-            SetJoystickVisualActive(false);
-
-            // 重置手柄位置
-            if (joystickHandle != null)
-            {
-                joystickHandle.anchoredPosition = Vector2.zero;
-            }
-
-            Debug.Log("[MobileControlsUI] 摇杆释放");
+            ResetJoystickPosition();
         }
     }
 
     void ProcessJoystickInput()
     {
-        // 在Update中已处理，这里为备用
+        if (isJoystickActive && MovementBlocked)
+        {
+            rawJoystickTouchId = NoTouchId;
+            ResetJoystickPosition();
+        }
     }
 
     void PublishJoystickInput()
@@ -1988,21 +2008,14 @@ public class MobileControlsUI : MonoBehaviour
                 return;
             }
 
-            isJoystickActive = true;
-            SetJoystickVisualActive(true);
             UpdateJoystickFromScreenPoint(position);
             return;
         }
 
-        if (rawJoystickTouchId == NoTouchId &&
-            phase == TouchPhase.Began &&
-            !UISystem.PhaseShifterCoach.IsBlockingTouch &&
-            IsScreenPointInRect(GetRectTransform(joystickContainer), position))
+        if (!isJoystickActive && phase == TouchPhase.Began && CanBeginMovement(position))
         {
             rawJoystickTouchId = touchId;
-            isJoystickActive = true;
-            SetJoystickVisualActive(true);
-            UpdateJoystickFromScreenPoint(position);
+            BeginMovement(position);
         }
     }
 
@@ -2118,14 +2131,7 @@ public class MobileControlsUI : MonoBehaviour
     void ReleaseRawJoystickTouch()
     {
         rawJoystickTouchId = NoTouchId;
-        isJoystickActive = false;
-        joystickInput = Vector2.zero;
-        SetJoystickVisualActive(false);
-
-        if (joystickHandle != null)
-        {
-            joystickHandle.anchoredPosition = Vector2.zero;
-        }
+        ResetJoystickPosition();
     }
 
     bool IsActiveTouchPhase(TouchPhase phase)

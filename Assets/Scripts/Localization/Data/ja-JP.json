@@ -3554,11 +3554,11 @@
     },
     {
       "key": "ui.guide.touch.move",
-      "value": "左下（ひだりした）のスティックを\n動（うご）かす"
+      "value": "左下（ひだりした）にふれて、指（ゆび）をずらそう。"
     },
     {
       "key": "ui.guide.touch.look",
-      "value": "右側（みぎがわ）の空（あ）いている場所（ばしょ）を\nスワイプ"
+      "value": "ほかの空（あ）いたところをスワイプ。"
     },
     {
       "key": "ui.guide.touch.interact",
