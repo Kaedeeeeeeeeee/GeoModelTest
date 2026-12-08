@@ -32,6 +32,48 @@ namespace Backend
         private bool _researchAccessRevoked;
         private Action _endCompletionCallbacks;
         private ProgressSnapshot _latestSnapshot;
+        private int _frames;
+        private double _seconds;
+        private int _secondFrames;
+        private double _secondElapsed;
+        private int _lowestFps;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern int GeoModel_LogicalProcessors();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern int GeoModel_DeviceMemoryMb();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern string GeoModel_WebGLRenderer();
+#endif
+
+        private void ResetFrameInterval()
+        {
+            _frames = _secondFrames = 0;
+            _seconds = _secondElapsed = 0;
+            _lowestFps = int.MaxValue;
+        }
+
+        private void Update()
+        {
+            if (!_initialized || _ending) return;
+            SampleFrame(Time.unscaledDeltaTime);
+        }
+
+        private void SampleFrame(double seconds)
+        {
+            _seconds += seconds;
+            _frames++;
+            _secondElapsed += seconds;
+            if (_secondElapsed >= 1d)
+            {
+                // A frame belongs to the second in which it finished. A skipped whole second has zero frames.
+                _lowestFps = Math.Min(_lowestFps, _secondElapsed >= 2d ? 0 : _secondFrames);
+                _secondElapsed -= Math.Floor(_secondElapsed);
+                _secondFrames = 0;
+            }
+            _secondFrames++;
+        }
 
         public string InstallId => _installId;
         public string SessionId => _sessionId;
@@ -364,12 +406,28 @@ namespace Backend
 
             SubscribeEvents();
             MarkProgressDirty("startup");
+            ResetFrameInterval();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            int processors = GeoModel_LogicalProcessors();
+            int memory = GeoModel_DeviceMemoryMb();
+            string renderer = GeoModel_WebGLRenderer();
+#else
+            int processors = SystemInfo.processorCount;
+            int memory = SystemInfo.systemMemorySize;
+            string renderer = "";
+#endif
             Track("session_started", new Dictionary<string, object>
             {
                 ["gameVersion"] = Application.version,
                 ["platform"] = Application.platform.ToString(),
                 ["language"] = Application.systemLanguage.ToString(),
                 ["touchDevice"] = MobileInputManager.IsRuntimeMobileDevice(),
+                ["logicalProcessors"] = processors,
+                ["memoryMb"] = memory > 0 ? (int?)memory : null,
+                ["webglRenderer"] = renderer ?? "",
+                ["renderWidth"] = Screen.width,
+                ["renderHeight"] = Screen.height,
+                ["quality"] = QualitySettings.GetQualityLevel(),
                 ["screen"] = Screen.width + "x" + Screen.height,
                 ["protocolVersion"] = _researchContext.protocolVersion
             });
@@ -454,8 +512,13 @@ namespace Backend
             Track("session_heartbeat", new Dictionary<string, object>
             {
                 ["reason"] = reason,
-                ["heartbeatAt"] = DateTimeOffset.UtcNow.ToString("o")
+                ["heartbeatAt"] = DateTimeOffset.UtcNow.ToString("o"),
+                ["averageFps"] = _seconds > 0 ? (double?)Math.Round(_frames / _seconds, 2) : null,
+                ["minimumOneSecondFps"] = _lowestFps != int.MaxValue ? (int?)_lowestFps : null,
+                ["quality"] = QualitySettings.GetQualityLevel(),
+                ["sceneName"] = SceneManager.GetActiveScene().name
             });
+            ResetFrameInterval();
         }
 
         private IEnumerator FlushAsync(bool sessionEnd, string endReason = null, Action<bool> done = null)
