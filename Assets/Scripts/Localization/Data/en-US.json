@@ -3018,7 +3018,7 @@
     },
     {
       "key": "ui.start.subtitle",
-      "value": "Reading the landscape through fieldwork"
+      "value": "Reading strata through fieldwork"
     },
     {
       "key": "ui.start.continue",
@@ -3034,7 +3034,7 @@
     },
     {
       "key": "ui.start.footer",
-      "value": "A 20-minute geology investigation"
+      "value": "A 15-minute geology investigation"
     },
     {
       "key": "ui.start.field_caption",
@@ -4487,6 +4487,10 @@
     {
       "key": "drill_tower.cinematic.box",
       "value": "Core box: cores are laid out in order of depth"
+    },
+    {
+      "key": "quest.step.intro",
+      "value": "Listen to the investigation briefing"
     }
   ]
 }

@@ -84,7 +84,7 @@ namespace UISystem
         public static Text Label(Transform parent, string name, string text, int size, Vector2 min, Vector2 max,
             TextAnchor alignment = TextAnchor.MiddleLeft)
         {
-            var label = Rect(parent, name, min, max).gameObject.AddComponent<Text>();
+            var label = Rect(parent, name, min, max).gameObject.AddComponent<ReadingText>();
             label.font = UIFontResolver.GetUIFont();
             label.fontSize = size;
             label.text = text;

@@ -3018,7 +3018,7 @@
     },
     {
       "key": "ui.start.subtitle",
-      "value": "解读地形的野外调查"
+      "value": "解读地层的野外调查"
     },
     {
       "key": "ui.start.continue",
@@ -3034,7 +3034,7 @@
     },
     {
       "key": "ui.start.footer",
-      "value": "约 20 分钟的地学调查体验"
+      "value": "约 15 分钟的地学调查体验"
     },
     {
       "key": "ui.start.field_caption",
@@ -4487,6 +4487,10 @@
     {
       "key": "drill_tower.cinematic.box",
       "value": "岩芯箱：把岩芯按深度顺序摆好"
+    },
+    {
+      "key": "quest.step.intro",
+      "value": "听取调查说明"
     }
   ]
 }

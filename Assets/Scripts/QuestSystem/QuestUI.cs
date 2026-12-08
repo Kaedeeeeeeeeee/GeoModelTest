@@ -82,7 +82,7 @@ namespace QuestSystem
                 _attention.NotifyTaskChanged(step >= InvestigationProgress.StepTotal);
             }
             _progress.text = $"{GameUI.L("quest.ui.progress")}  {step}/{InvestigationProgress.StepTotal}";
-            _objective.text = GameUI.L("quest.step." + step);
+            _objective.text = GameUI.L(step == 1 ? "quest.step.intro" : "quest.step." + step);
             _fill.rectTransform.anchorMax = new Vector2((float)step / InvestigationProgress.StepTotal, 1f);
             ApplyLayout();
         }
