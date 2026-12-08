@@ -119,7 +119,15 @@ public static class WebGLBuildSetup
             options = BuildOptions.None
         };
 
-        BuildReport report = BuildPipeline.BuildPlayer(options);
+        BuildReport report;
+        try
+        {
+            report = BuildPipeline.BuildPlayer(options);
+        }
+        finally
+        {
+            StudyMineralMediaBuild.Restore();
+        }
         BuildSummary summary = report.summary;
         WebGLAssetReport.Export();
 

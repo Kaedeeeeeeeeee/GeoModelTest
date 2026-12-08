@@ -142,11 +142,6 @@ namespace SampleCuttingSystem
             string imagePath = $"MineralData/Images/Minerals/{imageFile}";
             cachedImage = Resources.Load<Texture2D>(imagePath);
             
-            if (cachedImage == null)
-            {
-                Debug.LogWarning($"无法加载矿物图片: {imagePath}");
-            }
-            
             return cachedImage;
         }
         
@@ -162,11 +157,6 @@ namespace SampleCuttingSystem
             // 尝试从Resources加载
             string modelPath = $"MineralData/Models/Minerals/{modelFile}";
             cachedModel = Resources.Load<GameObject>(modelPath);
-            
-            if (cachedModel == null)
-            {
-                Debug.LogWarning($"无法加载矿物模型: {modelPath}");
-            }
             
             return cachedModel;
         }
