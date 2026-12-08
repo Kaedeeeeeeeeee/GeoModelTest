@@ -1,27 +1,27 @@
 {
-  "version": "2026.12.08-review-fixes",
-  "gameVersion": "2026.12.08-review-fixes",
+  "version": "2026.12.08-touch-layout",
+  "gameVersion": "2026.12.08-touch-layout",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-12-08T10:09:49.184Z",
-  "sourceCommit": "a4889c1",
+  "builtAt": "2026-12-08T13:28:25.544Z",
+  "sourceCommit": "9874212",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 93379196,
-      "sha256": "4dd2f6f9a6c97f9aa73f20cea9372a51b702d3a74c1026d7b56fc0a0257fcc84"
+      "bytes": 93374122,
+      "sha256": "1b542a848cc48d14668835144cb7a02e5fc462f83d1ae1fdc026cbb3401df730"
     },
     "Build/WebGL.framework.js.unityweb": {
-      "bytes": 97634,
-      "sha256": "f47b53b8e0221bafa08eeb2dcb0655328ce6111cd48cea6e8f337d3f7a045c76"
+      "bytes": 97686,
+      "sha256": "b20f5c54480a9fc2afc9e8b5cb967332b34a0ffee3ea4950160a119690adfd5f"
     },
     "Build/WebGL.loader.js": {
       "bytes": 47338,
-      "sha256": "2024fcc7b256a116db53791df063433265871ff181a6526e9108cbf151054620"
+      "sha256": "e140127a7c469cc637a62813f168ec46d5f58341b93564a0451e2e336dbf4545"
     },
     "Build/WebGL.wasm.unityweb": {
-      "bytes": 12207025,
-      "sha256": "4100f60781c91beae5fb485c5b60e71a10ad960d6f6e705b697e23916485d01c"
+      "bytes": 12211975,
+      "sha256": "a7e097c4cc1edc80646e08a9739fb6f41f4702acf2652393a80eb718b7cbe4cb"
     }
   },
   "webAssets": {
@@ -43,7 +43,7 @@
     },
     "index.html": {
       "bytes": 10199,
-      "sha256": "73d4135b9ae6c9c3ae47549de43b6578fb3b536302475aff20f105e942f22b44"
+      "sha256": "afa7709fe7269b803105dcad2acc139fd2a5c98c19bb21df5fe5132b9e459dd2"
     }
   },
   "surveyAssets": {
