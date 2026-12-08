@@ -106,6 +106,13 @@ public class GameSceneManager : MonoBehaviour
             Debug.Log("[GameSceneManager] 激活场景选择UI");
             sceneSelectionUI.SetActive(true);
             HighlightRecommendedScene();
+            foreach (Transform child in sceneButtonContainer)
+            {
+                var choice = child.GetComponent<UnityEngine.UI.Button>();
+                if (choice == null || !choice.interactable) continue;
+                choice.Select();
+                break;
+            }
 
             selectionOwner = owner;
             if (selectionInput == null) selectionInput = Core.GameInputState.Acquire(CancelSceneSelection);
