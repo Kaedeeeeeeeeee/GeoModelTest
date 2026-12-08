@@ -12,8 +12,11 @@ public class ToolManager : MonoBehaviour
     private CollectionTool currentTool;
     private int currentToolIndex = -1;
     
+    public static ToolManager Active { get; private set; }
+
     void Start()
     {
+        Active = this;
         UISystem.CurrentToolHUD.Attach(this);
         UISystem.CollectionGuidanceHUD.Attach(this);
         if (toolHolder == null)

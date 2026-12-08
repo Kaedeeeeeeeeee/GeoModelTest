@@ -15,6 +15,10 @@ namespace UISystem
         private Text _keyLabel;
         private bool _requested;
         private bool _touch;
+        public static InteractionPrompt Visible { get; private set; }
+        public string MobileVerbKey { get; set; }
+        public bool Actionable { get; private set; }
+        public bool UsesSecondary { get; private set; }
         private readonly Vector3[] _corners = new Vector3[4];
         private int _priority;
         private float _distance;
@@ -66,6 +70,8 @@ namespace UISystem
         public void SetContent(string text, string key, bool touch, bool warning = false, bool actionable = true)
         {
             _touch = touch;
+            Actionable = actionable;
+            UsesSecondary = key == "F";
             int lineBreak = text.IndexOf('\n');
             Action.text = warning && lineBreak >= 0
                 ? "<color=#FFCA61>" + text.Substring(0, lineBreak) + "</color>" + text.Substring(lineBreak)
@@ -141,6 +147,7 @@ namespace UISystem
                 if (winner == null || prompt._priority > winner._priority ||
                     (prompt._priority == winner._priority && prompt._distance < winner._distance)) winner = prompt;
             }
+            Visible = winner;
             foreach (var prompt in Prompts)
                 if (prompt != null && prompt.Panel != null) prompt.Panel.gameObject.SetActive(prompt == winner);
         }

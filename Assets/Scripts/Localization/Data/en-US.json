@@ -3374,7 +3374,7 @@
     },
     {
       "key": "ui.guide.touch.interact",
-      "value": "Approach and tap\nInspect / Use"
+      "value": "Approach a target to see its action."
     },
     {
       "key": "ui.guide.touch.tools",
@@ -3470,7 +3470,7 @@
     },
     {
       "key": "ui.guide.npc.touch",
-      "value": "Approach until the researcher turns blue, then tap “Inspect”. Tap the screen to advance dialogue.\n“End conversation” marks the last page. Talk again for a reminder."
+      "value": "Approach until the researcher turns blue, then tap “Talk”. Tap the screen to advance dialogue.\n“End conversation” marks the last page. Talk again for a reminder."
     },
     {
       "key": "ui.guide.use",
@@ -3490,7 +3490,7 @@
     },
     {
       "key": "ui.guide.touch.use",
-      "value": "Aim at a target and tap “Inspect”.\nUse the on-screen buttons for equipment and vehicles."
+      "value": "Aim and tap the action on the right."
     },
     {
       "key": "ui.guide.desktop.put_away",
@@ -3506,7 +3506,7 @@
     },
     {
       "key": "ui.guide.touch.menus",
-      "value": "Use Bag at the top left, and Settings at the top right.\nTap “? Controls” to reopen this guide."
+      "value": "Open the guide from the menu."
     },
     {
       "key": "ui.guide.field.line.title",
@@ -3526,7 +3526,7 @@
     },
     {
       "key": "ui.guide.field.outcrop.touch",
-      "value": "An outcrop is where rock or rock layers are exposed at the surface. Look for bare rock.\nWith the hammer, aim at the same marker and tap “Inspect” three times. Approach the sample and tap “Inspect” to collect it."
+      "value": "An outcrop is where rock or rock layers are exposed at the surface. Look for bare rock.\nWith the hammer, aim at the same marker and tap “Strike” three times. Approach the sample and tap “Strike” to collect it."
     },
     {
       "key": "ui.dialog.continue.touch",
@@ -3638,7 +3638,7 @@
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "Approach the rock. Aim at one spot and tap Use {2} times."
+      "value": "Approach the rock. Aim at one spot and tap Strike {2} times."
     },
     {
       "key": "ui.collection.hit_progress.desktop",
@@ -3646,7 +3646,7 @@
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "Hits {1}/{2} — keep aiming at the marker and tapping Use."
+      "value": "Hits {1}/{2} — keep aiming at the marker and tapping Strike."
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3654,7 +3654,7 @@
     },
     {
       "key": "ui.collection.pickup.touch",
-      "value": "The rock has cracked! Approach the sample and tap Use to pick it up."
+      "value": "The rock has cracked! Approach the sample and tap Pick up to pick it up."
     },
     {
       "key": "ui.collection.preview.desktop",
@@ -3710,7 +3710,7 @@
     },
     {
       "key": "ui.collection.pickup_core.touch",
-      "value": "The core is in the core box! Walk up to the box and tap Use to collect."
+      "value": "The core is in the core box! Walk up to the box and tap Pick up to collect."
     },
     {
       "key": "ui.collection.finished.desktop",
@@ -4535,6 +4535,34 @@
     {
       "key": "slide.summary.east",
       "value": "The eastern side sank"
+    },
+    {
+      "key": "ui.action.talk",
+      "value": "Talk"
+    },
+    {
+      "key": "ui.action.pick",
+      "value": "Pick up"
+    },
+    {
+      "key": "ui.action.hit",
+      "value": "Strike"
+    },
+    {
+      "key": "ui.action.use",
+      "value": "Use"
+    },
+    {
+      "key": "ui.action.core",
+      "value": "Take core"
+    },
+    {
+      "key": "ui.action.stow",
+      "value": "Stow"
+    },
+    {
+      "key": "ui.action.idle",
+      "value": "Inspect"
     }
   ]
 }

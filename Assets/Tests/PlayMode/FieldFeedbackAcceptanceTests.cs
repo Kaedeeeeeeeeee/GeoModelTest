@@ -303,7 +303,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Frames(8);
         Check(!Hint().Contains("Tab"), "Touch-mode guidance uses the tool button instead of Tab.");
         var hintRect = ScreenRect(GameObject.Find("CollectionGuidanceCanvas/CollectionHint").GetComponent<RectTransform>());
-        foreach (string field in new[] { "inventoryButton", "toolWheelButton", "interactButton", "secondaryInteractButton" })
+        foreach (string field in new[] { "toolWheelButton", "interactButton" })
             Check(!hintRect.Overlaps(ScreenRect(((Button)Get(mobileUI, field)).GetComponent<RectTransform>())), "The touch guidance does not cover " + field + ".");
         var title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>();
         Check(title.text.Contains("\n採集地点 1/3"), "Touch tool-selection title keeps the full site progress on its own line.");
@@ -394,10 +394,10 @@ public class FieldFeedbackAcceptanceTests
         PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
         yield return Frames(5);
         var readyPrompt = Find("DrillTowerInteractionUI");
-        CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "secondaryInteractButton");
+        CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "interactButton");
         yield return Capture("15-touch-tower-ready");
         yield return CaptureTouchSizes("drill", (Canvas)Get(readyPrompt, "uiCanvas"), mobileUI);
-        yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+        yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check((bool)Get(tower, "isDrilling"), "Virtual Use starts drilling.");
         yield return WaitForDrill(tower);
         cores = (IList)Get(tower, "collectedSamples");
@@ -415,7 +415,7 @@ public class FieldFeedbackAcceptanceTests
         {
             PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
             yield return Frames(5);
-            yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+            yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
             Check((bool)Get(tower, "isDrilling"), "Virtual Use drills even after collecting the first core.");
             yield return WaitForDrill(tower);
         }
@@ -427,11 +427,11 @@ public class FieldFeedbackAcceptanceTests
         Call(towerPrompt, "ShowInteractionPrompt", tower);
         Check(((Text)Get(towerPrompt, "promptText")).text.Contains("ドリルタワーをしまう") &&
             !((Text)Get(towerPrompt, "promptText")).text.Contains("「使う」で"), "Maximum-depth touch prompt names the action without a button prefix.");
-        CheckTouchIcon((GameObject)Get(towerPrompt, "interactionPrompt"), mobileUI, "secondaryInteractButton");
+        CheckTouchIcon((GameObject)Get(towerPrompt, "interactionPrompt"), mobileUI, "interactButton");
         yield return Capture("17-touch-maximum-depth-put-away");
         yield return CaptureTouchSizes("maximum", (Canvas)Get(towerPrompt, "uiCanvas"), mobileUI);
         var remainingCores = ((IList)Get(tower, "collectedSamples")).Cast<GameObject>().Where(c => c != null).ToArray();
-        yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+        yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(tower == null && Get(drill, "placedTower") == null && remainingCores.All(c => c != null), "Virtual Use puts away only the completed tower and leaves cores.");
         yield return Capture("18-touch-tower-put-away");
     }
@@ -462,7 +462,7 @@ public class FieldFeedbackAcceptanceTests
             var guide = GameObject.Find("CollectionGuidanceCanvas/CollectionHint");
             if (guide != null) Check(!bounds.Overlaps(ScreenRect(guide.GetComponent<RectTransform>())),
                 action + " prompt does not cover the collection card at " + size + ".");
-            foreach (string field in new[] { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" })
+            foreach (string field in new[] { "interactButton", "toolWheelButton" })
                 Check(!bounds.Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                     action + " prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * prompt.scaleFactor >= 18f, action + " touch action is at least 18 pixels.");

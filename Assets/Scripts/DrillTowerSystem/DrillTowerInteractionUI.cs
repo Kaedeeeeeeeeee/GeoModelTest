@@ -182,6 +182,7 @@ public class DrillTowerInteractionUI : MonoBehaviour
             text = LocalizationManager.Resolve("drill_tower.drill_action", "{1:F0}～{2:F0}mのコアを採取する",
                 tower.currentDrillCount + 1, startDepth, startDepth + tower.toolReference.depthPerDrill);
         }
+        sharedPrompt.MobileVerbKey = warning ? "ui.action.stow" : "ui.action.core";
         sharedPrompt.SetContent(text, "F", touch, warning, !tower.isDrilling);
     }
 

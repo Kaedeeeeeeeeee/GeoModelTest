@@ -42,8 +42,8 @@ public class MobileInteractionHintTests
         Call(controls, "CreateVirtualButtons");
         Assert.IsTrue((bool)Call(hint, "Refresh"), "A prompt created before the touch controls must bind when they appear.");
 
-        string[] controlNames = { "Interact", "Secondary", "Tools", "Inventory" };
-        string[] fieldNames = { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" };
+        string[] controlNames = { "Interact", "Secondary", "Tools" };
+        string[] fieldNames = { "interactButton", "interactButton", "toolWheelButton" };
         for (int i = 0; i < controlNames.Length; i++)
         {
             var current = i == 0 ? hint : CreateHint(host.transform, controlNames[i]);
@@ -62,8 +62,8 @@ public class MobileInteractionHintTests
             foreach (var graphic in current.GetComponentsInChildren<Graphic>(true))
                 Assert.IsFalse(graphic.raycastTarget, "Instruction graphics must not intercept touch controls.");
         }
-        Assert.AreNotSame(hint.transform.Find("Visual/Icon").GetComponent<Image>().sprite,
-            ((Button)Get(controls, "secondaryInteractButton")).transform.Find("Icon").GetComponent<Image>().sprite);
+        Assert.IsNull(controls.transform.Find("SecondaryInteractButton"));
+        Assert.IsFalse(((Button)Get(controls, "inventoryButton")).gameObject.activeSelf);
     }
 
     [Test]
@@ -185,7 +185,7 @@ public class MobileInteractionHintTests
                 Set(tower, "currentDrillCount", action == "maximum" ? 5 : 0);
                 Call(drillUI, "UpdatePromptText", tower);
                 prompt = shared[1];
-                buttonField = "secondaryInteractButton";
+                buttonField = "interactButton";
             }
             var canvas = (Canvas)prompt.GetType().GetProperty("Canvas").GetValue(prompt);
             var panel = (RectTransform)prompt.GetType().GetProperty("Panel").GetValue(prompt);
@@ -218,7 +218,7 @@ public class MobileInteractionHintTests
                 var panelBounds = ScreenRect(panel, camera);
                 Assert.GreaterOrEqual(panelBounds.xMin, 0f);
                 Assert.LessOrEqual(panelBounds.xMax, size.x);
-                foreach (string control in new[] { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" })
+                foreach (string control in new[] { "interactButton", "toolWheelButton" })
                     Assert.IsFalse(panelBounds.Overlaps(ScreenRect(((Button)Get(controls, control)).GetComponent<RectTransform>(), camera)),
                         action + " must not cover " + control + " at " + size);
                 if (size == new Vector2Int(960, 540)) Assert.GreaterOrEqual(text.fontSize * canvas.scaleFactor, 18f);

@@ -89,7 +89,7 @@ namespace UISystem
             if (_controls == null) return null;
             switch (_control)
             {
-                case Control.Secondary: return _controls.secondaryInteractButton;
+                case Control.Secondary: return _controls.interactButton;
                 case Control.Tools: return _controls.toolWheelButton;
                 case Control.Inventory: return _controls.inventoryButton;
                 default: return _controls.interactButton;

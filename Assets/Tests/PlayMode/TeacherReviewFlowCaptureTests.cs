@@ -450,7 +450,7 @@ public class TeacherReviewFlowCaptureTests
                 !ScreenRect((RectTransform)hint).Overlaps(ScreenRect(text.rectTransform)), "Kaede's action and icon fit without overlap at " + size + ".");
             Check(!ScreenRect(panel).Overlaps(ScreenRect(GameObject.Find("CurrentToolCanvas/CurrentTool").GetComponent<RectTransform>())),
                 "Kaede prompt does not overlap the tool HUD at " + size + ".");
-            foreach (string field in new[] { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" })
+            foreach (string field in new[] { "interactButton", "toolWheelButton" })
                 Check(!ScreenRect(panel).Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                     "Kaede prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * ((GameObject)Get(npc, "promptCanvasGO")).GetComponent<Canvas>().scaleFactor >= 18f,
