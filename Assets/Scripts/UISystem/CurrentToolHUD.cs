@@ -106,10 +106,12 @@ namespace UISystem
                 {
                     var button = (RectTransform)tools.transform;
                     var parent = (RectTransform)_canvas.transform;
-                    Vector2 center = parent.InverseTransformPoint(button.TransformPoint(button.rect.center));
+                    var caption = (RectTransform)button.Find("Text");
+                    Vector2 belowCaption = parent.InverseTransformPoint(caption.TransformPoint(
+                        new Vector2(caption.rect.center.x, caption.rect.yMin)));
                     _panelRect.anchorMin = _panelRect.anchorMax = parent.pivot;
                     _panelRect.sizeDelta = new Vector2(234f, 52f);
-                    _panelRect.anchoredPosition = center - Vector2.up * (button.rect.height / 2f + 32f);
+                    _panelRect.anchoredPosition = belowCaption - Vector2.up * 32f;
                     _name.rectTransform.anchorMin = new Vector2(0.03f, 0.03f);
                     _name.rectTransform.anchorMax = new Vector2(0.97f, 0.97f);
                     _name.alignment = TextAnchor.MiddleCenter;

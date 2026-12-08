@@ -499,7 +499,18 @@ public class FieldFeedbackAcceptanceTests
         {
             var value = Get(controls, field);
             var rect = value is GameObject go ? go.transform as RectTransform : (value as Component)?.transform as RectTransform;
-            if (rect != null && rect.gameObject.activeInHierarchy) visible.Add(rect);
+            if (rect == null || !rect.gameObject.activeInHierarchy) continue;
+            visible.Add(rect);
+            if (!(value is Button button)) continue;
+            var label = button.GetComponentInChildren<Text>();
+            var caption = ScreenRect(label.rectTransform);
+            var ring = ScreenRect((RectTransform)button.transform.Find("ButtonRim"));
+            Assert.Less(caption.yMax, ring.yMin, $"{field} caption must sit below the ring at {Screen.width}x{Screen.height}");
+            Assert.AreEqual(1, label.cachedTextGenerator.lineCount, $"{field} caption must fit on one line");
+            Assert.GreaterOrEqual(label.cachedTextGenerator.characterCountVisible, label.text.Length, label.text);
+            if (Screen.width == 844)
+                Assert.GreaterOrEqual(label.cachedTextGenerator.fontSizeUsedForBestFit, 12, $"{label.text} must be readable on a phone");
+            visible.Add(label.rectTransform);
         }
         visible.Add(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>());
         foreach (string path in new[] { "CurrentToolCanvas/CurrentTool", "QuestUICanvas/QuestPanel/NewTaskCue",

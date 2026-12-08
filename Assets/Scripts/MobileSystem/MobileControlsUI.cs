@@ -1128,8 +1128,8 @@ public class MobileControlsUI : MonoBehaviour
             "Icon",
             CreateIconSprite(GetButtonIcon(buttonName), 96),
             GetButtonIconColor(role),
-            new Vector2(0.29f, 0.44f),
-            new Vector2(0.71f, 0.86f));
+            new Vector2(0.25f, 0.25f),
+            new Vector2(0.75f, 0.75f));
     }
 
     Image CreateChildImage(Transform parent, string name, Sprite sprite, Color color, Vector2 anchorMin, Vector2 anchorMax)
@@ -1362,15 +1362,25 @@ public class MobileControlsUI : MonoBehaviour
 
     void ConfigureButtonText(Text buttonText, string text)
     {
-        RectTransform textRect = buttonText.rectTransform;
-        textRect.anchorMin = new Vector2(0.02f, 0.08f);
-        textRect.anchorMax = new Vector2(0.98f, 0.43f);
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
         string buttonName = buttonText.transform.parent != null ? buttonText.transform.parent.name : string.Empty;
         ControlButtonRole role = GetButtonRole(buttonName);
 
+        var label = buttonText.rectTransform;
+        label.anchorMin = label.anchorMax = new Vector2(0.5f, 0f);
+        label.pivot = new Vector2(0.5f, 1f);
+        label.anchoredPosition = new Vector2(0f, -5f);
+        label.sizeDelta = new Vector2(role == ControlButtonRole.Interact ? 208f : 128f, 40f);
+
+        // Reuse the existing decorative image as a contrast backing over bright terrain.
+        var backing = buttonText.transform.parent.Find("ButtonGlow").GetComponent<Image>();
+        backing.sprite = null;
+        backing.color = UISystem.GameUI.Surface;
+        var plate = backing.rectTransform;
+        plate.anchorMin = label.anchorMin;
+        plate.anchorMax = label.anchorMax;
+        plate.pivot = label.pivot;
+        plate.anchoredPosition = label.anchoredPosition;
+        plate.sizeDelta = label.sizeDelta;
         buttonText.text = text;
         buttonText.font = UIFontResolver.GetUIFont();
         buttonText.fontSize = 30;
