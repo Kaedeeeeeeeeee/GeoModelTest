@@ -1,0 +1,12 @@
+资源	改前纹理尺寸	改前格式	改前打包字节	改后纹理尺寸	改后格式	改后打包字节	改后Sprite矩形
+Illustrations/01_weathering_order.png	1024×683	RGB24	2098308	1024×684	DXT1	350340	-
+Illustrations/02_rock_grainsize.png	1024×683	RGB24	2098308	1024×684	DXT1	350340	-
+Illustrations/03_limestone.png	1024×683	RGB24	2098300	1024×684	DXT1	350332	-
+Illustrations/04_chert.png	1024×683	RGB24	2098296	1024×684	DXT1	350328	-
+Illustrations/05_coral_env.png	1024×683	RGB24	2098300	1024×684	DXT1	350332	-
+Illustrations/06_facies_fossil.png	1024×683	RGB24	2098304	1024×684	DXT1	350336	-
+Illustrations/07_ammonite_mesozoic.png	1024×683	RGB24	2098308	1024×684	DXT1	350340	-
+Illustrations/08_index_fossil_eras.png	1024×683	RGB24	2098308	1024×684	DXT1	350340	-
+Illustrations/09_tuff_volcano.png	1024×683	RGB24	2098304	1024×684	DXT1	350336	-
+Illustrations/10_keybed_tilt.png	1024×683	RGB24	2098304	1024×684	DXT1	350336	-
+Illustrations/11_fold_fault.png	1024×683	RGB24	2098304	1024×684	DXT1	350336	-
