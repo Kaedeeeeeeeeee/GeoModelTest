@@ -3774,7 +3774,7 @@
     },
     {
       "key": "ui.collection.shift_use.desktop",
-      "value": "左（ひだり）クリックして、移動（いどう）先の「{1}」を選（えら）ぼう。"
+      "value": "F か左（ひだり）クリックで「{1}」を選（えら）ぼう。"
     },
     {
       "key": "ui.collection.shift_use.touch",
@@ -3814,7 +3814,7 @@
     },
     {
       "key": "ui.collection.hit.desktop",
-      "value": "岩（いわ）に近（ちか）づき、同（おな）じ目印（めじるし）を左（ひだり）クリックで{2}回（かい）たたこう。"
+      "value": "岩（いわ）の同（おな）じ目印（めじるし）を Enter か左（ひだり）クリックで{2}回（かい）たたこう。"
     },
     {
       "key": "ui.collection.hit.touch",
@@ -3822,7 +3822,7 @@
     },
     {
       "key": "ui.collection.hit_progress.desktop",
-      "value": "たたいた回数（かいすう） {1}/{2} — 同（おな）じ目印（めじるし）を続けて左（ひだり）クリック。"
+      "value": "{1}/{2} 回（かい）。同（おな）じ目印（めじるし）で Enter か左（ひだり）クリック。"
     },
     {
       "key": "ui.collection.hit_progress.touch",
@@ -3838,7 +3838,7 @@
     },
     {
       "key": "ui.collection.preview.desktop",
-      "value": "採集（さいしゅう）地点（ちてん）の地面（じめん）に向（む）けて左（ひだり）クリックし、設置（せっち）位置（いち）を決（き）めよう。"
+      "value": "地面（じめん）に向（む）けて Enter か左（ひだり）クリック。"
     },
     {
       "key": "ui.collection.preview.touch",
@@ -3846,7 +3846,7 @@
     },
     {
       "key": "ui.collection.place.desktop",
-      "value": "設置（せっち）位置（いち）を確認（かくにん）し、左（ひだり）クリックでドリルタワーを置（お）こう。"
+      "value": "位置（いち）を見（み）て、Enter か左（ひだり）クリックで置（お）こう。"
     },
     {
       "key": "ui.collection.place.touch",

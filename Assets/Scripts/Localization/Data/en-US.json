@@ -3594,7 +3594,7 @@
     },
     {
       "key": "ui.collection.shift_use.desktop",
-      "value": "Left-click to use it, then choose {1}."
+      "value": "Press F or left-click, then choose {1}."
     },
     {
       "key": "ui.collection.shift_use.touch",
@@ -3634,7 +3634,7 @@
     },
     {
       "key": "ui.collection.hit.desktop",
-      "value": "Approach the rock. Left-click the same spot {2} times."
+      "value": "Aim at one spot on the rock. Press Enter or left-click {2} times."
     },
     {
       "key": "ui.collection.hit.touch",
@@ -3642,7 +3642,7 @@
     },
     {
       "key": "ui.collection.hit_progress.desktop",
-      "value": "Hits {1}/{2} — keep left-clicking the same marker."
+      "value": "Hits {1}/{2}. Aim at the same spot and press Enter or left-click."
     },
     {
       "key": "ui.collection.hit_progress.touch",
@@ -3658,7 +3658,7 @@
     },
     {
       "key": "ui.collection.preview.desktop",
-      "value": "Aim at the sampling site ground and left-click to preview placement."
+      "value": "Aim at the ground and press Enter or left-click to preview the tower."
     },
     {
       "key": "ui.collection.preview.touch",
@@ -3666,7 +3666,7 @@
     },
     {
       "key": "ui.collection.place.desktop",
-      "value": "Check the preview position, then left-click to place the tower."
+      "value": "Check the position and press Enter or left-click to place the tower."
     },
     {
       "key": "ui.collection.place.touch",

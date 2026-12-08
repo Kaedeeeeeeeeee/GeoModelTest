@@ -3594,11 +3594,11 @@
     },
     {
       "key": "ui.collection.shift_use.desktop",
-      "value": "按左键使用，然后在场景选择中选择「{1}」。"
+      "value": "按 F 或点击左键，然后选择「{1}」。"
     },
     {
       "key": "ui.collection.shift_use.touch",
-      "value": "点击「交互」使用，然后在场景选择中选择「{1}」。"
+      "value": "点击「使用」使用，然后在场景选择中选择「{1}」。"
     },
     {
       "key": "ui.collection.shift_recall",
@@ -3634,19 +3634,19 @@
     },
     {
       "key": "ui.collection.hit.desktop",
-      "value": "靠近岩石，对准同一位置，左键敲击 {2} 次。"
+      "value": "对准岩石的同一标记，按 Enter 或点击左键敲击 {2} 次。"
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "靠近岩石，对准同一位置，点击「交互」{2} 次。"
+      "value": "靠近岩石，对准同一位置，点击「敲击」{2} 次。"
     },
     {
       "key": "ui.collection.hit_progress.desktop",
-      "value": "敲击次数 {1}/{2} — 继续左键敲击同一标记。"
+      "value": "已敲击 {1}/{2} 次。对准同一标记，按 Enter 或点击左键。"
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "敲击次数 {1}/{2} — 对准同一标记，继续点击「交互」。"
+      "value": "敲击次数 {1}/{2} — 对准同一标记，继续点击「敲击」。"
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3654,23 +3654,23 @@
     },
     {
       "key": "ui.collection.pickup.touch",
-      "value": "岩石敲开了！靠近样本，点击「交互」拾取。"
+      "value": "岩石敲开了！靠近样本，点击「拾取」拾取。"
     },
     {
       "key": "ui.collection.preview.desktop",
-      "value": "对准采集点地面，左键进入钻塔放置模式。"
+      "value": "对准地面，按 Enter 或点击左键预览钻塔位置。"
     },
     {
       "key": "ui.collection.preview.touch",
-      "value": "对准采集点地面，点击「交互」进入钻塔放置模式。"
+      "value": "对准采集点地面，点击「使用」进入钻塔放置模式。"
     },
     {
       "key": "ui.collection.place.desktop",
-      "value": "确认预览位置，左键放置钻塔。"
+      "value": "确认位置后，按 Enter 或点击左键放置钻塔。"
     },
     {
       "key": "ui.collection.place.touch",
-      "value": "确认预览位置，再次点击「交互」放置钻塔。"
+      "value": "确认预览位置，再次点击「使用」放置钻塔。"
     },
     {
       "key": "ui.collection.place_invalid.desktop",
