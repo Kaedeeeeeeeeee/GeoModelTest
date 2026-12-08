@@ -403,8 +403,9 @@ public class FieldFeedbackAcceptanceTests
         StopDialogue();
         for (int depth = 1; depth < 5; depth++)
         {
-            PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
+            PlaceAtTowerWithoutNearbyPickup(tower, readyPrompt);
             yield return Frames(5);
+            Check(((GameObject)Get(readyPrompt, "interactionPrompt")).activeInHierarchy, "The displayed touch action belongs to the tower.");
             yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
             Check((bool)Get(tower, "isDrilling"), "Virtual Use drills even after collecting the first core.");
             yield return WaitForDrill(tower);
