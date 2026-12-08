@@ -12,7 +12,7 @@
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
-            "text": "れき岩（がん）、砂岩（さがん）、泥岩（でいがん）は、つぶの大（おお）きさで分（わ）けるよ。",
+            "text": "Aでとった石（いし）のつぶをくらべよう。大（おお）きさで岩石（がんせき）を分（わ）けるよ。",
             "textKey": "slide.grain.intro",
             "illustrationKey": "02_rock_grainsize",
             "interaction": {
@@ -167,7 +167,7 @@
         },
         {
             "speaker": "Dr.Kaede",
-            "text": "じゃあ、このサンプル——粒（つぶ）は 0.06mm より細（こま）かい、なめらか。これは？",
+            "text": "Aでとった石（いし）——粒（つぶ）は 0.06mm より細（こま）かい、なめらか。これは？",
             "speakerKey": "story.speaker.drkaede",
             "textKey": "story.beat2.q1.prompt",
             "questionId": "q.rock_mudstone",
@@ -204,7 +204,7 @@
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
-            "text": "それと、変（か）わり種（だね）の岩（いわ）を2つ見（み）てみよう。",
+            "text": "BとCでとった石（いし）も調（しら）べよう。",
             "textKey": "slide.lime.intro",
             "illustrationKey": "03_limestone",
             "interaction": {
@@ -333,7 +333,7 @@
         },
         {
             "speaker": "Dr.Kaede",
-            "text": "次（つぎ）のサンプルは、うすい塩酸（えんさん）をかけたら泡（あわ）（二酸化炭素（にさんかたんそ））が出（で）たわ。これは？",
+            "text": "Bでとった石（いし）に、うすい塩酸（えんさん）をかけたら泡（あわ）（二酸化炭素（にさんかたんそ））が出（で）たわ。これは？",
             "speakerKey": "story.speaker.drkaede",
             "textKey": "story.beat2.q2.prompt",
             "questionId": "q.rock_limestone",
@@ -354,7 +354,7 @@
                     "text": "石灰岩（せっかいがん）",
                     "textKey": "story.beat2.q2.a",
                     "isCorrect": true,
-                    "feedback": "そのとおり。石灰岩（せっかいがん）は貝（かい）やサンゴなどが積（つ）もってできて、塩酸（えんさん）で二酸化炭素（にさんかたんそ）を出（だ）すよ。つまりあの露頭（ろとう）のあたりは昔（むかし）、あたたかい浅（あさ）い海（うみ）だったの。",
+                    "feedback": "そのとおり。石灰岩（せっかいがん）は貝（かい）やサンゴなどがつもってできるよ。塩酸（えんさん）で二酸化炭素（にさんかたんそ）が出（で）るの。このべつの層（そう）ができたころは、あたたかい浅（あさ）い海（うみ）だったの。",
                     "feedbackKey": "story.beat2.q2.fb_ok"
                 },
                 {
@@ -369,7 +369,7 @@
         },
         {
             "speaker": "Dr.Kaede",
-            "text": "もうひとつ。くぎでひっかいても傷（きず）がつかないほどかたい。これは？",
+            "text": "Cでとった石（いし）は、くぎでひっかいても傷（きず）がつかないほどかたい。これは？",
             "speakerKey": "story.speaker.drkaede",
             "textKey": "story.beat2.q3.prompt",
             "questionId": "q.rock_chert",

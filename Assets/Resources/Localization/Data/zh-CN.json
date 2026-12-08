@@ -2426,7 +2426,7 @@
     },
     {
       "key": "story.beat2.q1.prompt",
-      "value": "那么这块样本——颗粒小于 0.06mm，摸起来很光滑。这是？"
+      "value": "你在 A 采的石头，颗粒小于 0.06mm，摸起来很光滑。这是？"
     },
     {
       "key": "story.beat2.q1.a",
@@ -2446,7 +2446,7 @@
     },
     {
       "key": "story.beat2.q2.prompt",
-      "value": "下一块样本，滴上稀盐酸冒出了气泡（二氧化碳）。这是？"
+      "value": "你在 B 采的石头，滴上稀盐酸冒出了气泡（二氧化碳）。这是？"
     },
     {
       "key": "story.beat2.q2.a",
@@ -2462,11 +2462,11 @@
     },
     {
       "key": "story.beat2.q2.fb_ok",
-      "value": "没错。石灰岩由贝壳、珊瑚等堆积而成，遇盐酸会放出二氧化碳。换句话说，那片露头一带从前是温暖的浅海。"
+      "value": "对！贝壳和珊瑚等堆积形成石灰岩，遇盐酸会释放二氧化碳。这是另一层岩石，它形成时，这里是一片温暖的浅海。"
     },
     {
       "key": "story.beat2.q3.prompt",
-      "value": "再来一块。用钉子刮也刮不出痕迹、非常坚硬。这是？"
+      "value": "你在 C 采的石头，用钉子刮也刮不出痕迹、非常坚硬。这是？"
     },
     {
       "key": "story.beat2.q3.a",
@@ -2550,7 +2550,7 @@
     },
     {
       "key": "story.beat3.q3.fb_ok",
-      "value": "正确！菊石是中生代的示准化石。三叶虫则是古生代的。"
+      "value": "对！菊石和恐龙都生活在中生代。三叶虫生活在古生代。"
     },
     {
       "key": "story.beat3.q4.prompt",
@@ -4162,7 +4162,7 @@
     },
     {
       "key": "slide.grain.intro",
-      "value": "砾岩、砂岩和泥岩，是按颗粒大小来区分的。"
+      "value": "看看你从 A 采的石头。颗粒大小能帮我们区分岩石。"
     },
     {
       "key": "slide.grain.s1",
@@ -4194,7 +4194,7 @@
     },
     {
       "key": "slide.lime.intro",
-      "value": "另外，再看两种特别的岩石。"
+      "value": "再来检验你在 B 和 C 采的石头。"
     },
     {
       "key": "slide.lime.s1",
@@ -4382,7 +4382,7 @@
     },
     {
       "key": "slide.keybed.s1",
-      "value": "从西到东，这是A、B、C三个地点的柱状图。"
+      "value": "从西到东是 A、B、C 三根柱状图。你的钻点就在中间的 B 点附近。"
     },
     {
       "key": "slide.keybed.s2",
@@ -4442,7 +4442,7 @@
     },
     {
       "key": "story.s9.c3",
-      "value": "也就是说，学校西边的地下，地层发生了很大的移动。"
+      "value": "也就是说，大地发生了运动，东侧下沉了。"
     },
     {
       "key": "story.s9.c4",
@@ -4491,6 +4491,50 @@
     {
       "key": "quest.step.intro",
       "value": "听取调查说明"
+    },
+    {
+      "key": "slide.summary.intro",
+      "value": "把你的发现联系起来吧。"
+    },
+    {
+      "key": "slide.summary.label1",
+      "value": "崖壁地层"
+    },
+    {
+      "key": "slide.summary.s1",
+      "value": "还记得崖壁上弯曲的地层吗？"
+    },
+    {
+      "key": "slide.summary.label2",
+      "value": "三块岩石"
+    },
+    {
+      "key": "slide.summary.s2",
+      "value": "三块岩石记录了海水深浅的变化。"
+    },
+    {
+      "key": "slide.summary.label3",
+      "value": "化石与火山灰"
+    },
+    {
+      "key": "slide.summary.s3",
+      "value": "化石告诉我们地层的年代，火山灰记录了喷发。"
+    },
+    {
+      "key": "slide.summary.label4",
+      "value": "标志层与褶皱"
+    },
+    {
+      "key": "slide.summary.s4",
+      "value": "同一标志层越往东越深，崖壁上还看到了褶皱。"
+    },
+    {
+      "key": "slide.summary.s5",
+      "value": "两侧的挤压使地层弯曲，东侧下沉了。"
+    },
+    {
+      "key": "slide.summary.east",
+      "value": "东侧下沉"
     }
   ]
 }

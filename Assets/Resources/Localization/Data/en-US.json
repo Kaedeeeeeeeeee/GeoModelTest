@@ -2426,7 +2426,7 @@
     },
     {
       "key": "story.beat2.q1.prompt",
-      "value": "So — this sample's grains are smaller than 0.06mm, smooth to the touch. What is it?"
+      "value": "Your rock from A has grains smaller than 0.06mm and feels smooth. What is it?"
     },
     {
       "key": "story.beat2.q1.a",
@@ -2446,7 +2446,7 @@
     },
     {
       "key": "story.beat2.q2.prompt",
-      "value": "The next sample — dilute hydrochloric acid produced bubbles (CO₂). What is it?"
+      "value": "Your rock from B produced bubbles (CO₂) in dilute hydrochloric acid. What is it?"
     },
     {
       "key": "story.beat2.q2.a",
@@ -2462,11 +2462,11 @@
     },
     {
       "key": "story.beat2.q2.fb_ok",
-      "value": "Right. Limestone forms from shells and coral, and releases carbon dioxide with acid. In other words, the outcrop area was once a warm, shallow sea."
+      "value": "Yes! Limestone forms from material such as shells and coral. It releases carbon dioxide in hydrochloric acid. When this other layer formed, the sea was warm and shallow."
     },
     {
       "key": "story.beat2.q3.prompt",
-      "value": "One more. So hard a nail can't even scratch it. What is it?"
+      "value": "Your rock from C is so hard a nail can't even scratch it. What is it?"
     },
     {
       "key": "story.beat2.q3.a",
@@ -2550,7 +2550,7 @@
     },
     {
       "key": "story.beat3.q3.fb_ok",
-      "value": "Correct! The ammonite is a Mesozoic index fossil. The trilobite would be Paleozoic."
+      "value": "Correct! Ammonites lived in the Mesozoic, the same era as dinosaurs. Trilobites lived in the Paleozoic."
     },
     {
       "key": "story.beat3.q4.prompt",
@@ -4162,7 +4162,7 @@
     },
     {
       "key": "slide.grain.intro",
-      "value": "Conglomerate, sandstone and mudstone are told apart by grain size."
+      "value": "Compare the grains in your rock from A. Grain size helps us tell these rocks apart."
     },
     {
       "key": "slide.grain.s1",
@@ -4194,7 +4194,7 @@
     },
     {
       "key": "slide.lime.intro",
-      "value": "Next, let's look at two unusual rocks."
+      "value": "Let’s test the rocks you collected at B and C."
     },
     {
       "key": "slide.lime.s1",
@@ -4382,7 +4382,7 @@
     },
     {
       "key": "slide.keybed.s1",
-      "value": "Columns for sites A, B and C, from west to east."
+      "value": "These columns run west to east, A to C. You drilled near B, the middle site."
     },
     {
       "key": "slide.keybed.s2",
@@ -4442,7 +4442,7 @@
     },
     {
       "key": "story.s9.c3",
-      "value": "So the layers under the west side of the school moved a lot."
+      "value": "So the ground moved, and the eastern side sank."
     },
     {
       "key": "story.s9.c4",
@@ -4491,6 +4491,50 @@
     {
       "key": "quest.step.intro",
       "value": "Listen to the investigation briefing"
+    },
+    {
+      "key": "slide.summary.intro",
+      "value": "Let’s put your observations together."
+    },
+    {
+      "key": "slide.summary.label1",
+      "value": "Cliff layers"
+    },
+    {
+      "key": "slide.summary.s1",
+      "value": "Remember the bent layers in the cliff?"
+    },
+    {
+      "key": "slide.summary.label2",
+      "value": "Three rocks"
+    },
+    {
+      "key": "slide.summary.s2",
+      "value": "Your three rocks record changes in sea depth."
+    },
+    {
+      "key": "slide.summary.label3",
+      "value": "Fossils and ash"
+    },
+    {
+      "key": "slide.summary.s3",
+      "value": "The fossils date the layers. The ash records an eruption."
+    },
+    {
+      "key": "slide.summary.label4",
+      "value": "Key bed and fold"
+    },
+    {
+      "key": "slide.summary.s4",
+      "value": "The same key bed lies deeper to the east. The cliff also has a fold."
+    },
+    {
+      "key": "slide.summary.s5",
+      "value": "Pressure from both sides bent the layers. The eastern side sank."
+    },
+    {
+      "key": "slide.summary.east",
+      "value": "The eastern side sank"
     }
   ]
 }

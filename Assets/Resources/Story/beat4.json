@@ -189,7 +189,8 @@
                             "west",
                             "east"
                         ],
-                        "sfx": "slide_swish"
+                        "sfx": "slide_swish",
+                        "text": "西（にし）から東（ひがし）へ、A・B・Cの柱状図（ちゅうじょうず）だよ。きみがほったのは、まん中（なか）のBの近（ちか）くだね。"
                     },
                     {
                         "textKey": "slide.keybed.s2",
@@ -407,13 +408,143 @@
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
+            "textKey": "slide.summary.intro",
+            "interaction": {
+                "id": "slide.summary",
+                "type": "slides",
+                "parts": [
+                    {
+                        "id": "picture1",
+                        "x": 0.26,
+                        "y": 0.72,
+                        "w": 0.36,
+                        "h": 0.26,
+                        "image": "11_fold/folded"
+                    },
+                    {
+                        "id": "label1",
+                        "x": 0.26,
+                        "y": 0.5599999999999999,
+                        "w": 0.44,
+                        "h": 0.1,
+                        "textKey": "slide.summary.label1",
+                        "text": "がけの地層（ちそう）"
+                    },
+                    {
+                        "id": "picture2",
+                        "x": 0.74,
+                        "y": 0.72,
+                        "w": 0.36,
+                        "h": 0.26,
+                        "image": "01_rock_to_strata/rocks"
+                    },
+                    {
+                        "id": "label2",
+                        "x": 0.74,
+                        "y": 0.5599999999999999,
+                        "w": 0.44,
+                        "h": 0.1,
+                        "textKey": "slide.summary.label2",
+                        "text": "3つの岩石（がんせき）"
+                    },
+                    {
+                        "id": "picture3",
+                        "x": 0.26,
+                        "y": 0.29,
+                        "w": 0.36,
+                        "h": 0.26,
+                        "image": "07_era/ammonite"
+                    },
+                    {
+                        "id": "label3",
+                        "x": 0.26,
+                        "y": 0.12999999999999998,
+                        "w": 0.44,
+                        "h": 0.1,
+                        "textKey": "slide.summary.label3",
+                        "text": "化石（かせき）と火山灰（かざんばい）"
+                    },
+                    {
+                        "id": "picture4",
+                        "x": 0.74,
+                        "y": 0.29,
+                        "w": 0.36,
+                        "h": 0.26,
+                        "image": "11_fold/flat"
+                    },
+                    {
+                        "id": "label4",
+                        "x": 0.74,
+                        "y": 0.12999999999999998,
+                        "w": 0.44,
+                        "h": 0.1,
+                        "textKey": "slide.summary.label4",
+                        "text": "鍵層（かぎそう）としゅう曲（きょく）"
+                    },
+                    {
+                        "id": "east",
+                        "x": 0.5,
+                        "y": 0.49,
+                        "w": 0.62,
+                        "h": 0.1,
+                        "textKey": "slide.summary.east",
+                        "text": "東（ひがし）がわが下（さ）がった"
+                    }
+                ],
+                "steps": [
+                    {
+                        "textKey": "slide.summary.s1",
+                        "show": [
+                            "picture1",
+                            "label1"
+                        ],
+                        "text": "がけには、ゆがんだ地層（ちそう）が見（み）えたね。"
+                    },
+                    {
+                        "textKey": "slide.summary.s2",
+                        "show": [
+                            "picture2",
+                            "label2"
+                        ],
+                        "text": "3つの岩石（がんせき）から、海（うみ）の深（ふか）さがかわったとわかるよ。"
+                    },
+                    {
+                        "textKey": "slide.summary.s3",
+                        "show": [
+                            "picture3",
+                            "label3"
+                        ],
+                        "text": "化石（かせき）は時代（じだい）を、火山灰（かざんばい）はふん火（か）を教（おし）えてくれたね。"
+                    },
+                    {
+                        "textKey": "slide.summary.s4",
+                        "show": [
+                            "picture4",
+                            "label4"
+                        ],
+                        "text": "同（おな）じ鍵層（かぎそう）は東（ひがし）ほど深（ふか）いね。がけにはしゅう曲（きょく）もあるよ。"
+                    },
+                    {
+                        "textKey": "slide.summary.s5",
+                        "show": [
+                            "east"
+                        ],
+                        "text": "両（りょう）がわからおされて地層（ちそう）が曲（ま）がった。東（ひがし）がわが下（さ）がったんだ。"
+                    }
+                ]
+            },
+            "text": "見（み）つけたものをつなげよう。"
+        },
+        {
+            "speaker": "Dr.Kaede",
+            "speakerKey": "story.speaker.drkaede",
             "text": "ゆがんだり、かたむいて曲（ま）がったりした地層（ちそう）は、大地（だいち）が動（うご）いたしるし。",
             "textKey": "story.s9.c2"
         },
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
-            "text": "つまり、学校（がっこう）の西（にし）がわの地下（ちか）で、地層（ちそう）が大（おお）きく動（うご）いたの。",
+            "text": "つまり、大地（だいち）が動（うご）いて、東（ひがし）がわが下（さ）がったの。",
             "textKey": "story.s9.c3"
         },
         {
