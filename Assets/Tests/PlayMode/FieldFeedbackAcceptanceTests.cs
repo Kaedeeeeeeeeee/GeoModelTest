@@ -273,6 +273,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Press(Key.E);
         yield return Frames(8);
         Check(core == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "E collects the drilled core exactly once.");
+        StringAssert.Contains("ボーリングコア", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         Check((bool)Prop(T("StorySystem.InvestigationProgress"), "HasCore"), "Core pickup updates the actual investigation progress.");
         StopDialogue();
         // Exercise the virtual-control routing in Unity's supported desktop touch-test mode.
@@ -314,6 +315,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Capture("12b-touch-tool-menu");
         SelectTool("1002");
         yield return Frames(6);
+        yield return WaitForPickupFeedbackToClear();
         foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
         {
             SetGameViewSize(size.x, size.y);
@@ -392,6 +394,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Frames(5);
         var readyPrompt = Find("DrillTowerInteractionUI");
         CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "interactButton");
+        yield return WaitForPickupFeedbackToClear();
         yield return Capture("15-touch-tower-ready");
         yield return CaptureTouchSizes("drill", (Canvas)Get(readyPrompt, "uiCanvas"), mobileUI);
         // Exercise all three HUD panels together with an active toast at every size.
@@ -454,6 +457,17 @@ public class FieldFeedbackAcceptanceTests
         Check(hint.gameObject.activeSelf && hint.Find("Visual/Icon").GetComponent<Image>().sprite ==
             ((Button)Get(controls, field)).transform.Find("Icon").GetComponent<Image>().sprite,
             "The touch prompt uses the actual " + field + " artwork.");
+    }
+
+    private static IEnumerator WaitForPickupFeedbackToClear()
+    {
+        // This route jumps straight from a previous pickup into the next scenario.
+        float deadline = Time.realtimeSinceStartup + 8f;
+        while (GameObject.Find("GameToastCanvas/Toast") != null || GameObject.Find("SampleBagCanvas/SampleBag") != null)
+        {
+            Assert.Less(Time.realtimeSinceStartup, deadline, "Previous pickup feedback must expire before capturing a new tool state.");
+            yield return null;
+        }
     }
 
     private IEnumerator CaptureTouchSizes(string action, Canvas prompt, object controls)
