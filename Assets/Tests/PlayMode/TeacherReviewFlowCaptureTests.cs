@@ -281,6 +281,9 @@ public class TeacherReviewFlowCaptureTests
         Call(npc, "UpdateAvailability");
         yield return Frames(4);
         Check(((GameObject)Get(npc, "promptCanvasGO")).activeInHierarchy, "Kaede's shared prompt is visible before the conversation.");
+        var progress = GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>();
+        var scaler = progress.GetComponentInParent<CanvasScaler>();
+        Observe("desktop.hud", $"scale={progress.GetComponentInParent<Canvas>().scaleFactor} ref={scaler.referenceResolution} rect={ScreenRect(progress)}");
         yield return Capture("C00-kaede-prompt");
         yield return CaptureKaedeTouchSizes(npc);
         Call(npc, "BeginInteraction");
@@ -481,7 +484,7 @@ public class TeacherReviewFlowCaptureTests
         controls.gameObject.SetActive(true);
         if (Get(controls, "interactButton") == null) Call(controls, "StartOriginalLogic");
         Call(controls, "SetVirtualControlsVisible", true);
-        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
         {
             typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
                 .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { size.x, size.y });
@@ -508,8 +511,9 @@ public class TeacherReviewFlowCaptureTests
                     "Kaede prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * ((GameObject)Get(npc, "promptCanvasGO")).GetComponent<Canvas>().scaleFactor >= 18f,
                 "Kaede's real touch action is at least 18 pixels at 960x540.");
+            FieldFeedbackAcceptanceTests.AssertTouchLayout(controls, panel);
             yield return Capture("npc-touch-" + size.x + "x" + size.y);
-            if (size.x == 1280 || size.x == 844)
+
             {
                 Vector3 kaede = ((Component)npc).transform.position;
                 SelectTool("0");

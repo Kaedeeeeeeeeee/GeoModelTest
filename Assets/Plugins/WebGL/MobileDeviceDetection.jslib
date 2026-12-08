@@ -1,4 +1,10 @@
 mergeInto(LibraryManager.library, {
+  // The WebGL render buffer can stay at 720p while CSS letterboxes it onto a phone.
+  GeoModelTest_CanvasShortSide: function () {
+    var canvas = Module.canvas;
+    return canvas ? Math.min(canvas.clientWidth, canvas.clientHeight) : 0;
+  },
+
   GeoModelTest_IsMobileBrowser: function () {
     try {
       var userAgent = navigator.userAgent || navigator.vendor || "";

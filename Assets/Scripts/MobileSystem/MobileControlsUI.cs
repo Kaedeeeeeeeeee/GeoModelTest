@@ -106,6 +106,32 @@ public class MobileControlsUI : MonoBehaviour
     public static MobileControlsUI ActiveInstance { get; private set; }
 
     // 私有变量
+    private RectTransform safeRoot;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern int GeoModelTest_CanvasShortSide();
+    private static int _viewportFrame = -1;
+    private static bool _phoneViewport;
+#endif
+
+    public static bool IsPhoneSize
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (_viewportFrame != Time.frameCount)
+            {
+                _viewportFrame = Time.frameCount;
+                int shortSide = GeoModelTest_CanvasShortSide();
+                _phoneViewport = (shortSide > 0 ? shortSide : Mathf.Min(Screen.width, Screen.height)) <= 480;
+            }
+            return _phoneViewport;
+#else
+            return Mathf.Min(Screen.width, Screen.height) <= 480;
+#endif
+        }
+    }
+
     private Canvas controlsCanvas;
     private CanvasScaler canvasScaler;
     private MobileInputManager inputManager;
@@ -234,6 +260,7 @@ public class MobileControlsUI : MonoBehaviour
     void Update()
     {
         // 处理摇杆输入
+        SetupSafeArea();
         RefreshContextAction();
         ProcessJoystickInput();
         ProcessRawTouchFallbackInput();
@@ -343,7 +370,7 @@ public class MobileControlsUI : MonoBehaviour
         }
 
         canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasScaler.referenceResolution = new Vector2(1920, 1080);
+        canvasScaler.referenceResolution = new Vector2(1600, 900);
         canvasScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         canvasScaler.matchWidthOrHeight = 0.5f;
 
@@ -496,23 +523,15 @@ public class MobileControlsUI : MonoBehaviour
         _actionAppearance = interactButton.gameObject.AddComponent<CanvasGroup>();
 
         // 顶部低频入口
-        inventoryButton = CreateButton("InventoryButton", "バッグ", new Vector2(edgeMargin + buttonSize/2, -edgeMargin - buttonSize/2),
-                                       new Vector2(0, 0.78f), OnInventoryButtonClick, null);
-
-        // The encyclopedia is hidden for this release; the tools button then takes its slot.
+        int slot = 1;
+        toolWheelButton = CreateUtilityButton("ToolWheelButton", "道具", slot++, OnToolWheelButtonClick);
         bool bagUseful = Core.ResearchExperienceSettings.WarehouseInteractionEnabled ||
             Core.ResearchExperienceSettings.CuttingStationEnabled || Core.ResearchExperienceSettings.MicroscopeEnabled;
+        inventoryButton = CreateUtilityButton("InventoryButton", "バッグ", slot, OnInventoryButtonClick);
         inventoryButton.gameObject.SetActive(bagUseful);
-        int toolSlot = bagUseful ? 1 : 0;
+        if (bagUseful) slot++;
         if (Core.ResearchExperienceSettings.EncyclopediaEnabled)
-        {
-            encyclopediaButton = CreateButton("EncyclopediaButton", "図鑑", new Vector2(edgeMargin + buttonSize * 1.5f + buttonSpacing, -edgeMargin - buttonSize/2),
-                                              new Vector2(0, 0.78f), OnEncyclopediaButtonClick, null);
-            toolSlot++;
-        }
-
-        toolWheelButton = CreateButton("ToolWheelButton", "道具", new Vector2(edgeMargin + buttonSize * (toolSlot + 0.5f) + buttonSpacing * toolSlot, -edgeMargin - buttonSize/2),
-                                       new Vector2(0, 0.78f), OnToolWheelButtonClick, null);
+            encyclopediaButton = CreateUtilityButton("EncyclopediaButton", "図鑑", slot, OnEncyclopediaButtonClick);
 
         CreateMobileMenuButton();
 
@@ -524,8 +543,14 @@ public class MobileControlsUI : MonoBehaviour
 
     void CreateMobileMenuButton()
     {
-        menuButton = CreateButton("MenuButton", "メニュー", new Vector2(-edgeMargin - buttonSize/2, -edgeMargin - buttonSize/2),
-                                  new Vector2(1, 1), OnMenuButtonClick, null);
+        menuButton = CreateUtilityButton("MenuButton", "メニュー", 0, OnMenuButtonClick);
+    }
+
+    Button CreateUtilityButton(string name, string label, int slot, UnityEngine.Events.UnityAction click)
+    {
+        float inset = 18f + buttonSize * 0.5f;
+        return CreateButton(name, label, new Vector2(-inset - slot * (buttonSize + 14f), -inset),
+            Vector2.one, click, null);
     }
 
     void CreateMobilePauseMenu()
@@ -984,28 +1009,24 @@ public class MobileControlsUI : MonoBehaviour
     /// </summary>
     void SetupSafeArea()
     {
-        if (!adaptToSafeArea) return;
-
-        // 获取安全区域
-        Rect safeArea = Screen.safeArea;
-        Vector2 screenSize = new Vector2(Screen.width, Screen.height);
-
-        // 计算安全区域边距
-        float leftMargin = safeArea.x;
-        float rightMargin = screenSize.x - safeArea.xMax;
-        float topMargin = screenSize.y - safeArea.yMax;
-        float bottomMargin = safeArea.y;
-
-        ApplySafeAreaOffset(GetRectTransform(joystickContainer), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(jumpButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(interactButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(inventoryButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(encyclopediaButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(toolWheelButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(menuButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetRectTransform(droneControlsContainer), leftMargin, rightMargin, topMargin, bottomMargin);
-
-        Debug.Log($"[MobileControlsUI] 安全区域适配完成 - 边距: L{leftMargin} R{rightMargin} T{topMargin} B{bottomMargin}");
+        if (!adaptToSafeArea || interactButton == null) return;
+        if (safeRoot == null)
+        {
+            safeRoot = UISystem.GameUI.Rect(transform, "SafeArea", Vector2.zero, Vector2.one);
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i);
+                if (child == safeRoot || child == lookTouchArea) continue;
+                child.SetParent(safeRoot, false);
+                child.SetAsFirstSibling();
+            }
+        }
+        Rect safe = Screen.safeArea;
+        Vector2 size = new Vector2(Screen.width, Screen.height);
+        Vector2 min = safe.min / size;
+        Vector2 max = safe.max / size;
+        if (safeRoot.anchorMin != min) safeRoot.anchorMin = min;
+        if (safeRoot.anchorMax != max) safeRoot.anchorMax = max;
     }
 
     RectTransform GetRectTransform(GameObject target)
@@ -1056,34 +1077,6 @@ public class MobileControlsUI : MonoBehaviour
                !UISystem.PhaseShifterCoach.BlocksControl(button);
     }
 
-    void ApplySafeAreaOffset(RectTransform rect, float left, float right, float top, float bottom)
-    {
-        if (rect == null) return;
-
-        float scaleFactor = canvasScaler != null ? Mathf.Max(canvasScaler.scaleFactor, 0.01f) : 1f;
-        Vector2 position = rect.anchoredPosition;
-
-        if (rect.anchorMin.x <= 0.01f && rect.anchorMax.x <= 0.01f)
-        {
-            position.x += left / scaleFactor;
-        }
-        else if (rect.anchorMin.x >= 0.99f && rect.anchorMax.x >= 0.99f)
-        {
-            position.x -= right / scaleFactor;
-        }
-
-        if (rect.anchorMin.y <= 0.01f && rect.anchorMax.y <= 0.01f)
-        {
-            position.y += bottom / scaleFactor;
-        }
-        else if (rect.anchorMin.y >= 0.99f && rect.anchorMax.y >= 0.99f)
-        {
-            position.y -= top / scaleFactor;
-        }
-
-        rect.anchoredPosition = position;
-    }
-
     void ConfigureGameButton(Button button, Image buttonImage, string buttonName)
     {
         ControlButtonRole role = GetButtonRole(buttonName);
@@ -1124,8 +1117,8 @@ public class MobileControlsUI : MonoBehaviour
             "Icon",
             CreateIconSprite(GetButtonIcon(buttonName), 96),
             GetButtonIconColor(role),
-            new Vector2(0.27f, 0.36f),
-            new Vector2(0.73f, 0.83f));
+            new Vector2(0.29f, 0.44f),
+            new Vector2(0.71f, 0.86f));
     }
 
     Image CreateChildImage(Transform parent, string name, Sprite sprite, Color color, Vector2 anchorMin, Vector2 anchorMax)
@@ -1359,8 +1352,8 @@ public class MobileControlsUI : MonoBehaviour
     void ConfigureButtonText(Text buttonText, string text)
     {
         RectTransform textRect = buttonText.rectTransform;
-        textRect.anchorMin = new Vector2(0.08f, 0.07f);
-        textRect.anchorMax = new Vector2(0.92f, 0.31f);
+        textRect.anchorMin = new Vector2(0.02f, 0.08f);
+        textRect.anchorMax = new Vector2(0.98f, 0.43f);
         textRect.offsetMin = Vector2.zero;
         textRect.offsetMax = Vector2.zero;
 
@@ -1369,10 +1362,10 @@ public class MobileControlsUI : MonoBehaviour
 
         buttonText.text = text;
         buttonText.font = UIFontResolver.GetUIFont();
-        buttonText.fontSize = Mathf.RoundToInt(buttonSize * (text.Length <= 2 ? 0.16f : 0.13f));
+        buttonText.fontSize = 30;
         buttonText.resizeTextForBestFit = true;
-        buttonText.resizeTextMinSize = 9;
-        buttonText.resizeTextMaxSize = Mathf.RoundToInt(buttonSize * 0.17f);
+        buttonText.resizeTextMinSize = 20;
+        buttonText.resizeTextMaxSize = 30;
         buttonText.color = GetButtonLabelColor(role);
         buttonText.alignment = TextAnchor.MiddleCenter;
         buttonText.horizontalOverflow = HorizontalWrapMode.Wrap;

@@ -176,12 +176,12 @@ public class MobileWheelTouchRegressionTests
             if (wheelRunsFirst) Call(_wheel, "Update");
             Call(_controls, "ProcessRawTouchFallbackInput");
             Assert.IsTrue(IsOpen, "The real raw-touch top button must open the wheel.");
-            Assert.AreEqual("1001", ToolIdAt(buttonPoint), "The opening button direction must reproduce the drill-tower sector.");
+            Assert.AreEqual("999", ToolIdAt(buttonPoint), "The upper-right Tools button lies in the phase-shifter sector.");
             // No yield or input update here: the wheel observes the very same opening release.
             Call(_wheel, "Update");
             Debug.LogWarning($"[MobileWheelRegression] order={order}; released={_touchscreen.primaryTouch.press.wasReleasedThisFrame}; wheelOpen={IsOpen}; currentTool={CurrentToolId}; expectedTool=none");
             Assert.IsTrue(IsOpen, "Opening-touch release must leave the wheel open regardless of Update order.");
-            Assert.AreEqual("none", CurrentToolId, "Opening-touch release must not equip the drill tower.");
+            Assert.AreEqual("none", CurrentToolId, "Opening-touch release must not equip the tool underneath.");
             InputSystem.Update();
             yield return null;
 

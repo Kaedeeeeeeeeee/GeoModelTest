@@ -70,6 +70,7 @@ namespace UISystem
         public void SetContent(string text, string key, bool touch, bool warning = false, bool actionable = true)
         {
             _touch = touch;
+            Action.fontSize = touch && MobileControlsUI.IsPhoneSize ? 36 : ActionFontSize;
             Actionable = actionable;
             UsesSecondary = key == "F";
             int lineBreak = text.IndexOf('\n');

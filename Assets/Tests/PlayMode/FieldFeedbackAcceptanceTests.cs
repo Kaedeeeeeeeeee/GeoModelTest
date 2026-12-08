@@ -314,7 +314,14 @@ public class FieldFeedbackAcceptanceTests
         yield return Capture("12b-touch-tool-menu");
         SelectTool("1002");
         yield return Frames(6);
-        yield return Capture("12c-touch-hammer-equipped");
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
+        {
+            SetGameViewSize(size.x, size.y);
+            yield return Frames(8);
+            yield return Capture("hammer-touch-" + size.x + "x" + size.y);
+        }
+        SetGameViewSize(960, 540);
+        yield return Frames(8);
         Check(!openTools.gameObject.activeInHierarchy,
             "Equipping the recommended tool removes the first-use entrance.");
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
@@ -437,7 +444,7 @@ public class FieldFeedbackAcceptanceTests
 
     private IEnumerator CaptureTouchSizes(string action, Canvas prompt, object controls)
     {
-        foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
         {
             SetGameViewSize(size.x, size.y);
             yield return Frames(8);
@@ -445,6 +452,7 @@ public class FieldFeedbackAcceptanceTests
             Check(Screen.width == size.x && Screen.height == size.y, "Live game view uses " + size + ".");
             var panel = prompt.transform.Find("InteractionPrompt").GetComponent<RectTransform>();
             Check(panel.gameObject.activeInHierarchy, action + " touch prompt is actually visible at " + size + ".");
+            AssertTouchLayout((Component)controls, panel);
             var bounds = ScreenRect(panel);
             var text = panel.Find("PromptText").GetComponent<Text>();
             Check(text.preferredHeight <= text.rectTransform.rect.height + 1f, action + " action fits at " + size + ".");
@@ -483,6 +491,34 @@ public class FieldFeedbackAcceptanceTests
     private static string LabelText(GameObject go) => string.Join(" ", go.GetComponentsInChildren<Text>(true).Select(t => t.text));
 
     private string Hint() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction")?.GetComponent<Text>().text ?? "";
+    internal static void AssertTouchLayout(Component controls, RectTransform prompt)
+    {
+        var visible = new List<RectTransform>();
+        foreach (string field in new[] { "joystickContainer", "interactButton", "jumpButton", "menuButton",
+            "toolWheelButton", "inventoryButton", "encyclopediaButton", "ascendButton", "descendButton" })
+        {
+            var value = Get(controls, field);
+            var rect = value is GameObject go ? go.transform as RectTransform : (value as Component)?.transform as RectTransform;
+            if (rect != null && rect.gameObject.activeInHierarchy) visible.Add(rect);
+        }
+        visible.Add(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>());
+        foreach (string path in new[] { "CurrentToolCanvas/CurrentTool", "QuestUICanvas/QuestPanel/NewTaskCue",
+            "CollectionGuidanceCanvas/CollectionHint" })
+        {
+            var hud = GameObject.Find(path);
+            if (hud != null) visible.Add((RectTransform)hud.transform);
+        }
+        if (prompt != null) visible.Add(prompt);
+        for (int i = 0; i < visible.Count; i++)
+        {
+            Rect bounds = ScreenRect(visible[i]);
+            Assert.IsTrue(Screen.safeArea.Contains(bounds.min) && Screen.safeArea.Contains(bounds.max),
+                $"{visible[i].name} {bounds} exceeds {Screen.safeArea}");
+            for (int j = 0; j < i; j++)
+                Assert.IsFalse(bounds.Overlaps(ScreenRect(visible[j])), $"{visible[i].name} overlaps {visible[j].name}");
+        }
+    }
+
     private static Rect ScreenRect(RectTransform rect)
     {
         var corners = new Vector3[4];
