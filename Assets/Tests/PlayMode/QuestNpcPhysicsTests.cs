@@ -326,7 +326,9 @@ public class QuestNpcPhysicsTests
             Debug.LogWarning($"[KaedePhysics] passageWaypoint={waypoint:F4}; reached={player.transform.position:F4}; remaining={remaining.magnitude:F4}; kaedeDistance={HorizontalDistance(player, npc):F4}");
             Assert.LessOrEqual(remaining.magnitude, 0.15f, "The player must be able to walk around Kaede and reach the station behind her.");
         }
-        Assert.IsTrue((bool)Get(cutting, "playerInRange"), "The cutting station must be reachable through real CharacterController movement.");
+        Assert.LessOrEqual(HorizontalDistance(player, cutting), cuttingRange,
+            "The player can walk to the station even when its interaction is disabled.");
+        Assert.IsFalse(((Behaviour)cutting).enabled, "The study profile keeps the station closed.");
         Assert.IsFalse((bool)Get(npc, "playerInRange"), "At the cutting station Kaede must not compete for interaction.");
     }
 

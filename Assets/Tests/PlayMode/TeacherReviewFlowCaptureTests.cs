@@ -213,13 +213,13 @@ public class TeacherReviewFlowCaptureTests
             string title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text;
             Check(title.Contains("採集（さいしゅう）地点（ちてん） " + (site + 1) + "/3"), "Hammer title shows the current site separately from hits.");
             string task = LabelText(GameObject.Find("QuestUICanvas/QuestPanel"));
-            Check(task.Contains("3/9") && task.Contains("野外の3か所で岩石を採集する"), "Field task card displays step 3 of 9 and all three sites.");
+            Check(task.Contains("3/9") && task.Contains("野外（やがい）の3か所（しょ）で岩石（がんせき）を採集（さいしゅう）する"), "Field task card displays step 3 of 9 and all three sites.");
             Check(!ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>()).Overlaps(
                 ScreenRect(GameObject.Find("CollectionGuidanceCanvas/CollectionHint").GetComponent<RectTransform>())), "Collection card does not overlap the task card.");
             yield return Capture("A01-site-" + (site + 1) + "-guidance");
-            yield return MouseClick();
-            yield return MouseClick();
-            yield return MouseClick();
+            yield return Press(Key.Enter);
+            yield return Press(Key.Enter);
+            yield return Press(Key.Enter);
             var sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Three real hammer hits generate a sample at site " + (site + 1) + ".");
             var collector = sample.GetComponent(T("SampleCollector"));
@@ -270,6 +270,8 @@ public class TeacherReviewFlowCaptureTests
         Check(QuestStatus("q.lab.return") == "Completed" && QuestStatus("q.chapter4.kaede") == "InProgress",
             "Lab return hands over to the drilling briefing.");
 
+        yield return CaptureReviewSurfaces();
+
         var npc = UnityEngine.Object.FindObjectsByType(T("QuestSystem.QuestNpcInteraction"), FindObjectsSortMode.None)
             .Cast<Component>().First(c => ((Array)Get(c, "stages")).Cast<object>().Any(s => (string)Get(s, "questId") == "q.chapter4.kaede"));
         Call(npc, "RefreshCurrentStage");
@@ -299,7 +301,7 @@ public class TeacherReviewFlowCaptureTests
         yield return Frames(6);
         var drill = Tool("1001");
         Check((bool)Prop(drill, "CanConfirmPlacement"), "Tower preview is placeable at the drill site.");
-        yield return MouseClick();
+        yield return Press(Key.Enter);
         yield return Frames(6);
         var tower = (Component)Get(drill, "placedTower");
         Check(tower != null, "Primary click places the drill tower.");
@@ -382,7 +384,7 @@ public class TeacherReviewFlowCaptureTests
         SelectTool("1001");
         yield return Frames(6);
         Check((bool)Prop(drill, "CanConfirmPlacement"), "After putting away the tower its placement preview is valid again.");
-        yield return MouseClick();
+        yield return Press(Key.Enter);
         yield return Frames(4);
         Check(Get(drill, "placedTower") != null, "The drill tower can be placed again.");
 
@@ -410,6 +412,39 @@ public class TeacherReviewFlowCaptureTests
         var quiz = Prop(T("StorySystem.QuizScoreManager"), "Instance");
         Observe("F.first_try_correct", ((IList)Prop(quiz, "Attempts")).Cast<object>().Count(a => (bool)Get(a, "isCorrect")));
         File.WriteAllLines(Path.Combine(_output, "dialogue.txt"), _dialogue);
+    }
+
+    private IEnumerator CaptureReviewSurfaces()
+    {
+        var guide = T("UISystem.FirstControlGuide");
+        Call(guide, "Show", false);
+        yield return Frames(4);
+        yield return Capture("keyboard-guide");
+        Call(guide, "CloseCurrent");
+        yield return Frames(4);
+
+        foreach (string station in new[] { "SampleCuttingSystem.CuttingStationInteraction", "WorkbenchSystem.MicroscopeController" })
+        {
+            var component = (Behaviour)UnityEngine.Object.FindFirstObjectByType(T(station), FindObjectsInactive.Include);
+            Check(component != null && !component.enabled, station + " is present and disabled in the study lab.");
+            Vector3 center = component.transform.position;
+            PlacePlayer(center + Vector3.back * 1.8f - Vector3.up * 0.9f, center);
+            yield return Press(Key.F);
+            yield return Press(Key.E);
+            yield return Frames(4);
+            if (station.EndsWith("CuttingStationInteraction"))
+            {
+                var prompt = (GameObject)Get(component, "interactionPrompt");
+                Check(prompt == null || !prompt.activeInHierarchy, "The cutting station offers no prompt.");
+                Check(Get(component, "currentCuttingInterface") == null, "The cutting interface remains closed.");
+                yield return Capture("cutting-station");
+            }
+            else
+            {
+                Check(!(bool)Get(component, "isActive"), "The microscope remains closed.");
+                yield return Capture("microscope");
+            }
+        }
     }
 
     private IEnumerator CaptureKaedeTouchSizes(object npc)
@@ -458,16 +493,15 @@ public class TeacherReviewFlowCaptureTests
             yield return Capture("npc-touch-" + size.x + "x" + size.y);
             if (size.x == 1280 || size.x == 844)
             {
-                // Leave the camera fixed and remove the nearby NPC as an interaction target.
-                var kaede = ((Component)npc).transform;
-                Vector3 position = kaede.position;
-                kaede.position += Vector3.forward * 30f;
-                Set(npc, "playerInRange", false);
+                Vector3 kaede = ((Component)npc).transform.position;
+                SelectTool("0");
+                PlacePlayer(kaede + Vector3.back * 4.5f, kaede + Vector3.up);
+                Call(npc, "UpdateKaedeRange");
                 Call(npc, "UpdateAvailability");
                 yield return Frames(8);
                 yield return Capture("idle-touch-" + size.x + "x" + size.y);
-                kaede.position = position;
-                Set(npc, "playerInRange", true);
+                PlacePlayer(kaede + Vector3.back * 0.8f, kaede + Vector3.up);
+                Call(npc, "UpdateKaedeRange");
                 Call(npc, "UpdateAvailability");
                 yield return Frames(4);
             }
@@ -613,7 +647,7 @@ public class TeacherReviewFlowCaptureTests
         var slots = (RectTransform[])Get(wheel, "wheelSlots");
         Assert.IsTrue((bool)Call(wheel, "TrySelectToolAtScreenPoint", ScreenRect(slots[index]).center, "鼠标"),
             "The mouse path reaches the reordered " + id + " slot.");
-        Assert.AreSame(tools[index], Call(_tools(), "GetCurrentTool"), "Wheel selection equips " + id + ".");
+        Assert.AreSame(id == "0" ? null : tools[index], Call(_tools(), "GetCurrentTool"), "Wheel selection equips " + id + ".");
     }
 
     private void PlaceAtHammerTarget(Component target)
