@@ -424,7 +424,7 @@ public class TeacherReviewFlowCaptureTests
         yield return Frames(4);
 
         var canvas = (Canvas)Call(T("UISystem.GameUI"), "Canvas", "ReviewIllustrations", 31000);
-        var subtitles = T("StorySystem.SubtitleUI");
+        var subtitles = T("StorySystem.StoryDirector+SubtitleUI");
         foreach (var path in Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Story/Illustrations"), "*.png").OrderBy(p => p))
         {
             string key = Path.GetFileNameWithoutExtension(path);
