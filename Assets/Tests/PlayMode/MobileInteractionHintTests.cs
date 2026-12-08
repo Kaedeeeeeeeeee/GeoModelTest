@@ -81,6 +81,7 @@ public class MobileInteractionHintTests
         var panel = (RectTransform)Get(npc, "promptPanel");
         var text = (Text)Get(npc, "promptText");
         Assert.IsTrue(panel.Find("TouchControl").gameObject.activeSelf);
+        Assert.IsEmpty(panel.Find("TouchControl").GetComponentsInChildren<Text>(true));
         Assert.NotNull(panel.Find("TouchControl/Visual/Icon").GetComponent<Image>().sprite);
         Assert.IsFalse(text.text.Contains("E"), "The mobile action must not suggest a keyboard key.");
         Assert.IsFalse(panel.Find("TouchInstruction").gameObject.activeSelf);

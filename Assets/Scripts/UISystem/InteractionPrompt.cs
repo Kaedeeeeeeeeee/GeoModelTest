@@ -57,7 +57,7 @@ namespace UISystem
             prompt._keyLabel.color = GameUI.Accent;
             prompt._keyLabel.fontStyle = FontStyle.Bold;
             prompt.Action = GameUI.Label(prompt.Panel, "PromptText", "", ActionFontSize, Vector2.zero, Vector2.one);
-            prompt.TouchControl = MobileControlHint.Create(prompt.Panel, "TouchControl", touchControl);
+            prompt.TouchControl = MobileControlHint.CreateIcon(prompt.Panel, "TouchControl", touchControl);
             prompt.TouchControl.RectTransform.anchorMin = prompt.TouchControl.RectTransform.anchorMax = new Vector2(0f, 0.5f);
             prompt.TouchControl.RectTransform.anchoredPosition = new Vector2(34f, 0f);
             prompt.TouchControl.RectTransform.sizeDelta = Vector2.one * 50f;

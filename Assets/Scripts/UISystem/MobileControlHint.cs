@@ -18,6 +18,7 @@ namespace UISystem
         }
 
         private Control _control;
+        private bool _iconOnly;
         private MobileControlsUI _controls;
         private Button _source;
         private GameObject _visual;
@@ -33,18 +34,28 @@ namespace UISystem
             : MobileInputManager.IsRuntimeMobileDevice();
 
         public static MobileControlHint Create(Transform parent, string name, Control control)
+            => CreateHint(parent, name, control, false);
+
+        public static MobileControlHint CreateIcon(Transform parent, string name, Control control)
+            => CreateHint(parent, name, control, true);
+
+        private static MobileControlHint CreateHint(Transform parent, string name, Control control, bool iconOnly)
         {
             var host = new GameObject(name, typeof(RectTransform));
             host.transform.SetParent(parent, false);
             var hint = host.AddComponent<MobileControlHint>();
             hint._control = control;
             hint.RectTransform.sizeDelta = new Vector2(80f, 80f);
-            hint._fallbackLabel = GameUI.Label(host.transform, "PendingControlLabel", "", 22,
-                Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
-            hint._fallbackLabel.color = GameUI.Accent;
-            hint._fallbackLabel.resizeTextForBestFit = true;
-            hint._fallbackLabel.resizeTextMinSize = 12;
-            hint._fallbackLabel.resizeTextMaxSize = 22;
+            hint._iconOnly = iconOnly;
+            if (!iconOnly)
+            {
+                hint._fallbackLabel = GameUI.Label(host.transform, "PendingControlLabel", "", 22,
+                    Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+                hint._fallbackLabel.color = GameUI.Accent;
+                hint._fallbackLabel.resizeTextForBestFit = true;
+                hint._fallbackLabel.resizeTextMinSize = 12;
+                hint._fallbackLabel.resizeTextMaxSize = 22;
+            }
             hint.Refresh();
             return hint;
         }
@@ -111,7 +122,14 @@ namespace UISystem
 
             _visual = new GameObject("Visual", typeof(RectTransform));
             _visual.transform.SetParent(transform, false);
-            Stretch((RectTransform)_visual.transform);
+            var visualRect = (RectTransform)_visual.transform;
+            Stretch(visualRect);
+            // The instructional copy includes its caption within the allotted hint rectangle.
+            if (!_iconOnly)
+            {
+                visualRect.anchorMin = new Vector2(0.15f, 0.30f);
+                visualRect.anchorMax = new Vector2(0.85f, 1f);
+            }
             // Unity multiplies the image base color by the Selectable's normal tint.
             CopyImage(background, _visual, background.color * source.colors.normalColor * source.colors.colorMultiplier);
 
@@ -120,17 +138,20 @@ namespace UISystem
             {
                 if (image.transform.parent != source.transform ||
                     (image.name != "ButtonGlow" && image.name != "ButtonRim" && image.name != "Icon")) continue;
+                if (_iconOnly && image.name == "ButtonGlow") continue;
                 var layer = new GameObject(image.name, typeof(RectTransform));
                 layer.transform.SetParent(_visual.transform, false);
                 CopyLayout(image.rectTransform, (RectTransform)layer.transform);
+                if (image.name == "ButtonGlow") SetCaptionLayout((RectTransform)layer.transform);
                 CopyImage(image, layer, image.color);
             }
 
+            if (_iconOnly) return;
             _sourceLabel = source.GetComponentInChildren<Text>(true);
             if (_sourceLabel == null) return;
             var labelObject = new GameObject("Label", typeof(RectTransform));
             labelObject.transform.SetParent(_visual.transform, false);
-            CopyLayout(_sourceLabel.rectTransform, (RectTransform)labelObject.transform);
+            SetCaptionLayout((RectTransform)labelObject.transform);
             _label = labelObject.AddComponent<Text>();
             _label.alignment = _sourceLabel.alignment;
             _label.fontStyle = _sourceLabel.fontStyle;
@@ -140,6 +161,13 @@ namespace UISystem
             _label.horizontalOverflow = HorizontalWrapMode.Wrap;
             _label.verticalOverflow = VerticalWrapMode.Truncate;
             _label.raycastTarget = false;
+        }
+
+        private static void SetCaptionLayout(RectTransform rect)
+        {
+            rect.anchorMin = new Vector2(-0.19f, -0.42f);
+            rect.anchorMax = new Vector2(1.19f, -0.02f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
         private static void CopyImage(Image source, GameObject target, Color color)
