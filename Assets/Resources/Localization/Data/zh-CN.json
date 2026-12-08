@@ -3646,7 +3646,7 @@
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "靠近岩石，对准同一位置，点击「敲击」{2} 次。"
+      "value": "对准同一标记敲击 {2} 次。"
     },
     {
       "key": "ui.collection.hit_progress.desktop",
@@ -3654,7 +3654,7 @@
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "敲击次数 {1}/{2} — 对准同一标记，继续点击「敲击」。"
+      "value": "已敲 {1}/{2} 次。继续敲同一标记。"
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3702,7 +3702,7 @@
     },
     {
       "key": "ui.collection.drill.touch",
-      "value": "点击「次操作」开始钻探，采集岩芯。"
+      "value": "点击「取岩芯」开始钻探。"
     },
     {
       "key": "ui.collection.drilling.desktop",

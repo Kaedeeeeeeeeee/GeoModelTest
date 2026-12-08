@@ -3826,7 +3826,7 @@
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "岩（いわ）に近（ちか）づき、同（おな）じ目印（めじるし）に「たたく」を{2}回（かい）押（お）そう。"
+      "value": "同（おな）じ目印（めじるし）を{2}回（かい）たたこう。"
     },
     {
       "key": "ui.collection.hit_progress.desktop",
@@ -3834,7 +3834,7 @@
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "たたいた回数（かいすう） {1}/{2} — 同（おな）じ目印（めじるし）に続けて「たたく」。"
+      "value": "{1}/{2}回（かい）・同（おな）じ目印（めじるし）をたたこう。"
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3882,7 +3882,7 @@
     },
     {
       "key": "ui.collection.drill.touch",
-      "value": "「コアをとる」でボーリングを開始（はじ）し、岩芯（がんしん）を採取（さいしゅ）しよう。"
+      "value": "「コアをとる」を押（お）そう。"
     },
     {
       "key": "ui.collection.drilling.desktop",

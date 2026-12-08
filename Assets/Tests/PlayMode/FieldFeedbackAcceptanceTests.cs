@@ -320,6 +320,8 @@ public class FieldFeedbackAcceptanceTests
         {
             SetGameViewSize(size.x, size.y);
             yield return Frames(8);
+            AssertCompactGuidance();
+            AssertTouchLayout(mobileUI, null);
             yield return Capture("hammer-touch-" + size.x + "x" + size.y);
         }
         SetGameViewSize(960, 540);
@@ -493,6 +495,7 @@ public class FieldFeedbackAcceptanceTests
                 Check(!bounds.Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                     action + " prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * prompt.scaleFactor >= 18f, action + " touch action is at least 18 pixels.");
+            if (action == "drill") AssertCompactGuidance();
             yield return Capture(action + "-touch-" + size.x + "x" + size.y);
         }
         SetGameViewSize(960, 540);
@@ -519,6 +522,18 @@ public class FieldFeedbackAcceptanceTests
     private static string LabelText(GameObject go) => string.Join(" ", go.GetComponentsInChildren<Text>(true).Select(t => t.text));
 
     private string Hint() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction")?.GetComponent<Text>().text ?? "";
+    private static void AssertCompactGuidance()
+    {
+        var card = (RectTransform)GameObject.Find("CollectionGuidanceCanvas/CollectionHint").transform;
+        Assert.LessOrEqual(card.rect.height, 128f, "A ready tool uses the compact touch card.");
+        foreach (string name in new[] { "Title", "NextAction" })
+        {
+            var text = card.Find(name).GetComponent<Text>();
+            string body = (string)Call(T("UISystem.ReadingText"), "WithoutReadings", text.text);
+            Assert.GreaterOrEqual(text.cachedTextGenerator.characterCountVisible, body.Length, name + " must remain complete");
+        }
+    }
+
     internal static void AssertTouchLayout(Component controls, RectTransform prompt)
     {
         var visible = new List<RectTransform>();

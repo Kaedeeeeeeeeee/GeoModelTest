@@ -238,7 +238,8 @@ namespace UISystem
                 title = toolName + "\n" + string.Format(GameUI.L("ui.collection.site_progress"),
                     quests.FieldCollectionSite, quests.FieldCollectionSiteTotal);
             Present(tool, touch, showToolsButton, title, string.Format(
-                GameUI.L("ui.collection." + stage + (touch ? ".touch" : ".desktop")), toolName, hits, required));
+                GameUI.L("ui.collection." + stage + (touch ? ".touch" : ".desktop")), toolName, hits, required),
+                touch && (stage == "hit" || stage == "hit_progress" || stage == "drill"));
         }
 
         private CollectionTool FindTool(string id)
@@ -254,7 +255,7 @@ namespace UISystem
             touch && equipStage && !InventoryUISystem.IsAnyWheelOpen &&
             MobileInputManager.Instance != null && _toolsHint.Refresh();
 
-        private void Present(CollectionTool tool, bool touch, bool showToolsButton, string title, string instruction)
+        private void Present(CollectionTool tool, bool touch, bool showToolsButton, string title, string instruction, bool compact = false)
         {
             _openToolsButton.gameObject.SetActive(showToolsButton);
             _instruction.rectTransform.anchorMax = new Vector2(showToolsButton ? 0.73f : 0.96f, 0.55f);
@@ -264,7 +265,7 @@ namespace UISystem
             _icon.sprite = ToolIconResolver.GetIcon(tool);
             float scale = Mathf.Max(0.01f, _canvas.scaleFactor);
             Rect safe = Screen.safeArea;
-            _card.sizeDelta = new Vector2(Mathf.Min(540f, safe.width / scale * 0.42f), 182f);
+            _card.sizeDelta = new Vector2(Mathf.Min(540f, safe.width / scale * 0.42f), compact ? 128f : 182f);
             // Leave space below the progress card, including its larger phone text.
             float top = touch ? 204f : 172f;
             _card.anchoredPosition = new Vector2(safe.xMin / scale + 20f, -(Screen.height - safe.yMax) / scale - top);

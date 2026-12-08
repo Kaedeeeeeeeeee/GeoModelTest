@@ -3646,7 +3646,7 @@
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "Approach the rock. Aim at one spot and tap Strike {2} times."
+      "value": "Strike the same mark {2} times."
     },
     {
       "key": "ui.collection.hit_progress.desktop",
@@ -3654,7 +3654,7 @@
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "Hits {1}/{2} — keep aiming at the marker and tapping Strike."
+      "value": "{1}/{2} hits. Strike the same mark."
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3702,7 +3702,7 @@
     },
     {
       "key": "ui.collection.drill.touch",
-      "value": "Tap Operate to start drilling for a core sample."
+      "value": "Tap Take core to drill."
     },
     {
       "key": "ui.collection.drilling.desktop",
