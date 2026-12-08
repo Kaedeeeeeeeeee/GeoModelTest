@@ -200,8 +200,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Capture("04-hammer-pickup");
         var inventory = Find("SampleInventory");
         int before = ((IList)Call(inventory, "GetAllSamples")).Count;
-        PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-        yield return Frames(4);
+        yield return ApproachDroppedSample(sample);
         yield return Press(Key.E);
         yield return Frames(8);
         Check(sample == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "E collects the actual hammer sample into inventory exactly once.");
@@ -209,6 +208,7 @@ public class FieldFeedbackAcceptanceTests
         Check(toast != null && toast.activeInHierarchy && toast.GetComponentsInChildren<Text>().Any(t => t.text.Contains("岩石")),
             "Collecting the rock sample shows an on-screen success message: " +
             (toast == null ? "no toast" : "active=" + toast.activeInHierarchy + " text=" + LabelText(toast)));
+        StringAssert.Contains("（1/3）", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         for (int site = 1; site < 3; site++)
         {
             target = (Component)Get(guidance, "activeTarget");
@@ -221,8 +221,7 @@ public class FieldFeedbackAcceptanceTests
             yield return MouseClick();
             sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Real hammer sampling succeeds at site " + (site + 1) + ".");
-            PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-            yield return Frames(5);
+            yield return ApproachDroppedSample(sample);
             yield return Capture("04-site-" + (site + 1) + "-pickup");
             yield return Press(Key.E);
             Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("（" + (site + 1) + "/3）"), "Pickup feedback counts sites separately from hammer hits.");
@@ -344,14 +343,7 @@ public class FieldFeedbackAcceptanceTests
         Check(!((GameObject)Get(touchCollector, "interactionPrompt")).transform.Find("KeyCap").gameObject.activeSelf,
             "Touch pickup hides the keyboard key cap.");
         yield return Capture("13b-touch-hammer-pickup");
-        // The sample falls from the outcrop and can settle at the edge of the pickup range. Stand beside it,
-        // as a player walks up to it, so the prompt layout is not measured against where the bounce ended.
-        var drop = sample.GetComponent(T("SampleDropController"));
-        float settleDeadline = Time.realtimeSinceStartup + 5f;
-        while (drop != null && !(bool)Call(drop, "HasLanded") && Time.realtimeSinceStartup < settleDeadline) yield return null;
-        Check(drop == null || (bool)Call(drop, "HasLanded"), "The touch rock sample settles before its prompt is measured.");
-        PlacePlayer(GroundAt(sample.transform.position) + new Vector3(0, 0.15f, -0.6f), sample.transform.position);
-        yield return Frames(5);
+        yield return ApproachDroppedSample(sample);
         yield return CaptureTouchSizes("rock", (Canvas)Get(touchCollector, "promptCanvas"), mobileUI);
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return new WaitForSeconds(1.3f); // Also cover a player who waits for the hammer cooldown before pickup.
@@ -359,6 +351,7 @@ public class FieldFeedbackAcceptanceTests
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(sample == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "Virtual Inspect collects the sample exactly once.");
         Check((int)Prop(hammer, "CurrentHitCount") == 0, "Picking up after the cooldown never reuses the touch as another hammer hit.");
+        StringAssert.Contains("（1/3）", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         for (int site = 1; site < 3; site++)
         {
             target = (Component)Get(guidance, "activeTarget");
@@ -373,8 +366,7 @@ public class FieldFeedbackAcceptanceTests
             }
             sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Touch hammer sampling succeeds at site " + (site + 1) + ".");
-            PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-            yield return Frames(5);
+            yield return ApproachDroppedSample(sample);
             yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
             Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("（" + (site + 1) + "/3）"), "Touch pickup shows the matching site progress.");
         }
@@ -425,6 +417,7 @@ public class FieldFeedbackAcceptanceTests
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(core == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "Virtual Inspect collects the core from ground level.");
+        StringAssert.Contains("ボーリングコア", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         Check((bool)Prop(T("StorySystem.InvestigationProgress"), "HasCore"), "Touch-mode core pickup advances investigation progress.");
         StopDialogue();
         for (int depth = 1; depth < 5; depth++)
@@ -456,6 +449,7 @@ public class FieldFeedbackAcceptanceTests
     private void CheckTouchIcon(GameObject panel, object controls, string field)
     {
         var hint = panel.transform.Find("TouchControl");
+        Assert.IsEmpty(hint.GetComponentsInChildren<Text>(true), "The prompt icon contains no caption.");
         Check(hint.gameObject.activeSelf && hint.Find("Visual/Icon").GetComponent<Image>().sprite ==
             ((Button)Get(controls, field)).transform.Find("Icon").GetComponent<Image>().sprite,
             "The touch prompt uses the actual " + field + " artwork.");
@@ -661,6 +655,16 @@ public class FieldFeedbackAcceptanceTests
             return;
         }
         Assert.Fail("No standable mountain terrace pose keeps the tower in range without a higher-priority core pickup.");
+    }
+
+    private IEnumerator ApproachDroppedSample(GameObject sample)
+    {
+        var drop = sample.GetComponent(T("SampleDropController"));
+        float settleDeadline = Time.realtimeSinceStartup + 5f;
+        while (drop != null && !(bool)Call(drop, "HasLanded") && Time.realtimeSinceStartup < settleDeadline) yield return null;
+        Check(drop == null || (bool)Call(drop, "HasLanded"), "The rock sample settles before the player approaches it.");
+        PlacePlayer(GroundAt(sample.transform.position) + new Vector3(0, 0.15f, -0.6f), sample.transform.position);
+        yield return Frames(5);
     }
 
     private Vector3 GroundAt(Vector3 site)
