@@ -130,6 +130,22 @@ public class TeachingRouteContentTests
     [Serializable] private class CardStep { public string textKey; public List<string> show; public List<string> hide; public List<string> pulse; public List<CardMove> move; public string sfx; public float sfxDelay; }
     [Serializable] private class CardMove { public string id; public float x; public float y; }
 
+    [Test]
+    public void SummaryParts_ShouldStayClearOfEachOtherAndTheBackButton()
+    {
+        var sequence = JsonUtility.FromJson<CardSequence>(Resources.Load<TextAsset>("Story/beat4").text);
+        var card = sequence.dialogues.Single(line => line.interaction?.id == "slide.summary").interaction;
+        // All four evidence tiles remain visible when the final conclusion appears.
+        var occupied = new Dictionary<string, Rect> { { "Back", Rect.MinMaxRect(0.015f, 0.02f, 0.095f, 0.13f) } };
+        foreach (var part in card.parts)
+        {
+            var rect = new Rect(part.x - part.w / 2, part.y - part.h / 2, part.w, part.h);
+            foreach (var previous in occupied)
+                Assert.IsFalse(rect.Overlaps(previous.Value), part.id + " overlaps " + previous.Key);
+            occupied.Add(part.id, rect);
+        }
+    }
+
     // 2026-11-23: quiz-like cards (order, sort, columns) felt like extra tests. Teaching is now a tap-through
     // slide show before each question: one picture, small changes per tap, no right or wrong.
     [TestCase("quest2.1", "slide.rock", "q.weathering_order")]
