@@ -35,6 +35,7 @@ namespace SampleCuttingSystem
         /// </summary>
         public void InitializeSystem()
         {
+            if (!Core.ResearchExperienceSettings.CuttingStationEnabled) return;
             try
             {
                 LogDebug("开始初始化样本切割系统...");

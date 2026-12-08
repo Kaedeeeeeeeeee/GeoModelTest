@@ -8,6 +8,15 @@ namespace Core
         [SerializeField] private bool _warehouseInteractionEnabled;
         [SerializeField] private bool _encyclopediaEnabled;
 
+        [SerializeField] private bool _cuttingStationEnabled;
+        [SerializeField] private bool _microscopeEnabled;
+
+        private static ResearchExperienceSettings Settings =>
+            Resources.Load<ResearchExperienceSettings>("ResearchExperienceSettings");
+
+        public static bool CuttingStationEnabled => Settings != null && Settings._cuttingStationEnabled;
+        public static bool MicroscopeEnabled => Settings != null && Settings._microscopeEnabled;
+
         // Storage remains available to persistence; only player-facing access is gated.
         public static bool WarehouseInteractionEnabled
         {

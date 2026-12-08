@@ -56,6 +56,13 @@ namespace WorkbenchSystem
 
         private void Start()
         {
+            if (!Core.ResearchExperienceSettings.MicroscopeEnabled)
+            {
+                if (interactionHintUI != null) interactionHintUI.SetActive(false);
+                if (workbenchCamera != null) workbenchCamera.enabled = false;
+                enabled = false;
+                return;
+            }
             ResolveReferences(true);
             mobileInputManager = MobileInputManager.Instance;
             if (mobileInputManager == null)
