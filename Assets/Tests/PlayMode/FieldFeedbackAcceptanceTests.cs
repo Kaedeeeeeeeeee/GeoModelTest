@@ -230,16 +230,6 @@ public class FieldFeedbackAcceptanceTests
         // Rock identification now happens back in the lab (quest3.4); play it here to check its picture and quiz UI.
         StopDialogue();
         Call(_director, "PlaySequence", "Story/quest3.4", null, true);
-        yield return AdvanceUntilPicture();
-        yield return Capture("05-picture-hint");
-        var banner = GameObject.Find("SubtitleCanvas/IllustrationBanner");
-        ClickVisibleButton(banner.GetComponent<Button>(), (RectTransform)banner.transform.Find("ZoomHint"));
-        yield return Frames(3);
-        Check((bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Opening the actual illustration blocks underlying controls.");
-        yield return Capture("06-picture-enlarged");
-        ClickVisibleButton(GameObject.Find("SubtitleCanvas/IllustrationFullscreen/CloseButton").GetComponent<Button>());
-        yield return Frames(3);
-        Check(!(bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Close button restores dialogue interaction.");
         yield return AdvanceUntilChoices();
         Check(GameObject.Find("SubtitleCanvas/ChoicePanel") != null, "The lab rock-identification sequence reaches its quiz.");
         yield return Capture("07-quiz-fixed-options");
@@ -689,6 +679,17 @@ public class FieldFeedbackAcceptanceTests
         int wrong = (correct + 1) % choices.Length;
         panel.transform.Find("Choice" + wrong).GetComponent<Button>().onClick.Invoke();
         yield return Frames(3);
+        // Cards reserve their illustration for the wrong-answer feedback.
+        yield return AdvanceUntilPicture();
+        yield return Capture("05-picture-hint");
+        var banner = GameObject.Find("SubtitleCanvas/IllustrationBanner");
+        ClickVisibleButton(banner.GetComponent<Button>(), (RectTransform)banner.transform.Find("ZoomHint"));
+        yield return Frames(3);
+        Check((bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Opening the actual illustration blocks underlying controls.");
+        yield return Capture("06-picture-enlarged");
+        ClickVisibleButton(GameObject.Find("SubtitleCanvas/IllustrationFullscreen/CloseButton").GetComponent<Button>());
+        yield return Frames(3);
+        Check(!(bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Close button restores dialogue interaction.");
         yield return AdvanceUntilChoices();
         var retry = GameObject.Find("SubtitleCanvas/ChoicePanel");
         var retryLabels = retry.GetComponentsInChildren<Component>().Where(c => c.GetType().Name == "TextMeshProUGUI")
