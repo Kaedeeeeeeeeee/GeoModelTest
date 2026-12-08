@@ -306,7 +306,7 @@ public class FieldFeedbackAcceptanceTests
         foreach (string field in new[] { "toolWheelButton", "interactButton" })
             Check(!hintRect.Overlaps(ScreenRect(((Button)Get(mobileUI, field)).GetComponent<RectTransform>())), "The touch guidance does not cover " + field + ".");
         var title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>();
-        Check(title.text.Contains("\n採集地点 1/3"), "Touch tool-selection title keeps the full site progress on its own line.");
+        Check(title.text.Contains("\n採集（さいしゅう）地点（ちてん） 1/3"), "Touch tool-selection title keeps the full site progress on its own line.");
         Check(title.preferredHeight <= title.rectTransform.rect.height + 1f, "The touch collection title fits without losing its site progress.");
         Check(!hintRect.Overlaps(ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>())), "Touch collection and quest cards do not overlap.");
         yield return Capture("12-touch-hammer-select");
@@ -338,7 +338,7 @@ public class FieldFeedbackAcceptanceTests
         Check(sample != null && ((IList)Call(inventory, "GetAllSamples")).Count == before,
             "Third virtual hammer press creates a sample without also collecting it.");
         var touchCollector = sample.GetComponent(T("SampleCollector"));
-        Check(((Text)Get(touchCollector, "promptText")).text == "岩石サンプルを拾う", "Touch pickup names the rock sample.");
+        Check(((Text)Get(touchCollector, "promptText")).text == "岩石（がんせき）サンプルを拾（ひろ）う", "Touch pickup names the rock sample.");
         CheckTouchIcon((GameObject)Get(touchCollector, "interactionPrompt"), mobileUI, "interactButton");
         Check(!((GameObject)Get(touchCollector, "interactionPrompt")).transform.Find("KeyCap").gameObject.activeSelf,
             "Touch pickup hides the keyboard key cap.");

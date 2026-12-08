@@ -196,10 +196,10 @@ public class MobileInteractionHintTests
             Assert.AreSame(((Button)Get(controls, buttonField)).transform.Find("Icon").GetComponent<Image>().sprite,
                 hint.transform.Find("Visual/Icon").GetComponent<Image>().sprite, action + " must show the matching real control.");
             StringAssert.DoesNotContain("「使う」で", text.text);
-            if (action == "rock") StringAssert.Contains("岩石サンプルを拾う", text.text);
+            if (action == "rock") StringAssert.Contains("岩石（がんせき）サンプルを拾（ひろ）う", text.text);
             if (action == "maximum")
             {
-                StringAssert.Contains("調査できる最大の深さに達しました", text.text);
+                StringAssert.Contains("調査（ちょうさ）できる最大（さいだい）の深（ふか）さになりました", text.text);
                 StringAssert.Contains("ドリルタワーをしまう", text.text);
             }
             foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })

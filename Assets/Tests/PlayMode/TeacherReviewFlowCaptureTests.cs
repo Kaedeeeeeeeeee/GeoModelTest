@@ -94,7 +94,7 @@ public class TeacherReviewFlowCaptureTests
         foreach (var file in Directory.GetFiles(_output)) File.Delete(file);
 
         typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
-            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 960, 540 });
+            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 1280, 720 });
         _backend = Resources.Load("BackendSettings");
         if (_backend != null) { _backendEnabled = (bool)Get(_backend, "enableBackend"); Set(_backend, "enableBackend", false); }
         _inputMode = InputSystem.settings.updateMode;
@@ -192,7 +192,7 @@ public class TeacherReviewFlowCaptureTests
         PlacePlayer(outsideSample.transform.position + new Vector3(0, -0.35f, -0.6f), outsideSample.transform.position);
         yield return Frames(5);
         yield return Press(Key.E);
-        Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("ここは採集地点ではありません"), "Off-target pickup shows the localized guidance toast.");
+        Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("ここは採集（さいしゅう）地点（ちてん）ではありません"), "Off-target pickup shows the localized guidance toast.");
         var warningToast = GameObject.Find("GameToastCanvas/Toast");
         Check(warningToast.transform.Find("Check").GetComponent<Text>().text == "!" &&
             warningToast.transform.Find("Check").GetComponent<Text>().color == (Color)Get(T("UISystem.InteractionPrompt"), "Warning") &&
@@ -211,7 +211,7 @@ public class TeacherReviewFlowCaptureTests
             yield return new WaitForSecondsRealtime(1.1f);
             yield return Frames(6);
             string title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text;
-            Check(title.Contains("採集地点 " + (site + 1) + "/3"), "Hammer title shows the current site separately from hits.");
+            Check(title.Contains("採集（さいしゅう）地点（ちてん） " + (site + 1) + "/3"), "Hammer title shows the current site separately from hits.");
             string task = LabelText(GameObject.Find("QuestUICanvas/QuestPanel"));
             Check(task.Contains("3/9") && task.Contains("野外の3か所で岩石を採集する"), "Field task card displays step 3 of 9 and all three sites.");
             Check(!ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>()).Overlaps(
@@ -223,12 +223,12 @@ public class TeacherReviewFlowCaptureTests
             var sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Three real hammer hits generate a sample at site " + (site + 1) + ".");
             var collector = sample.GetComponent(T("SampleCollector"));
-            Check((string)Prop(Call(_quests, "FieldSampleFeedback", Get(collector, "sampleData")), "Message") == "岩石サンプルを採取できました！（" + (site + 1) + "/3）",
+            Check((string)Prop(Call(_quests, "FieldSampleFeedback", Get(collector, "sampleData")), "Message") == "岩石（がんせき）サンプルを採取（さいしゅ）できました！（" + (site + 1) + "/3）",
                 "Sample lies within the current site's acceptance radius.");
             PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
             yield return Frames(5);
             var pickupText = (Text)Get(collector, "promptText");
-            Check(pickupText.text == "岩石サンプルを拾う" && !pickupText.text.Contains("_"), "Pickup action names the rock sample without an internal ID.");
+            Check(pickupText.text == "岩石（がんせき）サンプルを拾（ひろ）う" && !pickupText.text.Contains("_"), "Pickup action names the rock sample without an internal ID.");
             Check(((GameObject)Get(collector, "interactionPrompt")).activeInHierarchy, "The readable pickup prompt is visible alongside the collection card.");
             Check(pickupText.fontSize * ((Canvas)Get(collector, "promptCanvas")).scaleFactor >= 18f, "Actual pickup text is at least 18 pixels at 960x540.");
             yield return Capture("A02-site-" + (site + 1) + "-pickup-prompt");
@@ -247,7 +247,7 @@ public class TeacherReviewFlowCaptureTests
                 Check(QuestStatus("q.field.phase") == "InProgress" && !StoryActive() && !(bool)Get(_quests, "_fieldPhaseSampleCutscenePending"),
                     "Sites 1 and 2 keep the field quest active without playing beat2.");
                 Check((string)Prop((Component)Get(guidance, "activeTarget"), "TargetId") == sites[site + 1], "Pickup advances the blue line to the next site.");
-                Check(GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text.Contains("採集地点 " + (site + 2) + "/3"),
+                Check(GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text.Contains("採集（さいしゅう）地点（ちてん） " + (site + 2) + "/3"),
                     "Collection title advances to the next site.");
             }
             else Check((bool)Get(_quests, "_fieldPhaseSampleCutscenePending"), "Only the third sample schedules beat2.");
@@ -428,7 +428,7 @@ public class TeacherReviewFlowCaptureTests
         controls.gameObject.SetActive(true);
         if (Get(controls, "interactButton") == null) Call(controls, "StartOriginalLogic");
         Call(controls, "SetVirtualControlsVisible", true);
-        foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
         {
             typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
                 .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { size.x, size.y });
@@ -456,9 +456,24 @@ public class TeacherReviewFlowCaptureTests
             if (size.x == 960) Check(text.fontSize * ((GameObject)Get(npc, "promptCanvasGO")).GetComponent<Canvas>().scaleFactor >= 18f,
                 "Kaede's real touch action is at least 18 pixels at 960x540.");
             yield return Capture("npc-touch-" + size.x + "x" + size.y);
+            if (size.x == 1280 || size.x == 844)
+            {
+                // Leave the camera fixed and remove the nearby NPC as an interaction target.
+                var kaede = ((Component)npc).transform;
+                Vector3 position = kaede.position;
+                kaede.position += Vector3.forward * 30f;
+                Set(npc, "playerInRange", false);
+                Call(npc, "UpdateAvailability");
+                yield return Frames(8);
+                yield return Capture("idle-touch-" + size.x + "x" + size.y);
+                kaede.position = position;
+                Set(npc, "playerInRange", true);
+                Call(npc, "UpdateAvailability");
+                yield return Frames(4);
+            }
         }
         typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
-            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 960, 540 });
+            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 1280, 720 });
         Call(input, "EnableDesktopTestMode", false);
         Call(input, "SwitchInputMode", Enum.Parse(T("MobileInputManager+InputMode"), "Desktop"));
         Set(controls, "forceShowOnDesktop", forceShow);

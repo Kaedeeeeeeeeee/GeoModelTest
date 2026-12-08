@@ -212,8 +212,8 @@ public class TeachingRouteContentTests
         // 2026-11-23: the unscored conclusion choice was removed; Dr.Kaede states the conclusion herself.
         var ending = JsonUtility.FromJson<CardSequence>(Resources.Load<TextAsset>("Story/beat4").text).dialogues;
         int fold = ending.FindIndex(line => line.questionId == "q.fold_term");
-        var conclusion = new[] { "story.s9.c1", "story.s9.c2", "story.s9.c3", "story.s9.c4" };
-        CollectionAssert.AreEqual(conclusion, ending.Skip(fold + 1).Take(4).Select(line => line.textKey));
+        var conclusion = new[] { "story.s9.c1", "slide.summary.intro", "story.s9.c2", "story.s9.c3", "story.s9.c4" };
+        CollectionAssert.AreEqual(conclusion, ending.Skip(fold + 1).Take(conclusion.Length).Select(line => line.textKey));
         Assert.AreEqual("evidence.e4", ending[fold + 1].evidenceKey);
         foreach (string language in new[] { "ja-JP", "zh-CN", "en-US" })
         {
