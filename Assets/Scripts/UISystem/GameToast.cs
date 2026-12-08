@@ -17,6 +17,9 @@ namespace UISystem
         private Text _message;
         private Text _icon;
         private Outline _outline;
+        private bool _touchLayout;
+        private Rect _safeArea;
+        private Vector2Int _screenSize;
         private float _shownAt;
         private float _duration = Duration;
 
@@ -48,6 +51,7 @@ namespace UISystem
             _instance._message.text = message;
             _instance._shownAt = Time.unscaledTime;
             _instance._group.alpha = 1f;
+            _instance._touchLayout = FirstControlGuide.UsesTouch();
             _instance.Layout();
             _instance._toast.SetActive(true);
         }
@@ -88,11 +92,13 @@ namespace UISystem
         private void Layout()
         {
             var box = (RectTransform)_toast.transform;
-            if (FirstControlGuide.UsesTouch())
+            if (_touchLayout)
             {
                 // The left column belongs to the quest and field instructions. Leave the
                 // tools above this slot and the interaction prompt below it.
                 Rect safe = Screen.safeArea;
+                _safeArea = safe;
+                _screenSize = new Vector2Int(Screen.width, Screen.height);
                 box.anchorMin = new Vector2((safe.xMin + safe.width * 0.47f) / Screen.width,
                     (safe.yMin + safe.height * 0.57f) / Screen.height);
                 box.anchorMax = new Vector2((safe.xMin + safe.width * 0.96f) / Screen.width,
@@ -114,7 +120,8 @@ namespace UISystem
                 _shownAt += Time.unscaledDeltaTime;
                 return;
             }
-            Layout();
+            if (_touchLayout && (_safeArea != Screen.safeArea || _screenSize.x != Screen.width || _screenSize.y != Screen.height))
+                Layout();
             float age = Time.unscaledTime - _shownAt;
             _group.alpha = Mathf.Clamp01((_duration - age) / FadeOut);
             if (age >= _duration) _toast.SetActive(false);
