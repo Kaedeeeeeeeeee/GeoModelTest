@@ -107,7 +107,9 @@ namespace UISystem
             _next.GetComponentInChildren<Text>().text = GameUI.L(Page == PageCount - 1 ? "ui.guide.done" : "ui.guide.next");
             if (Page == 0)
             {
-                string[] actions = { "move", "look", "jump", "run" };
+                string[] actions = _touch && ResearchExperienceSettings.IsStudyLayout
+                    ? new[] { "move", "look", "run", "interact" }
+                    : new[] { "move", "look", "jump", "run" };
                 for (int i = 0; i < actions.Length; i++)
                     ActionCard(actions[i], "ui.guide." + actions[i], "ui.guide." + (_touch ? "touch." : "desktop.") + actions[i], i);
             }

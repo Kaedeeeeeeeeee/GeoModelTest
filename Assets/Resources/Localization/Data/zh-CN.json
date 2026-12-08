@@ -3450,7 +3450,7 @@
     },
     {
       "key": "ui.guide.touch.run",
-      "value": "用左侧摇杆移动时，\n按住右下角的“奔跑”"
+      "value": "把摇杆推到接近边缘就会奔跑。"
     },
     {
       "key": "ui.guide.npc.new.title",

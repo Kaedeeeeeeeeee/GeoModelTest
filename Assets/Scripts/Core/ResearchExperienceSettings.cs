@@ -17,6 +17,9 @@ namespace Core
         public static bool CuttingStationEnabled => Settings != null && Settings._cuttingStationEnabled;
         public static bool MicroscopeEnabled => Settings != null && Settings._microscopeEnabled;
 
+        public static bool IsStudyLayout => !WarehouseInteractionEnabled && !EncyclopediaEnabled &&
+            !CuttingStationEnabled && !MicroscopeEnabled;
+
         // Storage remains available to persistence; only player-facing access is gated.
         public static bool WarehouseInteractionEnabled
         {

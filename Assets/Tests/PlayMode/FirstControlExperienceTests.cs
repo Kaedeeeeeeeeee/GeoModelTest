@@ -78,7 +78,8 @@ public class FirstControlExperienceTests
         Assert.AreEqual(expected, move);
         yield return null;
         Canvas.ForceUpdateCanvases();
-        foreach (string action in new[] { "move", "look", "jump", "run" })
+        Assert.IsNull(canvas.transform.Find("GuideCard/Content/jump"));
+        foreach (string action in new[] { "move", "look", "interact", "run" })
         {
             var instruction = canvas.transform.Find("GuideCard/Content/" + action + "/Instruction").GetComponent<Text>();
             Assert.LessOrEqual(instruction.preferredHeight, instruction.rectTransform.rect.height + 1f,
