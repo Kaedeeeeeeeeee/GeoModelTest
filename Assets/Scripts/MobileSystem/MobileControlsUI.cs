@@ -60,9 +60,9 @@ public class MobileControlsUI : MonoBehaviour
     private static UISystem.InteractionPrompt _pressedTarget;
     private string _verbKey;
     private CanvasGroup _actionAppearance;
-    public static bool HasPromptTarget => _pressedTarget != null;
+    public static bool HasPromptTarget => !ReferenceEquals(_pressedTarget, null);
     public static bool IsTouchTarget(UISystem.InteractionPrompt prompt) =>
-        _pressedTarget == null || _pressedTarget == prompt;
+        !HasPromptTarget || ReferenceEquals(_pressedTarget, prompt);
     public Button inventoryButton;
     // public Button warehouseButton; // 仓库按钮已移除，使用其他方式访问仓库
     public Button encyclopediaButton;
