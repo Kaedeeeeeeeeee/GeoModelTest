@@ -139,10 +139,10 @@ public class FieldFeedbackAcceptanceTests
         yield return Frames(3);
         var inventoryRect = ((Button)Get(controls, "inventoryButton")).GetComponent<RectTransform>();
         var toolsRect = ((Button)Get(controls, "toolWheelButton")).GetComponent<RectTransform>();
-        float slotWidth = (float)Get(controls, "buttonSize") + (float)Get(controls, "buttonSpacing");
+
         Check(controls.gameObject.activeInHierarchy && Get(controls, "encyclopediaButton") == null &&
-            Mathf.Approximately(toolsRect.anchoredPosition.x - inventoryRect.anchoredPosition.x, slotWidth),
-            "Real virtual controls show no encyclopedia button, and the tools button takes its slot.");
+            toolsRect.gameObject.activeInHierarchy && !inventoryRect.gameObject.activeInHierarchy,
+            "Real study controls expose tools and hide both optional inventory entrances.");
         yield return Capture("00-encyclopedia-hidden");
         Call(_mobile, "TriggerEncyclopediaInput");
         Call(_wheel, "HandleEncyclopediaInput"); // The desktop O key routes here as well.
