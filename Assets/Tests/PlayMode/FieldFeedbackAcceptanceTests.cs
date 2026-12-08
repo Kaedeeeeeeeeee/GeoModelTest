@@ -394,6 +394,20 @@ public class FieldFeedbackAcceptanceTests
         CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "interactButton");
         yield return Capture("15-touch-tower-ready");
         yield return CaptureTouchSizes("drill", (Canvas)Get(readyPrompt, "uiCanvas"), mobileUI);
+        // Exercise all three HUD panels together with an active toast at every size.
+        var drillPrompt = (GameObject)Get(readyPrompt, "interactionPrompt");
+        foreach (var size in new[] { new Vector2Int(844, 390), new Vector2Int(1280, 720), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
+        {
+            SetGameViewSize(size.x, size.y);
+            yield return Frames(8);
+            Call(T("UISystem.GameToast"), "ShowHint", Hint());
+            Canvas.ForceUpdateCanvases();
+            Assert.NotNull(GameObject.Find("GameToastCanvas/Toast"));
+            Assert.NotNull(GameObject.Find("CollectionGuidanceCanvas/CollectionHint"));
+            AssertTouchLayout(mobileUI, (RectTransform)drillPrompt.transform);
+        }
+        SetGameViewSize(960, 540);
+        yield return Frames(8);
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check((bool)Get(tower, "isDrilling"), "Virtual Use starts drilling.");
         yield return WaitForDrill(tower);
@@ -514,7 +528,7 @@ public class FieldFeedbackAcceptanceTests
         }
         visible.Add(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>());
         foreach (string path in new[] { "CurrentToolCanvas/CurrentTool", "QuestUICanvas/QuestPanel/NewTaskCue",
-            "CollectionGuidanceCanvas/CollectionHint" })
+            "CollectionGuidanceCanvas/CollectionHint", "GameToastCanvas/Toast" })
         {
             var hud = GameObject.Find(path);
             if (hud != null) visible.Add((RectTransform)hud.transform);

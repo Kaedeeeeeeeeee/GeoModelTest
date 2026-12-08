@@ -48,6 +48,7 @@ namespace UISystem
             _instance._message.text = message;
             _instance._shownAt = Time.unscaledTime;
             _instance._group.alpha = 1f;
+            _instance.Layout();
             _instance._toast.SetActive(true);
         }
 
@@ -84,6 +85,26 @@ namespace UISystem
             return toast;
         }
 
+        private void Layout()
+        {
+            var box = (RectTransform)_toast.transform;
+            if (FirstControlGuide.UsesTouch())
+            {
+                // The left column belongs to the quest and field instructions. Leave the
+                // tools above this slot and the interaction prompt below it.
+                Rect safe = Screen.safeArea;
+                box.anchorMin = new Vector2((safe.xMin + safe.width * 0.47f) / Screen.width,
+                    (safe.yMin + safe.height * 0.57f) / Screen.height);
+                box.anchorMax = new Vector2((safe.xMin + safe.width * 0.96f) / Screen.width,
+                    (safe.yMin + safe.height * 0.66f) / Screen.height);
+            }
+            else
+            {
+                box.anchorMin = new Vector2(0.31f, 0.70f);
+                box.anchorMax = new Vector2(0.69f, 0.79f);
+            }
+        }
+
         private void Update()
         {
             if (_toast == null || !_toast.activeSelf) return;
@@ -93,6 +114,7 @@ namespace UISystem
                 _shownAt += Time.unscaledDeltaTime;
                 return;
             }
+            Layout();
             float age = Time.unscaledTime - _shownAt;
             _group.alpha = Mathf.Clamp01((_duration - age) / FadeOut);
             if (age >= _duration) _toast.SetActive(false);
