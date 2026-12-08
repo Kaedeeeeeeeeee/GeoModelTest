@@ -82,7 +82,7 @@ public class MobileInteractionHintTests
         Assert.IsTrue(panel.Find("TouchControl").gameObject.activeSelf);
         Assert.NotNull(panel.Find("TouchControl/Visual/Icon").GetComponent<Image>().sprite);
         Assert.IsFalse(text.text.Contains("E"), "The mobile action must not suggest a keyboard key.");
-        Assert.IsTrue(panel.Find("TouchInstruction").gameObject.activeSelf);
+        Assert.IsFalse(panel.Find("TouchInstruction").gameObject.activeSelf);
 
         Set(input, "currentInputMode", Enum.Parse(T("MobileInputManager+InputMode"), "Desktop"));
         Call(npc, "UpdatePromptLocalization");
@@ -199,7 +199,7 @@ public class MobileInteractionHintTests
             if (action == "rock") StringAssert.Contains("岩石（がんせき）サンプルを拾（ひろ）う", text.text);
             if (action == "maximum")
             {
-                StringAssert.Contains("調査（ちょうさ）できる最大（さいだい）の深（ふか）さになりました", text.text);
+                StringAssert.Contains("最大（さいだい）の深（ふか）さ", text.text);
                 StringAssert.Contains("ドリルタワーをしまう", text.text);
             }
             foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })

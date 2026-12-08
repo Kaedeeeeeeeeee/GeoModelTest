@@ -500,8 +500,8 @@ public class TeacherReviewFlowCaptureTests
             Check(hint.gameObject.activeSelf && hint.Find("Visual/Icon").GetComponent<Image>().sprite ==
                 ((Button)Get(controls, "interactButton")).transform.Find("Icon").GetComponent<Image>().sprite,
                 "Kaede uses the real Inspect button icon at " + size + ".");
-            Check(panel.Find("TouchInstruction").gameObject.activeSelf && !text.text.Contains("［E］"),
-                "Kaede retains the touch instruction and hides the keyboard prefix.");
+            Check(!panel.Find("TouchInstruction").gameObject.activeSelf && !text.text.Contains("［E］"),
+                "Kaede uses a single touch row without the keyboard prefix.");
             Check(text.preferredHeight <= text.rectTransform.rect.height + 1f &&
                 !ScreenRect((RectTransform)hint).Overlaps(ScreenRect(text.rectTransform)), "Kaede's action and icon fit without overlap at " + size + ".");
             Check(!ScreenRect(panel).Overlaps(ScreenRect(GameObject.Find("CurrentToolCanvas/CurrentTool").GetComponent<RectTransform>())),

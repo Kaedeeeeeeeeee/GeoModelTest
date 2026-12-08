@@ -9,6 +9,9 @@ namespace UISystem
     public sealed class ReadingText : Text
     {
         private static readonly Regex Ruby = new Regex(@"([一-鿿々]+)（([ぁ-ゖァ-ヺー]+)）");
+        public static string WithoutReadings(string value) =>
+            value != null && value.Contains("（") ? Ruby.Replace(value, "$1") : value;
+
         private readonly List<string> _readings = new List<string>();
         private string _source;
         private string _marked;

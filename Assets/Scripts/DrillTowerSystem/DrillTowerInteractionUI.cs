@@ -173,7 +173,7 @@ public class DrillTowerInteractionUI : MonoBehaviour
         }
         else if (tower.CanPutAway())
         {
-            text = UISystem.GameUI.L("drill_tower.max_depth") + "\n" + UISystem.GameUI.L("drill_tower.put_away_action");
+            text = touch ? UISystem.GameUI.L("drill_tower.touch_max_depth") : UISystem.GameUI.L("drill_tower.max_depth") + "\n" + UISystem.GameUI.L("drill_tower.put_away_action");
             warning = true;
         }
         else

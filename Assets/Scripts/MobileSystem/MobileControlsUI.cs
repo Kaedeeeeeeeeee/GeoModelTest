@@ -70,6 +70,9 @@ public class MobileControlsUI : MonoBehaviour
     [Header("移动端菜单")]
     public GameObject mobileMenuPanel;
     public Button resumeMenuButton;
+    private Button guideMenuButton;
+    private System.Action openGuide;
+    private int rawGuideMenuTouchId = NoTouchId;
     public Button settingsMenuButton;
     public Button quitMenuButton;
 
@@ -588,11 +591,15 @@ public class MobileControlsUI : MonoBehaviour
         resumeMenuButton = CreateMenuOptionButton(panel.transform, "ResumeButton", "ui.mobile_menu.resume", "ゲームに戻る",
             new Vector2(0.12f, 0.59f), new Vector2(0.88f, 0.73f), CloseMobileMenu);
 
+        openGuide = OpenGuideFromMobileMenu;
+        guideMenuButton = CreateMenuOptionButton(panel.transform, "GuideButton", "ui.mobile_menu.guide", "操作説明",
+            new Vector2(0.12f, 0.43f), new Vector2(0.88f, 0.56f), OpenGuideFromMobileMenu);
+
         settingsMenuButton = CreateMenuOptionButton(panel.transform, "SettingsButton", "ui.button.settings", "設定",
-            new Vector2(0.12f, 0.40f), new Vector2(0.88f, 0.54f), OpenSettingsFromMobileMenu);
+            new Vector2(0.12f, 0.27f), new Vector2(0.88f, 0.40f), OpenSettingsFromMobileMenu);
 
         quitMenuButton = CreateMenuOptionButton(panel.transform, "QuitButton", "ui.mobile_menu.quit", "ゲーム終了",
-            new Vector2(0.12f, 0.21f), new Vector2(0.88f, 0.35f), QuitGameFromMobileMenu);
+            new Vector2(0.12f, 0.11f), new Vector2(0.88f, 0.24f), QuitGameFromMobileMenu);
 
         mobileMenuPanel = overlay;
         mobileMenuPanel.transform.SetAsLastSibling();
@@ -1539,6 +1546,7 @@ public class MobileControlsUI : MonoBehaviour
         rawToolWheelTouchId = NoTouchId;
         rawMenuTouchId = NoTouchId;
         rawResumeMenuTouchId = NoTouchId;
+        rawGuideMenuTouchId = NoTouchId;
         rawSettingsMenuTouchId = NoTouchId;
         rawQuitMenuTouchId = NoTouchId;
         rawAscendTouchId = NoTouchId;
@@ -1949,6 +1957,7 @@ public class MobileControlsUI : MonoBehaviour
             if (isMobileMenuOpen)
             {
                 ProcessRawClickButtonTouch(resumeMenuButton, ref rawResumeMenuTouchId, touchId, position, phase, CloseMobileMenu);
+                ProcessRawClickButtonTouch(guideMenuButton, ref rawGuideMenuTouchId, touchId, position, phase, openGuide);
                 ProcessRawClickButtonTouch(settingsMenuButton, ref rawSettingsMenuTouchId, touchId, position, phase, OpenSettingsFromMobileMenu);
                 ProcessRawClickButtonTouch(quitMenuButton, ref rawQuitMenuTouchId, touchId, position, phase, QuitGameFromMobileMenu);
                 continue;
@@ -2083,6 +2092,7 @@ public class MobileControlsUI : MonoBehaviour
         ReleaseMissingRawClickTouch(toolWheelButton, ref rawToolWheelTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(menuButton, ref rawMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(resumeMenuButton, ref rawResumeMenuTouchId, activeTouchIds);
+        ReleaseMissingRawClickTouch(guideMenuButton, ref rawGuideMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(settingsMenuButton, ref rawSettingsMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(quitMenuButton, ref rawQuitMenuTouchId, activeTouchIds);
     }
@@ -2336,6 +2346,12 @@ public class MobileControlsUI : MonoBehaviour
         pausedPlayerController = null;
         isMobileMenuOpen = false;
         Debug.Log("[MobileControlsUI] 移动端菜单关闭");
+    }
+
+    void OpenGuideFromMobileMenu()
+    {
+        CloseMobileMenu();
+        UISystem.ControlGuideAccess.Open();
     }
 
     void OpenSettingsFromMobileMenu()

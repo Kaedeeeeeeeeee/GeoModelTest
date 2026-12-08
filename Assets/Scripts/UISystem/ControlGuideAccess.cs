@@ -43,8 +43,9 @@ namespace UISystem
             if (_button != null)
             {
                 // 知識スライドは画面の上まで使うので、その間はボタンを隠す（H キーはそのまま使える）
-                _button.gameObject.SetActive(gameplay && !FirstControlGuide.IsOpen && KnowledgeSlideSession.Active == null);
-                _label.text = GameUI.L(FirstControlGuide.UsesTouch() ? "ui.guide.open.touch" : "ui.guide.open.desktop");
+                bool touch = FirstControlGuide.UsesTouch();
+                _button.gameObject.SetActive(!touch && gameplay && !FirstControlGuide.IsOpen && KnowledgeSlideSession.Active == null);
+                if (!touch) _label.text = GameUI.L("ui.guide.open.desktop");
             }
             if (!gameplay || GameSceneManager.IsLoadingScene) return;
             var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;

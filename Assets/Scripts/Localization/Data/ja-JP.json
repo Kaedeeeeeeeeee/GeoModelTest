@@ -81,6 +81,14 @@
       "value": "設定"
     },
     {
+      "key": "ui.mobile_menu.guide",
+      "value": "操作説明"
+    },
+    {
+      "key": "drill_tower.touch_max_depth",
+      "value": "最大（さいだい）の深（ふか）さ・ドリルタワーをしまう"
+    },
+    {
       "key": "ui.mobile_menu.title",
       "value": "メニュー"
     },
@@ -3558,7 +3566,7 @@
     },
     {
       "key": "ui.guide.touch.tools",
-      "value": "左上（ひだりうえ）の「道具（どうぐ）」をタップして選（えら）びます。\n選（えら）ぶだけでは使（つか）いません。"
+      "value": "右上（みぎうえ）の「道具（どうぐ）」をタップして選（えら）びます。\n選（えら）ぶだけでは使（つか）いません。"
     },
     {
       "key": "ui.guide.hint",

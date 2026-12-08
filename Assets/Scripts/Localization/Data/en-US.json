@@ -81,6 +81,14 @@
       "value": "Settings"
     },
     {
+      "key": "ui.mobile_menu.guide",
+      "value": "Controls"
+    },
+    {
+      "key": "drill_tower.touch_max_depth",
+      "value": "Max depth · Stow tower"
+    },
+    {
       "key": "ui.mobile_menu.title",
       "value": "Menu"
     },
@@ -3378,7 +3386,7 @@
     },
     {
       "key": "ui.guide.touch.tools",
-      "value": "Tap “Tools” at the top left, then choose a tool.\nSelecting a tool does not use it."
+      "value": "Tap “Tools” at the top right, then choose a tool.\nSelecting a tool does not use it."
     },
     {
       "key": "ui.guide.hint",

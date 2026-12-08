@@ -265,8 +265,8 @@ namespace UISystem
             float scale = Mathf.Max(0.01f, _canvas.scaleFactor);
             Rect safe = Screen.safeArea;
             _card.sizeDelta = new Vector2(Mathf.Min(540f, safe.width / scale * 0.42f), 182f);
-            // Touch controls occupy the row below the quest card.
-            float top = touch ? 370f : 172f;
+            // Leave space below the progress card, including its larger phone text.
+            float top = touch ? 204f : 172f;
             _card.anchoredPosition = new Vector2(safe.xMin / scale + 20f, -(Screen.height - safe.yMax) / scale - top);
             // Keep the recommendation for the wheel's highlighted slot, without a second
             // collection card competing with the tool selection UI.

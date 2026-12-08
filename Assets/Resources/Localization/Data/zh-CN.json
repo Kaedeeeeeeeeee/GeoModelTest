@@ -81,6 +81,14 @@
       "value": "设置"
     },
     {
+      "key": "ui.mobile_menu.guide",
+      "value": "操作说明"
+    },
+    {
+      "key": "drill_tower.touch_max_depth",
+      "value": "已达最大深度 · 收起钻塔"
+    },
+    {
       "key": "ui.mobile_menu.title",
       "value": "菜单"
     },
@@ -3378,7 +3386,7 @@
     },
     {
       "key": "ui.guide.touch.tools",
-      "value": "点击左上角“道具”，选择工具。\n选中工具不会立即使用。"
+      "value": "点击右上角“道具”，选择工具。\n选中工具不会立即使用。"
     },
     {
       "key": "ui.guide.hint",
