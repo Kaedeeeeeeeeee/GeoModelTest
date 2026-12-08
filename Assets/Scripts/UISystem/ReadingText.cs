@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using StorySystem;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,7 +8,7 @@ namespace UISystem
     /// <summary>Draws Japanese readings in the label's existing font atlas and canvas mesh.</summary>
     public sealed class ReadingText : Text
     {
-        private static readonly Regex Tokens = new Regex(@"<[^>]+>|([一-鿿々]+)（([ぁ-ゖァ-ヺー]+)）");
+        private static readonly Regex Tokens = new Regex(@"<[^>]+>|\s+|([一-鿿々]+)（([ぁ-ゖァ-ヺー]+)）");
         private struct Reading
         {
             public int start, length;
@@ -42,6 +41,7 @@ namespace UISystem
                 {
                     if (!match.Groups[1].Success)
                     {
+                        // Legacy Text emits no quads for whitespace or formatting tags.
                         removed += match.Length;
                         return match.Value;
                     }
