@@ -105,7 +105,6 @@ namespace MineralSystem
                 else
                 {
                     mineralImage.gameObject.SetActive(false);
-                    Debug.LogWarning($"未找到矿物图片: {currentMineral.properties.imageFile}");
                 }
             }
         }
@@ -127,10 +126,6 @@ namespace MineralSystem
                     instance.transform.localPosition = Vector3.zero;
                     instance.transform.localRotation = Quaternion.identity;
                     instance.transform.localScale = Vector3.one;
-                }
-                else
-                {
-                    Debug.LogWarning($"未找到矿物模型: {currentMineral.properties.modelFile}");
                 }
             }
         }

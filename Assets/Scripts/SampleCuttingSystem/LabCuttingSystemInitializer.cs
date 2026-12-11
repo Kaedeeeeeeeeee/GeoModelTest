@@ -36,6 +36,7 @@ namespace SampleCuttingSystem
         [ContextMenu("初始化切割系统")]
         public void InitializeCuttingSystem()
         {
+            if (!Core.ResearchExperienceSettings.CuttingStationEnabled) return;
             if (isInitialized)
             {
                 Debug.Log("切割系统已经初始化，跳过");

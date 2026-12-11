@@ -15,7 +15,14 @@ namespace UISystem
         private Text _keyLabel;
         private bool _requested;
         private bool _touch;
-        private readonly Vector3[] _corners = new Vector3[4];
+        public static InteractionPrompt Visible { get; private set; }
+        public string MobileVerbKey { get; set; }
+        public bool Actionable { get; private set; }
+        public bool UsesSecondary { get; private set; }
+        private Rect _touchSafeArea;
+        private Vector2Int _touchScreen;
+        private float _touchScale;
+        private bool _phone;
         private int _priority;
         private float _distance;
         public Canvas Canvas { get; private set; }
@@ -50,10 +57,10 @@ namespace UISystem
             prompt._keyLabel.color = GameUI.Accent;
             prompt._keyLabel.fontStyle = FontStyle.Bold;
             prompt.Action = GameUI.Label(prompt.Panel, "PromptText", "", ActionFontSize, Vector2.zero, Vector2.one);
-            prompt.TouchControl = MobileControlHint.Create(prompt.Panel, "TouchControl", touchControl);
+            prompt.TouchControl = MobileControlHint.CreateIcon(prompt.Panel, "TouchControl", touchControl);
             prompt.TouchControl.RectTransform.anchorMin = prompt.TouchControl.RectTransform.anchorMax = new Vector2(0f, 0.5f);
-            prompt.TouchControl.RectTransform.anchoredPosition = new Vector2(70f, 0f);
-            prompt.TouchControl.RectTransform.sizeDelta = new Vector2(100f, 100f);
+            prompt.TouchControl.RectTransform.anchoredPosition = new Vector2(34f, 0f);
+            prompt.TouchControl.RectTransform.sizeDelta = Vector2.one * 50f;
             prompt.TouchInstruction = GameUI.Label(prompt.Panel, "TouchInstruction", "", ActionFontSize,
                 new Vector2(0f, 0.1f), new Vector2(1f, 0.46f));
             prompt.TouchInstruction.color = Warning;
@@ -65,41 +72,34 @@ namespace UISystem
 
         public void SetContent(string text, string key, bool touch, bool warning = false, bool actionable = true)
         {
+            bool changed = !_touch || Action.text != text || Actionable != actionable;
             _touch = touch;
+            Actionable = actionable;
+            UsesSecondary = key == "F";
             int lineBreak = text.IndexOf('\n');
             Action.text = warning && lineBreak >= 0
                 ? "<color=#FFCA61>" + text.Substring(0, lineBreak) + "</color>" + text.Substring(lineBreak)
                 : text;
-            Action.color = GameUI.Ink;
+            Action.color = touch && warning ? Warning : GameUI.Ink;
             _keyLabel.text = key;
             _key.SetActive(!touch && actionable);
             bool touchHint = touch && actionable && TouchControl != null;
-            // 最大深度保留警示与动作两行，省略重复的点击说明。
-            bool touchInstruction = touchHint && !warning;
-            if (TouchControl != null)
+            TouchControl.gameObject.SetActive(touchHint);
+            TouchInstruction.gameObject.SetActive(false);
+            if (touchHint) TouchControl.Refresh();
+            float left = touchHint ? 66f : !touch && actionable ? 110f : 24f;
+            if (!touch)
             {
-                TouchControl.gameObject.SetActive(touchHint);
-                TouchInstruction.gameObject.SetActive(touchInstruction);
-                if (touchHint)
-                {
-                    TouchControl.Refresh();
-                    TouchInstruction.text = GameUI.L("quest.npc.prompt.control.mobile");
-                }
+                Action.fontSize = ActionFontSize;
+                Action.horizontalOverflow = HorizontalWrapMode.Wrap;
+                Panel.sizeDelta = new Vector2(Mathf.Clamp(Action.preferredWidth + left + 28f, 420f, 1040f), PanelHeight);
             }
-            float left = touchHint ? 140f : !touch && actionable ? 110f : 24f;
-            float width = Mathf.Clamp(Action.preferredWidth + left + 28f, touchHint ? 640f : 420f, 1040f);
-            // Leave room for the longest touch instruction as well as the action.
-            if (touchInstruction) width = Mathf.Clamp(Mathf.Max(width, TouchInstruction.preferredWidth + left + 28f), 640f, 1040f);
-            Panel.sizeDelta = new Vector2(width, PanelHeight);
-            Action.rectTransform.anchorMin = new Vector2(0f, touchInstruction ? 0.5f : 0f);
-            Action.rectTransform.anchorMax = new Vector2(1f, touchInstruction ? 0.94f : 1f);
-            Action.rectTransform.offsetMin = new Vector2(left, touchInstruction ? 0f : 18f);
-            Action.rectTransform.offsetMax = new Vector2(-24f, touchInstruction ? 0f : -18f);
-            if (touchHint)
-            {
-                TouchInstruction.rectTransform.offsetMin = new Vector2(left, 0f);
-                TouchInstruction.rectTransform.offsetMax = new Vector2(-24f, 0f);
-            }
+            Action.alignment = TextAnchor.MiddleLeft;
+            Action.rectTransform.anchorMin = Vector2.zero;
+            Action.rectTransform.anchorMax = Vector2.one;
+            Action.rectTransform.offsetMin = new Vector2(left, touch ? 0f : 18f);
+            Action.rectTransform.offsetMax = new Vector2(-24f, touch ? 0f : -18f);
+            if (touch) LayoutTouch(changed);
         }
 
         public void SetVisible(bool visible, int priority = 0, float distance = 0f)
@@ -110,26 +110,39 @@ namespace UISystem
             RefreshVisibility();
         }
 
+        private void LayoutTouch(bool contentChanged = false)
+        {
+            Rect safe = Screen.safeArea;
+            float scale = Mathf.Max(0.01f, Canvas.scaleFactor);
+            var screen = new Vector2Int(Screen.width, Screen.height);
+            bool phone = MobileControlsUI.IsPhoneSize;
+            if (!contentChanged && _touchSafeArea == safe && _touchScreen == screen && _touchScale == scale && _phone == phone) return;
+            _phone = phone;
+            _touchSafeArea = safe;
+            _touchScreen = screen;
+            _touchScale = scale;
+
+            Action.fontSize = phone ? 36 : ActionFontSize;
+            Action.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float padding = Action.rectTransform.offsetMin.x + 32f;
+            float maxWidth = safe.width / scale * 0.63f;
+            float textWidth = Action.preferredWidth;
+            if (textWidth > maxWidth - padding && textWidth > 0f)
+            {
+                Action.fontSize = Mathf.Max(1, Mathf.FloorToInt(Action.fontSize * (maxWidth - padding) / textWidth));
+                textWidth = Action.preferredWidth;
+            }
+            Panel.sizeDelta = new Vector2(Mathf.Min(Mathf.Max(240f, textWidth + padding), maxWidth), 84f);
+            Panel.anchoredPosition = new Vector2((safe.center.x - Screen.width * 0.5f) / scale,
+                (safe.yMin + safe.height * 0.22f) / scale);
+        }
+
         private void LateUpdate()
         {
             RefreshVisibility();
             if (!Panel.gameObject.activeSelf) return;
-            float bottom = 180f;
-            var card = CollectionGuidanceHUD.VisibleCard;
-            if (_touch && card != null && card.gameObject.activeInHierarchy)
-            {
-                // 窄横屏中采集卡较低；提示框向下避让，仍保持下方居中。
-                card.GetWorldCorners(_corners);
-                var camera = Canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : Canvas.worldCamera;
-                Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, _corners[0]);
-                Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, _corners[2]);
-                float scale = Canvas.scaleFactor;
-                float halfWidth = Panel.sizeDelta.x * scale * 0.5f;
-                if (min.x < Screen.width * 0.5f + halfWidth && max.x > Screen.width * 0.5f - halfWidth &&
-                    min.y < (bottom + PanelHeight) * scale && max.y > bottom * scale)
-                    bottom = Mathf.Max(24f, min.y / scale - PanelHeight - 12f);
-            }
-            Panel.anchoredPosition = new Vector2(0f, bottom);
+            if (_touch) LayoutTouch();
+            else Panel.anchoredPosition = new Vector2(0f, 180f);
         }
 
         private static void RefreshVisibility()
@@ -141,6 +154,7 @@ namespace UISystem
                 if (winner == null || prompt._priority > winner._priority ||
                     (prompt._priority == winner._priority && prompt._distance < winner._distance)) winner = prompt;
             }
+            Visible = winner;
             foreach (var prompt in Prompts)
                 if (prompt != null && prompt.Panel != null) prompt.Panel.gameObject.SetActive(prompt == winner);
         }

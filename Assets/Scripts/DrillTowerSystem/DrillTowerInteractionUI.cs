@@ -173,7 +173,7 @@ public class DrillTowerInteractionUI : MonoBehaviour
         }
         else if (tower.CanPutAway())
         {
-            text = UISystem.GameUI.L("drill_tower.max_depth") + "\n" + UISystem.GameUI.L("drill_tower.put_away_action");
+            text = touch ? UISystem.GameUI.L("drill_tower.touch_max_depth") : UISystem.GameUI.L("drill_tower.max_depth") + "\n" + UISystem.GameUI.L("drill_tower.put_away_action");
             warning = true;
         }
         else
@@ -182,6 +182,7 @@ public class DrillTowerInteractionUI : MonoBehaviour
             text = LocalizationManager.Resolve("drill_tower.drill_action", "{1:F0}～{2:F0}mのコアを採取する",
                 tower.currentDrillCount + 1, startDepth, startDepth + tower.toolReference.depthPerDrill);
         }
+        sharedPrompt.MobileVerbKey = warning ? "ui.action.stow" : "ui.action.core";
         sharedPrompt.SetContent(text, "F", touch, warning, !tower.isDrilling);
     }
 

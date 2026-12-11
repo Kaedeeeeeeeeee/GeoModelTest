@@ -84,7 +84,7 @@ namespace UISystem
         public static Text Label(Transform parent, string name, string text, int size, Vector2 min, Vector2 max,
             TextAnchor alignment = TextAnchor.MiddleLeft)
         {
-            var label = Rect(parent, name, min, max).gameObject.AddComponent<Text>();
+            var label = Rect(parent, name, min, max).gameObject.AddComponent<ReadingText>();
             label.font = UIFontResolver.GetUIFont();
             label.fontSize = size;
             label.text = text;
@@ -134,7 +134,7 @@ namespace UISystem
             Box(panel.transform, "Accent", Accent, new Vector2(0, 0.98f), Vector2.one);
             Label(panel.transform, "Title", title, 38, new Vector2(0.07f, 0.72f), new Vector2(0.93f, 0.92f));
             Label(panel.transform, "Message", message, 25, new Vector2(0.07f, 0.29f), new Vector2(0.93f, 0.70f));
-            Button(panel.transform, "Cancel", L("ui.common.cancel"), new Vector2(0.07f, 0.08f), new Vector2(0.47f, 0.23f), Close);
+            Button(panel.transform, "Cancel", L("ui.common.cancel"), new Vector2(0.07f, 0.08f), new Vector2(0.47f, 0.23f), Close).Select();
             Button(panel.transform, "Confirm", confirm, new Vector2(0.53f, 0.08f), new Vector2(0.93f, 0.23f), () =>
             {
                 Close();

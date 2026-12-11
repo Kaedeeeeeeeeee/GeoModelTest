@@ -139,10 +139,10 @@ public class FieldFeedbackAcceptanceTests
         yield return Frames(3);
         var inventoryRect = ((Button)Get(controls, "inventoryButton")).GetComponent<RectTransform>();
         var toolsRect = ((Button)Get(controls, "toolWheelButton")).GetComponent<RectTransform>();
-        float slotWidth = (float)Get(controls, "buttonSize") + (float)Get(controls, "buttonSpacing");
+
         Check(controls.gameObject.activeInHierarchy && Get(controls, "encyclopediaButton") == null &&
-            Mathf.Approximately(toolsRect.anchoredPosition.x - inventoryRect.anchoredPosition.x, slotWidth),
-            "Real virtual controls show no encyclopedia button, and the tools button takes its slot.");
+            toolsRect.gameObject.activeInHierarchy && !inventoryRect.gameObject.activeInHierarchy,
+            "Real study controls expose tools and hide both optional inventory entrances.");
         yield return Capture("00-encyclopedia-hidden");
         Call(_mobile, "TriggerEncyclopediaInput");
         Call(_wheel, "HandleEncyclopediaInput"); // The desktop O key routes here as well.
@@ -200,8 +200,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Capture("04-hammer-pickup");
         var inventory = Find("SampleInventory");
         int before = ((IList)Call(inventory, "GetAllSamples")).Count;
-        PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-        yield return Frames(4);
+        yield return ApproachDroppedSample(sample);
         yield return Press(Key.E);
         yield return Frames(8);
         Check(sample == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "E collects the actual hammer sample into inventory exactly once.");
@@ -209,6 +208,7 @@ public class FieldFeedbackAcceptanceTests
         Check(toast != null && toast.activeInHierarchy && toast.GetComponentsInChildren<Text>().Any(t => t.text.Contains("岩石")),
             "Collecting the rock sample shows an on-screen success message: " +
             (toast == null ? "no toast" : "active=" + toast.activeInHierarchy + " text=" + LabelText(toast)));
+        StringAssert.Contains("（1/3）", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         for (int site = 1; site < 3; site++)
         {
             target = (Component)Get(guidance, "activeTarget");
@@ -221,8 +221,7 @@ public class FieldFeedbackAcceptanceTests
             yield return MouseClick();
             sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Real hammer sampling succeeds at site " + (site + 1) + ".");
-            PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-            yield return Frames(5);
+            yield return ApproachDroppedSample(sample);
             yield return Capture("04-site-" + (site + 1) + "-pickup");
             yield return Press(Key.E);
             Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("（" + (site + 1) + "/3）"), "Pickup feedback counts sites separately from hammer hits.");
@@ -230,16 +229,6 @@ public class FieldFeedbackAcceptanceTests
         // Rock identification now happens back in the lab (quest3.4); play it here to check its picture and quiz UI.
         StopDialogue();
         Call(_director, "PlaySequence", "Story/quest3.4", null, true);
-        yield return AdvanceUntilPicture();
-        yield return Capture("05-picture-hint");
-        var banner = GameObject.Find("SubtitleCanvas/IllustrationBanner");
-        ClickVisibleButton(banner.GetComponent<Button>(), (RectTransform)banner.transform.Find("ZoomHint"));
-        yield return Frames(3);
-        Check((bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Opening the actual illustration blocks underlying controls.");
-        yield return Capture("06-picture-enlarged");
-        ClickVisibleButton(GameObject.Find("SubtitleCanvas/IllustrationFullscreen/CloseButton").GetComponent<Button>());
-        yield return Frames(3);
-        Check(!(bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Close button restores dialogue interaction.");
         yield return AdvanceUntilChoices();
         Check(GameObject.Find("SubtitleCanvas/ChoicePanel") != null, "The lab rock-identification sequence reaches its quiz.");
         yield return Capture("07-quiz-fixed-options");
@@ -268,6 +257,7 @@ public class FieldFeedbackAcceptanceTests
         PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
         yield return Frames(5);
         Check(Hint().Contains("F"), "Near the placed tower, the prompt switches to F to drill.");
+        StringAssert.Contains("装置（ドリルタワー）", GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text);
         yield return Capture("09-tower-ready");
         yield return Press(Key.F);
         Check((bool)Get(tower, "isDrilling"), "F starts the actual drill coroutine.");
@@ -283,6 +273,7 @@ public class FieldFeedbackAcceptanceTests
         yield return Press(Key.E);
         yield return Frames(8);
         Check(core == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "E collects the drilled core exactly once.");
+        StringAssert.Contains("ボーリングコア", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         Check((bool)Prop(T("StorySystem.InvestigationProgress"), "HasCore"), "Core pickup updates the actual investigation progress.");
         StopDialogue();
         // Exercise the virtual-control routing in Unity's supported desktop touch-test mode.
@@ -303,10 +294,10 @@ public class FieldFeedbackAcceptanceTests
         yield return Frames(8);
         Check(!Hint().Contains("Tab"), "Touch-mode guidance uses the tool button instead of Tab.");
         var hintRect = ScreenRect(GameObject.Find("CollectionGuidanceCanvas/CollectionHint").GetComponent<RectTransform>());
-        foreach (string field in new[] { "inventoryButton", "toolWheelButton", "interactButton", "secondaryInteractButton" })
+        foreach (string field in new[] { "toolWheelButton", "interactButton" })
             Check(!hintRect.Overlaps(ScreenRect(((Button)Get(mobileUI, field)).GetComponent<RectTransform>())), "The touch guidance does not cover " + field + ".");
         var title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>();
-        Check(title.text.Contains("\n採集地点 1/3"), "Touch tool-selection title keeps the full site progress on its own line.");
+        Check(title.text.Contains("\n採集（さいしゅう）地点（ちてん） 1/3"), "Touch tool-selection title keeps the full site progress on its own line.");
         Check(title.preferredHeight <= title.rectTransform.rect.height + 1f, "The touch collection title fits without losing its site progress.");
         Check(!hintRect.Overlaps(ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>())), "Touch collection and quest cards do not overlap.");
         yield return Capture("12-touch-hammer-select");
@@ -324,7 +315,17 @@ public class FieldFeedbackAcceptanceTests
         yield return Capture("12b-touch-tool-menu");
         SelectTool("1002");
         yield return Frames(6);
-        yield return Capture("12c-touch-hammer-equipped");
+        yield return WaitForPickupFeedbackToClear();
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
+        {
+            SetGameViewSize(size.x, size.y);
+            yield return Frames(8);
+            AssertCompactGuidance();
+            AssertTouchLayout(mobileUI, null);
+            yield return Capture("hammer-touch-" + size.x + "x" + size.y);
+        }
+        SetGameViewSize(960, 540);
+        yield return Frames(8);
         Check(!openTools.gameObject.activeInHierarchy,
             "Equipping the recommended tool removes the first-use entrance.");
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
@@ -338,19 +339,12 @@ public class FieldFeedbackAcceptanceTests
         Check(sample != null && ((IList)Call(inventory, "GetAllSamples")).Count == before,
             "Third virtual hammer press creates a sample without also collecting it.");
         var touchCollector = sample.GetComponent(T("SampleCollector"));
-        Check(((Text)Get(touchCollector, "promptText")).text == "岩石サンプルを拾う", "Touch pickup names the rock sample.");
+        Check(((Text)Get(touchCollector, "promptText")).text == "岩石（がんせき）サンプルを拾（ひろ）う", "Touch pickup names the rock sample.");
         CheckTouchIcon((GameObject)Get(touchCollector, "interactionPrompt"), mobileUI, "interactButton");
         Check(!((GameObject)Get(touchCollector, "interactionPrompt")).transform.Find("KeyCap").gameObject.activeSelf,
             "Touch pickup hides the keyboard key cap.");
         yield return Capture("13b-touch-hammer-pickup");
-        // The sample falls from the outcrop and can settle at the edge of the pickup range. Stand beside it,
-        // as a player walks up to it, so the prompt layout is not measured against where the bounce ended.
-        var drop = sample.GetComponent(T("SampleDropController"));
-        float settleDeadline = Time.realtimeSinceStartup + 5f;
-        while (drop != null && !(bool)Call(drop, "HasLanded") && Time.realtimeSinceStartup < settleDeadline) yield return null;
-        Check(drop == null || (bool)Call(drop, "HasLanded"), "The touch rock sample settles before its prompt is measured.");
-        PlacePlayer(GroundAt(sample.transform.position) + new Vector3(0, 0.15f, -0.6f), sample.transform.position);
-        yield return Frames(5);
+        yield return ApproachDroppedSample(sample);
         yield return CaptureTouchSizes("rock", (Canvas)Get(touchCollector, "promptCanvas"), mobileUI);
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return new WaitForSeconds(1.3f); // Also cover a player who waits for the hammer cooldown before pickup.
@@ -358,6 +352,7 @@ public class FieldFeedbackAcceptanceTests
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(sample == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "Virtual Inspect collects the sample exactly once.");
         Check((int)Prop(hammer, "CurrentHitCount") == 0, "Picking up after the cooldown never reuses the touch as another hammer hit.");
+        StringAssert.Contains("（1/3）", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         for (int site = 1; site < 3; site++)
         {
             target = (Component)Get(guidance, "activeTarget");
@@ -372,8 +367,7 @@ public class FieldFeedbackAcceptanceTests
             }
             sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Touch hammer sampling succeeds at site " + (site + 1) + ".");
-            PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
-            yield return Frames(5);
+            yield return ApproachDroppedSample(sample);
             yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
             Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("（" + (site + 1) + "/3）"), "Touch pickup shows the matching site progress.");
         }
@@ -394,10 +388,26 @@ public class FieldFeedbackAcceptanceTests
         PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
         yield return Frames(5);
         var readyPrompt = Find("DrillTowerInteractionUI");
-        CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "secondaryInteractButton");
+        CheckTouchIcon((GameObject)Get(readyPrompt, "interactionPrompt"), mobileUI, "interactButton");
+        yield return WaitForPickupFeedbackToClear();
+        StringAssert.Contains("装置（そうち）", GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text);
         yield return Capture("15-touch-tower-ready");
         yield return CaptureTouchSizes("drill", (Canvas)Get(readyPrompt, "uiCanvas"), mobileUI);
-        yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+        // Exercise all three HUD panels together with an active toast at every size.
+        var drillPrompt = (GameObject)Get(readyPrompt, "interactionPrompt");
+        foreach (var size in new[] { new Vector2Int(844, 390), new Vector2Int(1280, 720), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
+        {
+            SetGameViewSize(size.x, size.y);
+            yield return Frames(8);
+            Call(T("UISystem.GameToast"), "ShowHint", Hint());
+            Canvas.ForceUpdateCanvases();
+            Assert.NotNull(GameObject.Find("GameToastCanvas/Toast"));
+            Assert.NotNull(GameObject.Find("CollectionGuidanceCanvas/CollectionHint"));
+            AssertTouchLayout(mobileUI, (RectTransform)drillPrompt.transform);
+        }
+        SetGameViewSize(960, 540);
+        yield return Frames(8);
+        yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check((bool)Get(tower, "isDrilling"), "Virtual Use starts drilling.");
         yield return WaitForDrill(tower);
         cores = (IList)Get(tower, "collectedSamples");
@@ -409,13 +419,15 @@ public class FieldFeedbackAcceptanceTests
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(core == null && ((IList)Call(inventory, "GetAllSamples")).Count == before + 1, "Virtual Inspect collects the core from ground level.");
+        StringAssert.Contains("ボーリングコア", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         Check((bool)Prop(T("StorySystem.InvestigationProgress"), "HasCore"), "Touch-mode core pickup advances investigation progress.");
         StopDialogue();
         for (int depth = 1; depth < 5; depth++)
         {
-            PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
+            PlaceAtTowerWithoutNearbyPickup(tower, readyPrompt);
             yield return Frames(5);
-            yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+            Check(((GameObject)Get(readyPrompt, "interactionPrompt")).activeInHierarchy, "The displayed touch action belongs to the tower.");
+            yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
             Check((bool)Get(tower, "isDrilling"), "Virtual Use drills even after collecting the first core.");
             yield return WaitForDrill(tower);
         }
@@ -427,11 +439,11 @@ public class FieldFeedbackAcceptanceTests
         Call(towerPrompt, "ShowInteractionPrompt", tower);
         Check(((Text)Get(towerPrompt, "promptText")).text.Contains("ドリルタワーをしまう") &&
             !((Text)Get(towerPrompt, "promptText")).text.Contains("「使う」で"), "Maximum-depth touch prompt names the action without a button prefix.");
-        CheckTouchIcon((GameObject)Get(towerPrompt, "interactionPrompt"), mobileUI, "secondaryInteractButton");
+        CheckTouchIcon((GameObject)Get(towerPrompt, "interactionPrompt"), mobileUI, "interactButton");
         yield return Capture("17-touch-maximum-depth-put-away");
         yield return CaptureTouchSizes("maximum", (Canvas)Get(towerPrompt, "uiCanvas"), mobileUI);
         var remainingCores = ((IList)Get(tower, "collectedSamples")).Cast<GameObject>().Where(c => c != null).ToArray();
-        yield return TouchAction(mobileUI, "OnSecondaryInteractButtonDown", "OnSecondaryInteractButtonUp");
+        yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
         Check(tower == null && Get(drill, "placedTower") == null && remainingCores.All(c => c != null), "Virtual Use puts away only the completed tower and leaves cores.");
         yield return Capture("18-touch-tower-put-away");
     }
@@ -439,14 +451,26 @@ public class FieldFeedbackAcceptanceTests
     private void CheckTouchIcon(GameObject panel, object controls, string field)
     {
         var hint = panel.transform.Find("TouchControl");
+        Assert.IsEmpty(hint.GetComponentsInChildren<Text>(true), "The prompt icon contains no caption.");
         Check(hint.gameObject.activeSelf && hint.Find("Visual/Icon").GetComponent<Image>().sprite ==
             ((Button)Get(controls, field)).transform.Find("Icon").GetComponent<Image>().sprite,
             "The touch prompt uses the actual " + field + " artwork.");
     }
 
+    private static IEnumerator WaitForPickupFeedbackToClear()
+    {
+        // This route jumps straight from a previous pickup into the next scenario.
+        float deadline = Time.realtimeSinceStartup + 8f;
+        while (GameObject.Find("GameToastCanvas/Toast") != null || GameObject.Find("SampleBagCanvas/SampleBag") != null)
+        {
+            Assert.Less(Time.realtimeSinceStartup, deadline, "Previous pickup feedback must expire before capturing a new tool state.");
+            yield return null;
+        }
+    }
+
     private IEnumerator CaptureTouchSizes(string action, Canvas prompt, object controls)
     {
-        foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
         {
             SetGameViewSize(size.x, size.y);
             yield return Frames(8);
@@ -454,6 +478,7 @@ public class FieldFeedbackAcceptanceTests
             Check(Screen.width == size.x && Screen.height == size.y, "Live game view uses " + size + ".");
             var panel = prompt.transform.Find("InteractionPrompt").GetComponent<RectTransform>();
             Check(panel.gameObject.activeInHierarchy, action + " touch prompt is actually visible at " + size + ".");
+            AssertTouchLayout((Component)controls, panel);
             var bounds = ScreenRect(panel);
             var text = panel.Find("PromptText").GetComponent<Text>();
             Check(text.preferredHeight <= text.rectTransform.rect.height + 1f, action + " action fits at " + size + ".");
@@ -462,10 +487,11 @@ public class FieldFeedbackAcceptanceTests
             var guide = GameObject.Find("CollectionGuidanceCanvas/CollectionHint");
             if (guide != null) Check(!bounds.Overlaps(ScreenRect(guide.GetComponent<RectTransform>())),
                 action + " prompt does not cover the collection card at " + size + ".");
-            foreach (string field in new[] { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" })
+            foreach (string field in new[] { "interactButton", "toolWheelButton" })
                 Check(!bounds.Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                     action + " prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * prompt.scaleFactor >= 18f, action + " touch action is at least 18 pixels.");
+            if (action == "drill") AssertCompactGuidance();
             yield return Capture(action + "-touch-" + size.x + "x" + size.y);
         }
         SetGameViewSize(960, 540);
@@ -492,6 +518,57 @@ public class FieldFeedbackAcceptanceTests
     private static string LabelText(GameObject go) => string.Join(" ", go.GetComponentsInChildren<Text>(true).Select(t => t.text));
 
     private string Hint() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction")?.GetComponent<Text>().text ?? "";
+    private static void AssertCompactGuidance()
+    {
+        var card = (RectTransform)GameObject.Find("CollectionGuidanceCanvas/CollectionHint").transform;
+        Assert.LessOrEqual(card.rect.height, 128f, "A ready tool uses the compact touch card.");
+        foreach (string name in new[] { "Title", "NextAction" })
+        {
+            var text = card.Find(name).GetComponent<Text>();
+            string body = (string)Call(T("UISystem.ReadingText"), "WithoutReadings", text.text);
+            Assert.GreaterOrEqual(text.cachedTextGenerator.characterCountVisible, body.Length, name + " must remain complete");
+        }
+    }
+
+    internal static void AssertTouchLayout(Component controls, RectTransform prompt)
+    {
+        var visible = new List<RectTransform>();
+        foreach (string field in new[] { "joystickContainer", "interactButton", "jumpButton", "menuButton",
+            "toolWheelButton", "inventoryButton", "encyclopediaButton", "ascendButton", "descendButton" })
+        {
+            var value = Get(controls, field);
+            var rect = value is GameObject go ? go.transform as RectTransform : (value as Component)?.transform as RectTransform;
+            if (rect == null || !rect.gameObject.activeInHierarchy) continue;
+            visible.Add(rect);
+            if (!(value is Button button)) continue;
+            var label = button.GetComponentInChildren<Text>();
+            var caption = ScreenRect(label.rectTransform);
+            var ring = ScreenRect((RectTransform)button.transform.Find("ButtonRim"));
+            Assert.Less(caption.yMax, ring.yMin, $"{field} caption must sit below the ring at {Screen.width}x{Screen.height}");
+            Assert.AreEqual(1, label.cachedTextGenerator.lineCount, $"{field} caption must fit on one line");
+            Assert.GreaterOrEqual(label.cachedTextGenerator.characterCountVisible, label.text.Length, label.text);
+            if (Screen.width == 844)
+                Assert.GreaterOrEqual(label.cachedTextGenerator.fontSizeUsedForBestFit, 12, $"{label.text} must be readable on a phone");
+            visible.Add(label.rectTransform);
+        }
+        visible.Add(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>());
+        foreach (string path in new[] { "CurrentToolCanvas/CurrentTool", "QuestUICanvas/QuestPanel/NewTaskCue",
+            "CollectionGuidanceCanvas/CollectionHint", "GameToastCanvas/Toast" })
+        {
+            var hud = GameObject.Find(path);
+            if (hud != null) visible.Add((RectTransform)hud.transform);
+        }
+        if (prompt != null) visible.Add(prompt);
+        for (int i = 0; i < visible.Count; i++)
+        {
+            Rect bounds = ScreenRect(visible[i]);
+            Assert.IsTrue(Screen.safeArea.Contains(bounds.min) && Screen.safeArea.Contains(bounds.max),
+                $"{visible[i].name} {bounds} exceeds {Screen.safeArea}");
+            for (int j = 0; j < i; j++)
+                Assert.IsFalse(bounds.Overlaps(ScreenRect(visible[j])), $"{visible[i].name} overlaps {visible[j].name}");
+        }
+    }
+
     private static Rect ScreenRect(RectTransform rect)
     {
         var corners = new Vector3[4];
@@ -580,6 +657,16 @@ public class FieldFeedbackAcceptanceTests
             return;
         }
         Assert.Fail("No standable mountain terrace pose keeps the tower in range without a higher-priority core pickup.");
+    }
+
+    private IEnumerator ApproachDroppedSample(GameObject sample)
+    {
+        var drop = sample.GetComponent(T("SampleDropController"));
+        float settleDeadline = Time.realtimeSinceStartup + 5f;
+        while (drop != null && !(bool)Call(drop, "HasLanded") && Time.realtimeSinceStartup < settleDeadline) yield return null;
+        Check(drop == null || (bool)Call(drop, "HasLanded"), "The rock sample settles before the player approaches it.");
+        PlacePlayer(GroundAt(sample.transform.position) + new Vector3(0, 0.15f, -0.6f), sample.transform.position);
+        yield return Frames(5);
     }
 
     private Vector3 GroundAt(Vector3 site)
@@ -689,6 +776,17 @@ public class FieldFeedbackAcceptanceTests
         int wrong = (correct + 1) % choices.Length;
         panel.transform.Find("Choice" + wrong).GetComponent<Button>().onClick.Invoke();
         yield return Frames(3);
+        // Cards reserve their illustration for the wrong-answer feedback.
+        yield return AdvanceUntilPicture();
+        yield return Capture("05-picture-hint");
+        var banner = GameObject.Find("SubtitleCanvas/IllustrationBanner");
+        ClickVisibleButton(banner.GetComponent<Button>(), (RectTransform)banner.transform.Find("ZoomHint"));
+        yield return Frames(3);
+        Check((bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Opening the actual illustration blocks underlying controls.");
+        yield return Capture("06-picture-enlarged");
+        ClickVisibleButton(GameObject.Find("SubtitleCanvas/IllustrationFullscreen/CloseButton").GetComponent<Button>());
+        yield return Frames(3);
+        Check(!(bool)Prop(T("Core.GameInputState"), "IsModalOpen"), "Close button restores dialogue interaction.");
         yield return AdvanceUntilChoices();
         var retry = GameObject.Find("SubtitleCanvas/ChoicePanel");
         var retryLabels = retry.GetComponentsInChildren<Component>().Where(c => c.GetType().Name == "TextMeshProUGUI")

@@ -19,6 +19,19 @@ public class GamePerformanceSettingsTests
     private static object Call(object target, string name, params object[] args) => target.GetType().GetMethod(name, Methods).Invoke(target, args);
     private static object Read(object target, string name) => target.GetType().GetProperty(name).GetValue(target);
 
+    [TestCase(15)]
+    [TestCase(30)]
+    [TestCase(60)]
+    public void Look_Should_PreserveTotalAngle_When_FrameDurationChanges(int fps)
+    {
+        var look = TypeOf("FirstPersonController").GetMethod("LookDegrees", Methods);
+        Vector2 travel = new Vector2(180f, -90f);
+        Vector2 total = Vector2.zero;
+        for (int frame = 0; frame < fps; frame++)
+            total += (Vector2)look.Invoke(null, new object[] { travel / fps, 8f });
+        Assert.Less(Vector2.Distance(total, travel * (8f / 30f)), 0.01f);
+    }
+
     [SetUp]
     public void SetUp()
     {

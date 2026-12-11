@@ -24,7 +24,6 @@ public class MobileControlsUI : MonoBehaviour
     private enum ControlButtonIcon
     {
         Jump,
-        Run,
         Interact,
         Secondary,
         Inventory,
@@ -51,13 +50,20 @@ public class MobileControlsUI : MonoBehaviour
     public RectTransform joystickHandle;
     public float joystickRange = 86f;
     public float joystickHitAreaMultiplier = 1.7f;
-    public bool isDynamicJoystick = false; // 动态摇杆位置（桌面测试建议禁用）
+    private RectTransform movementArea;
+    private readonly List<RaycastResult> movementHits = new List<RaycastResult>();
+    private PointerEventData movementPointer;
+    private EventSystem movementEvents;
 
     [Header("虚拟按钮")]
     public Button jumpButton;
-    public Button runButton;
     public Button interactButton; // E键交互按钮
-    public Button secondaryInteractButton; // F键交互按钮
+    private static UISystem.InteractionPrompt _pressedTarget;
+    private string _verbKey;
+    private CanvasGroup _actionAppearance;
+    public static bool HasPromptTarget => !ReferenceEquals(_pressedTarget, null);
+    public static bool IsTouchTarget(UISystem.InteractionPrompt prompt) =>
+        !HasPromptTarget || ReferenceEquals(_pressedTarget, prompt);
     public Button inventoryButton;
     // public Button warehouseButton; // 仓库按钮已移除，使用其他方式访问仓库
     public Button encyclopediaButton;
@@ -67,6 +73,9 @@ public class MobileControlsUI : MonoBehaviour
     [Header("移动端菜单")]
     public GameObject mobileMenuPanel;
     public Button resumeMenuButton;
+    private Button guideMenuButton;
+    private System.Action openGuide;
+    private int rawGuideMenuTouchId = NoTouchId;
     public Button settingsMenuButton;
     public Button quitMenuButton;
 
@@ -103,6 +112,32 @@ public class MobileControlsUI : MonoBehaviour
     public static MobileControlsUI ActiveInstance { get; private set; }
 
     // 私有变量
+    private RectTransform safeRoot;
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern int GeoModelTest_CanvasShortSide();
+    private static int _viewportFrame = -1;
+    private static bool _phoneViewport;
+#endif
+
+    public static bool IsPhoneSize
+    {
+        get
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (_viewportFrame != Time.frameCount)
+            {
+                _viewportFrame = Time.frameCount;
+                int shortSide = GeoModelTest_CanvasShortSide();
+                _phoneViewport = (shortSide > 0 ? shortSide : Mathf.Min(Screen.width, Screen.height)) <= 480;
+            }
+            return _phoneViewport;
+#else
+            return Mathf.Min(Screen.width, Screen.height) <= 480;
+#endif
+        }
+    }
+
     private Canvas controlsCanvas;
     private CanvasScaler canvasScaler;
     private MobileInputManager inputManager;
@@ -119,13 +154,10 @@ public class MobileControlsUI : MonoBehaviour
     private int lookTouchPointerId = -1;
 
     // 按钮状态
-    private bool isRunPressed = false;
     private const int NoTouchId = int.MinValue;
     private int rawJoystickTouchId = NoTouchId;
     private int rawJumpTouchId = NoTouchId;
-    private int rawRunTouchId = NoTouchId;
     private int rawInteractTouchId = NoTouchId;
-    private int rawSecondaryInteractTouchId = NoTouchId;
     private int rawInventoryTouchId = NoTouchId;
     private int rawEncyclopediaTouchId = NoTouchId;
     private int rawToolWheelTouchId = NoTouchId;
@@ -234,6 +266,8 @@ public class MobileControlsUI : MonoBehaviour
     void Update()
     {
         // 处理摇杆输入
+        SetupSafeArea();
+        RefreshContextAction();
         ProcessJoystickInput();
         ProcessRawTouchFallbackInput();
 
@@ -342,7 +376,7 @@ public class MobileControlsUI : MonoBehaviour
         }
 
         canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        canvasScaler.referenceResolution = new Vector2(1920, 1080);
+        canvasScaler.referenceResolution = new Vector2(1600, 900);
         canvasScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         canvasScaler.matchWidthOrHeight = 0.5f;
 
@@ -356,7 +390,7 @@ public class MobileControlsUI : MonoBehaviour
     {
         // 如果组件为空，自动创建
         if (joystickContainer == null) CreateVirtualJoystick();
-        if (jumpButton == null) CreateVirtualButtons();
+        if (interactButton == null) CreateVirtualButtons();
         if (menuButton == null) CreateMobileMenuButton();
         if (mobileMenuPanel == null) CreateMobilePauseMenu();
         if (lookTouchArea == null) CreateLookTouchArea();
@@ -388,10 +422,14 @@ public class MobileControlsUI : MonoBehaviour
         containerRect.anchoredPosition = joystickPosition;
 
         joystickContainer = container;
+        movementArea = UISystem.GameUI.Rect(transform, "MovementArea", Vector2.zero, new Vector2(0.5f, 0.5f));
+        movementArea.SetAsFirstSibling();
+        var surface = movementArea.gameObject.AddComponent<Image>();
+        surface.color = Color.clear;
 
         Image hitImage = container.AddComponent<Image>();
         hitImage.color = enableDebugVisualization ? new Color(1f, 0.9f, 0f, 0.08f) : new Color(1f, 1f, 1f, 0f);
-        hitImage.raycastTarget = true;
+        hitImage.raycastTarget = false;
 
         // 创建摇杆背景
         GameObject background = new GameObject("JoystickBackground");
@@ -459,7 +497,6 @@ public class MobileControlsUI : MonoBehaviour
             if (containerRect != null)
             {
                 containerRect.anchoredPosition = joystickPosition;
-                Debug.Log($"[MobileControlsUI] 摇杆位置已重置到: {joystickPosition}");
             }
         }
 
@@ -481,46 +518,29 @@ public class MobileControlsUI : MonoBehaviour
     /// </summary>
     void CreateVirtualButtons()
     {
-        // 跳跃按钮
-        float primaryX = -edgeMargin - buttonSize * 0.55f;
-        float bottomY = edgeMargin + buttonSize * 0.55f;
-        float staggerSpacing = buttonSpacing * 1.15f;
-        float secondaryX = primaryX - buttonSize - staggerSpacing;
-        float runX = secondaryX - buttonSize - staggerSpacing;
-        float middleY = bottomY + buttonSize * 0.55f + buttonSpacing * 0.5f;
-        float upperY = bottomY + buttonSize + staggerSpacing;
-
-        // 右下角动作区：主按钮靠右，辅助按钮错位展开，减少4键挤在一起造成的误触。
-        jumpButton = CreateButton("JumpButton", "ジャンプ", new Vector2(primaryX, bottomY),
-                                  new Vector2(1, 0), OnJumpButtonDown, OnJumpButtonUp);
-
-        // 奔跑按钮
-        runButton = CreateButton("RunButton", "走る", new Vector2(runX, bottomY),
-                                 new Vector2(1, 0), OnRunButtonDown, OnRunButtonUp);
-
-        // 主交互按钮 - 右下角
-        interactButton = CreateButton("InteractButton", "調べる", new Vector2(primaryX, upperY),
-                                      new Vector2(1, 0), OnInteractButtonDown, OnInteractButtonUp);
-
-        // 次操作按钮 - 主交互左侧
-        secondaryInteractButton = CreateButton("SecondaryInteractButton", "使う", new Vector2(secondaryX, middleY),
-                                               new Vector2(1, 0), OnSecondaryInteractButtonDown, OnSecondaryInteractButtonUp);
+        float diameter = buttonSize * 1.3f;
+        float center = edgeMargin + diameter / 2f;
+        if (!Core.ResearchExperienceSettings.IsStudyLayout)
+        {
+            jumpButton = CreateButton("JumpButton", "ジャンプ",
+                new Vector2(-center - diameter / 2f - buttonSpacing - buttonSize / 2f, center),
+                Vector2.right, OnJumpButtonDown, OnJumpButtonUp);
+        }
+        interactButton = CreateButton("InteractButton", "調べる", new Vector2(-center, center),
+            Vector2.right, OnInteractButtonDown, OnInteractButtonUp);
+        GetButtonRect(interactButton).sizeDelta = Vector2.one * diameter;
+        _actionAppearance = interactButton.gameObject.AddComponent<CanvasGroup>();
 
         // 顶部低频入口
-        inventoryButton = CreateButton("InventoryButton", "バッグ", new Vector2(edgeMargin + buttonSize/2, -edgeMargin - buttonSize/2),
-                                       new Vector2(0, 0.78f), OnInventoryButtonClick, null);
-
-        // The encyclopedia is hidden for this release; the tools button then takes its slot.
-        int toolSlot = 1;
+        int slot = 1;
+        toolWheelButton = CreateUtilityButton("ToolWheelButton", "道具", slot++, OnToolWheelButtonClick);
+        bool bagUseful = Core.ResearchExperienceSettings.WarehouseInteractionEnabled ||
+            Core.ResearchExperienceSettings.CuttingStationEnabled || Core.ResearchExperienceSettings.MicroscopeEnabled;
+        inventoryButton = CreateUtilityButton("InventoryButton", "バッグ", slot, OnInventoryButtonClick);
+        inventoryButton.gameObject.SetActive(bagUseful);
+        if (bagUseful) slot++;
         if (Core.ResearchExperienceSettings.EncyclopediaEnabled)
-        {
-            encyclopediaButton = CreateButton("EncyclopediaButton", "図鑑", new Vector2(edgeMargin + buttonSize * 1.5f + buttonSpacing, -edgeMargin - buttonSize/2),
-                                              new Vector2(0, 0.78f), OnEncyclopediaButtonClick, null);
-            toolSlot = 2;
-        }
-
-        toolWheelButton = CreateButton("ToolWheelButton", "道具", new Vector2(edgeMargin + buttonSize * (toolSlot + 0.5f) + buttonSpacing * toolSlot, -edgeMargin - buttonSize/2),
-                                       new Vector2(0, 0.78f), OnToolWheelButtonClick, null);
+            encyclopediaButton = CreateUtilityButton("EncyclopediaButton", "図鑑", slot, OnEncyclopediaButtonClick);
 
         CreateMobileMenuButton();
 
@@ -532,8 +552,14 @@ public class MobileControlsUI : MonoBehaviour
 
     void CreateMobileMenuButton()
     {
-        menuButton = CreateButton("MenuButton", "メニュー", new Vector2(-edgeMargin - buttonSize/2, -edgeMargin - buttonSize/2),
-                                  new Vector2(1, 1), OnMenuButtonClick, null);
+        menuButton = CreateUtilityButton("MenuButton", "メニュー", 0, OnMenuButtonClick);
+    }
+
+    Button CreateUtilityButton(string name, string label, int slot, UnityEngine.Events.UnityAction click)
+    {
+        float inset = 18f + buttonSize * 0.5f;
+        return CreateButton(name, label, new Vector2(-inset - slot * (buttonSize + 14f), -inset),
+            Vector2.one, click, null);
     }
 
     void CreateMobilePauseMenu()
@@ -571,11 +597,15 @@ public class MobileControlsUI : MonoBehaviour
         resumeMenuButton = CreateMenuOptionButton(panel.transform, "ResumeButton", "ui.mobile_menu.resume", "ゲームに戻る",
             new Vector2(0.12f, 0.59f), new Vector2(0.88f, 0.73f), CloseMobileMenu);
 
+        openGuide = OpenGuideFromMobileMenu;
+        guideMenuButton = CreateMenuOptionButton(panel.transform, "GuideButton", "ui.mobile_menu.guide", "操作説明",
+            new Vector2(0.12f, 0.43f), new Vector2(0.88f, 0.56f), OpenGuideFromMobileMenu);
+
         settingsMenuButton = CreateMenuOptionButton(panel.transform, "SettingsButton", "ui.button.settings", "設定",
-            new Vector2(0.12f, 0.40f), new Vector2(0.88f, 0.54f), OpenSettingsFromMobileMenu);
+            new Vector2(0.12f, 0.27f), new Vector2(0.88f, 0.40f), OpenSettingsFromMobileMenu);
 
         quitMenuButton = CreateMenuOptionButton(panel.transform, "QuitButton", "ui.mobile_menu.quit", "ゲーム終了",
-            new Vector2(0.12f, 0.21f), new Vector2(0.88f, 0.35f), QuitGameFromMobileMenu);
+            new Vector2(0.12f, 0.11f), new Vector2(0.88f, 0.24f), QuitGameFromMobileMenu);
 
         mobileMenuPanel = overlay;
         mobileMenuPanel.transform.SetAsLastSibling();
@@ -923,9 +953,10 @@ public class MobileControlsUI : MonoBehaviour
         // 为摇杆添加触摸事件
         if (joystickContainer != null)
         {
-            EventTrigger joystickTrigger = joystickContainer.GetComponent<EventTrigger>();
+            var surface = movementArea != null ? movementArea.gameObject : joystickContainer;
+            EventTrigger joystickTrigger = surface.GetComponent<EventTrigger>();
             if (joystickTrigger == null)
-                joystickTrigger = joystickContainer.AddComponent<EventTrigger>();
+                joystickTrigger = surface.AddComponent<EventTrigger>();
             joystickTrigger.triggers.Clear();
 
             // 摇杆按下事件
@@ -946,10 +977,7 @@ public class MobileControlsUI : MonoBehaviour
             joystickUpEntry.callback.AddListener(OnJoystickPointerUp);
             joystickTrigger.triggers.Add(joystickUpEntry);
 
-            EventTrigger.Entry joystickExitEntry = new EventTrigger.Entry();
-            joystickExitEntry.eventID = EventTriggerType.PointerExit;
-            joystickExitEntry.callback.AddListener(OnJoystickPointerUp);
-            joystickTrigger.triggers.Add(joystickExitEntry);
+
         }
 
         // 为视角触摸区域添加事件
@@ -992,30 +1020,24 @@ public class MobileControlsUI : MonoBehaviour
     /// </summary>
     void SetupSafeArea()
     {
-        if (!adaptToSafeArea) return;
-
-        // 获取安全区域
-        Rect safeArea = Screen.safeArea;
-        Vector2 screenSize = new Vector2(Screen.width, Screen.height);
-
-        // 计算安全区域边距
-        float leftMargin = safeArea.x;
-        float rightMargin = screenSize.x - safeArea.xMax;
-        float topMargin = screenSize.y - safeArea.yMax;
-        float bottomMargin = safeArea.y;
-
-        ApplySafeAreaOffset(GetRectTransform(joystickContainer), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(jumpButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(runButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(interactButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(secondaryInteractButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(inventoryButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(encyclopediaButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(toolWheelButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetButtonRect(menuButton), leftMargin, rightMargin, topMargin, bottomMargin);
-        ApplySafeAreaOffset(GetRectTransform(droneControlsContainer), leftMargin, rightMargin, topMargin, bottomMargin);
-
-        Debug.Log($"[MobileControlsUI] 安全区域适配完成 - 边距: L{leftMargin} R{rightMargin} T{topMargin} B{bottomMargin}");
+        if (!adaptToSafeArea || interactButton == null) return;
+        if (safeRoot == null)
+        {
+            safeRoot = UISystem.GameUI.Rect(transform, "SafeArea", Vector2.zero, Vector2.one);
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                var child = transform.GetChild(i);
+                if (child == safeRoot || child == lookTouchArea) continue;
+                child.SetParent(safeRoot, false);
+                child.SetAsFirstSibling();
+            }
+        }
+        Rect safe = Screen.safeArea;
+        Vector2 size = new Vector2(Screen.width, Screen.height);
+        Vector2 min = safe.min / size;
+        Vector2 max = safe.max / size;
+        if (safeRoot.anchorMin != min) safeRoot.anchorMin = min;
+        if (safeRoot.anchorMax != max) safeRoot.anchorMax = max;
     }
 
     RectTransform GetRectTransform(GameObject target)
@@ -1032,11 +1054,9 @@ public class MobileControlsUI : MonoBehaviour
     {
         if (!isActiveAndEnabled) return false;
 
-        return IsScreenPointInRect(GetRectTransform(joystickContainer), screenPosition) ||
+        return IsScreenPointInRect(movementArea, screenPosition) ||
                IsScreenPointInButton(jumpButton, screenPosition) ||
-               IsScreenPointInButton(runButton, screenPosition) ||
                IsScreenPointInButton(interactButton, screenPosition) ||
-               IsScreenPointInButton(secondaryInteractButton, screenPosition) ||
                IsScreenPointInButton(inventoryButton, screenPosition) ||
                IsScreenPointInButton(encyclopediaButton, screenPosition) ||
                IsScreenPointInButton(toolWheelButton, screenPosition) ||
@@ -1068,34 +1088,6 @@ public class MobileControlsUI : MonoBehaviour
                !UISystem.PhaseShifterCoach.BlocksControl(button);
     }
 
-    void ApplySafeAreaOffset(RectTransform rect, float left, float right, float top, float bottom)
-    {
-        if (rect == null) return;
-
-        float scaleFactor = canvasScaler != null ? Mathf.Max(canvasScaler.scaleFactor, 0.01f) : 1f;
-        Vector2 position = rect.anchoredPosition;
-
-        if (rect.anchorMin.x <= 0.01f && rect.anchorMax.x <= 0.01f)
-        {
-            position.x += left / scaleFactor;
-        }
-        else if (rect.anchorMin.x >= 0.99f && rect.anchorMax.x >= 0.99f)
-        {
-            position.x -= right / scaleFactor;
-        }
-
-        if (rect.anchorMin.y <= 0.01f && rect.anchorMax.y <= 0.01f)
-        {
-            position.y += bottom / scaleFactor;
-        }
-        else if (rect.anchorMin.y >= 0.99f && rect.anchorMax.y >= 0.99f)
-        {
-            position.y -= top / scaleFactor;
-        }
-
-        rect.anchoredPosition = position;
-    }
-
     void ConfigureGameButton(Button button, Image buttonImage, string buttonName)
     {
         ControlButtonRole role = GetButtonRole(buttonName);
@@ -1106,7 +1098,7 @@ public class MobileControlsUI : MonoBehaviour
         buttonImage.raycastTarget = true;
 
         ColorBlock colors = button.colors;
-        colors.normalColor = GetButtonBaseColor(role, false);
+        colors.normalColor = Color.white;
         colors.highlightedColor = GetButtonBaseColor(role, true);
         colors.pressedColor = GetButtonPressedColor(role);
         colors.selectedColor = GetButtonBaseColor(role, true);
@@ -1136,8 +1128,8 @@ public class MobileControlsUI : MonoBehaviour
             "Icon",
             CreateIconSprite(GetButtonIcon(buttonName), 96),
             GetButtonIconColor(role),
-            new Vector2(0.27f, 0.36f),
-            new Vector2(0.73f, 0.83f));
+            new Vector2(0.25f, 0.25f),
+            new Vector2(0.75f, 0.75f));
     }
 
     Image CreateChildImage(Transform parent, string name, Sprite sprite, Color color, Vector2 anchorMin, Vector2 anchorMax)
@@ -1191,8 +1183,6 @@ public class MobileControlsUI : MonoBehaviour
     {
         switch (buttonName)
         {
-            case "RunButton":
-                return ControlButtonIcon.Run;
             case "InteractButton":
                 return ControlButtonIcon.Interact;
             case "SecondaryInteractButton":
@@ -1217,22 +1207,7 @@ public class MobileControlsUI : MonoBehaviour
     Color GetButtonBaseColor(ControlButtonRole role, bool highlighted)
     {
         Color baseColor;
-        switch (role)
-        {
-            case ControlButtonRole.Interact:
-                baseColor = new Color(0.56f, 0.32f, 0.08f, 0.84f);
-                break;
-            case ControlButtonRole.Utility:
-                baseColor = new Color(0.045f, 0.13f, 0.15f, 0.68f);
-                break;
-            case ControlButtonRole.Drone:
-                baseColor = new Color(0.06f, 0.22f, 0.34f, 0.82f);
-                break;
-            default:
-                baseColor = ResolveLegacyColor(buttonNormalColor, LegacyButtonNormalColor, ModernButtonNormalColor);
-                break;
-        }
-
+        baseColor = UISystem.GameUI.Surface;
         return highlighted ? Color.Lerp(baseColor, GetButtonPressedColor(role), 0.35f) : baseColor;
     }
 
@@ -1310,13 +1285,13 @@ public class MobileControlsUI : MonoBehaviour
     Color GetJoystickBackgroundColor(bool active)
     {
         Color color = ResolveLegacyColor(joystickBackgroundColor, LegacyJoystickBackgroundColor, ModernJoystickBackgroundColor);
-        return SetAlpha(color, Mathf.Clamp01(color.a + (active ? 0.16f : 0f)));
+        return SetAlpha(color, Mathf.Clamp01(active ? color.a + 0.16f : color.a * 0.65f));
     }
 
     Color GetJoystickHandleColor(bool active)
     {
         Color color = ResolveLegacyColor(joystickHandleColor, LegacyJoystickHandleColor, ModernJoystickHandleColor);
-        return SetAlpha(color, Mathf.Clamp01(color.a + (active ? 0.12f : 0f)));
+        return SetAlpha(color, Mathf.Clamp01(active ? color.a + 0.12f : color.a * 0.65f));
     }
 
     Color ResolveLegacyColor(Color configuredColor, Color legacyColor, Color modernColor)
@@ -1355,9 +1330,7 @@ public class MobileControlsUI : MonoBehaviour
     void ResetButtonVisuals()
     {
         SetButtonVisualPressed(jumpButton, false);
-        SetButtonVisualPressed(runButton, false);
         SetButtonVisualPressed(interactButton, false);
-        SetButtonVisualPressed(secondaryInteractButton, false);
         SetButtonVisualPressed(inventoryButton, false);
         SetButtonVisualPressed(encyclopediaButton, false);
         SetButtonVisualPressed(toolWheelButton, false);
@@ -1389,21 +1362,31 @@ public class MobileControlsUI : MonoBehaviour
 
     void ConfigureButtonText(Text buttonText, string text)
     {
-        RectTransform textRect = buttonText.rectTransform;
-        textRect.anchorMin = new Vector2(0.08f, 0.07f);
-        textRect.anchorMax = new Vector2(0.92f, 0.31f);
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-
         string buttonName = buttonText.transform.parent != null ? buttonText.transform.parent.name : string.Empty;
         ControlButtonRole role = GetButtonRole(buttonName);
 
+        var label = buttonText.rectTransform;
+        label.anchorMin = label.anchorMax = new Vector2(0.5f, 0f);
+        label.pivot = new Vector2(0.5f, 1f);
+        label.anchoredPosition = new Vector2(0f, -5f);
+        label.sizeDelta = new Vector2(role == ControlButtonRole.Interact ? 208f : 128f, 40f);
+
+        // Reuse the existing decorative image as a contrast backing over bright terrain.
+        var backing = buttonText.transform.parent.Find("ButtonGlow").GetComponent<Image>();
+        backing.sprite = null;
+        backing.color = UISystem.GameUI.Surface;
+        var plate = backing.rectTransform;
+        plate.anchorMin = label.anchorMin;
+        plate.anchorMax = label.anchorMax;
+        plate.pivot = label.pivot;
+        plate.anchoredPosition = label.anchoredPosition;
+        plate.sizeDelta = label.sizeDelta;
         buttonText.text = text;
         buttonText.font = UIFontResolver.GetUIFont();
-        buttonText.fontSize = Mathf.RoundToInt(buttonSize * (text.Length <= 2 ? 0.16f : 0.13f));
+        buttonText.fontSize = 30;
         buttonText.resizeTextForBestFit = true;
-        buttonText.resizeTextMinSize = 9;
-        buttonText.resizeTextMaxSize = Mathf.RoundToInt(buttonSize * 0.17f);
+        buttonText.resizeTextMinSize = 20;
+        buttonText.resizeTextMaxSize = 30;
         buttonText.color = GetButtonLabelColor(role);
         buttonText.alignment = TextAnchor.MiddleCenter;
         buttonText.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -1443,9 +1426,8 @@ public class MobileControlsUI : MonoBehaviour
             : LanguageSettings.DefaultLanguage;
 
         UpdateButtonLabel(jumpButton, GetControlLabel(language, "jump"));
-        UpdateButtonLabel(runButton, GetControlLabel(language, "run"));
-        UpdateButtonLabel(interactButton, GetControlLabel(language, "interact"));
-        UpdateButtonLabel(secondaryInteractButton, GetControlLabel(language, "secondary"));
+        _verbKey = null;
+        RefreshContextAction();
         UpdateButtonLabel(inventoryButton, GetControlLabel(language, "inventory"));
         UpdateButtonLabel(encyclopediaButton, GetControlLabel(language, "encyclopedia"));
         UpdateButtonLabel(toolWheelButton, GetControlLabel(language, "tools"));
@@ -1474,7 +1456,6 @@ public class MobileControlsUI : MonoBehaviour
                 fallback = key switch
                 {
                     "jump" => "跳跃",
-                    "run" => "奔跑",
                     "interact" => "交互",
                     "secondary" => "次操作",
                     "inventory" => "背包",
@@ -1491,7 +1472,6 @@ public class MobileControlsUI : MonoBehaviour
                 fallback = key switch
                 {
                     "jump" => "Jump",
-                    "run" => "Run",
                     "interact" => "Use",
                     "secondary" => "Alt",
                     "inventory" => "Bag",
@@ -1509,7 +1489,6 @@ public class MobileControlsUI : MonoBehaviour
                 fallback = key switch
                 {
                     "jump" => "ジャンプ",
-                    "run" => "走る",
                     "interact" => "調べる",
                     "secondary" => "使う",
                     "inventory" => "バッグ",
@@ -1571,24 +1550,24 @@ public class MobileControlsUI : MonoBehaviour
         joystickInput = Vector2.zero;
         joystickPointerId = -1;
         rawJoystickTouchId = NoTouchId;
+        _pressedTarget = null;
         isLookTouchActive = false;
         lookTouchPointerId = -1;
-        isRunPressed = false;
         rawJumpTouchId = NoTouchId;
-        rawRunTouchId = NoTouchId;
         rawInteractTouchId = NoTouchId;
-        rawSecondaryInteractTouchId = NoTouchId;
         rawInventoryTouchId = NoTouchId;
         rawEncyclopediaTouchId = NoTouchId;
         rawToolWheelTouchId = NoTouchId;
         rawMenuTouchId = NoTouchId;
         rawResumeMenuTouchId = NoTouchId;
+        rawGuideMenuTouchId = NoTouchId;
         rawSettingsMenuTouchId = NoTouchId;
         rawQuitMenuTouchId = NoTouchId;
         rawAscendTouchId = NoTouchId;
         rawDescendTouchId = NoTouchId;
         hasPublishedJoystickInput = false;
         ResetButtonVisuals();
+        ResetJoystickPosition();
 
         if (joystickHandle != null)
         {
@@ -1707,8 +1686,6 @@ public class MobileControlsUI : MonoBehaviour
     {
         switch (icon)
         {
-            case ControlButtonIcon.Run:
-                return IsChevron(point, 0.24f) || IsChevron(point, 0.54f);
             case ControlButtonIcon.Interact:
                 return IsTapIcon(point);
             case ControlButtonIcon.Secondary:
@@ -1850,13 +1827,12 @@ public class MobileControlsUI : MonoBehaviour
     void OnJoystickPointerDown(BaseEventData eventData)
     {
         PointerEventData pointerData = eventData as PointerEventData;
-        if (pointerData != null)
+        if (pointerData != null && !isJoystickActive && !MovementBlocked &&
+            !(enableRawTouchFallback && pointerData is ExtendedPointerEventData touch && touch.pointerType == UIPointerType.Touch))
         {
-            isJoystickActive = true;
+            BeginMovement(pointerData.position);
             joystickPointerId = pointerData.pointerId;
-            joystickStartPosition = pointerData.position;
-            SetJoystickVisualActive(true);
-            UpdateJoystickFromPointer(pointerData);
+
 
             Debug.Log("[MobileControlsUI] 摇杆激活");
         }
@@ -1884,27 +1860,50 @@ public class MobileControlsUI : MonoBehaviour
         UpdateJoystickFromScreenPoint(pointerData.position, pointerData.pressEventCamera);
     }
 
+    private bool MovementBlocked => Core.GameInputState.GameplayBlocked ||
+        StorySystem.StoryDirector.IsStoryPlaybackActive || InventoryUISystem.IsAnyWheelOpen ||
+        UISystem.PhaseShifterCoach.IsBlockingTouch;
+
+    private bool CanBeginMovement(Vector2 point)
+    {
+        if (MovementBlocked || !IsScreenPointInRect(movementArea, point)) return false;
+        var events = EventSystem.current;
+        if (events == null) return true;
+        if (movementEvents != events)
+        {
+            movementEvents = events;
+            movementPointer = new PointerEventData(events);
+        }
+        movementPointer.Reset();
+        movementPointer.position = point;
+        movementHits.Clear();
+        events.RaycastAll(movementPointer, movementHits);
+        return movementHits.Count == 0 || movementHits[0].gameObject == movementArea.gameObject;
+    }
+
+    private void BeginMovement(Vector2 point)
+    {
+        isJoystickActive = true;
+        joystickStartPosition = point;
+        var stick = (RectTransform)joystickContainer.transform;
+        var parent = (RectTransform)stick.parent;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, point, null, out Vector2 local);
+        Vector2 center = local - parent.rect.min;
+        // At the screen edge keep the art visible, but measure travel from the actual finger-down.
+        float radius = joystickRange + joystickHandle.rect.width / 2f;
+        stick.anchoredPosition = new Vector2(Mathf.Clamp(center.x, radius, parent.rect.width - radius),
+            Mathf.Clamp(center.y, radius, parent.rect.height - radius));
+        joystickInput = joystickHandle.anchoredPosition = Vector2.zero;
+        SetJoystickVisualActive(true);
+    }
+
     void UpdateJoystickFromScreenPoint(Vector2 screenPosition, Camera eventCamera = null)
     {
-        RectTransform referenceRect = joystickBackground != null ? joystickBackground : GetRectTransform(joystickContainer);
-        if (referenceRect == null || joystickRange <= 0f)
-        {
-            joystickInput = Vector2.zero;
-            return;
-        }
-
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(referenceRect, screenPosition, eventCamera, out Vector2 localPoint))
-        {
-            return;
-        }
-
-        Vector2 clampedPoint = Vector2.ClampMagnitude(localPoint, joystickRange);
+        if (joystickRange <= 0f) return;
+        Vector2 travel = (screenPosition - joystickStartPosition) / Mathf.Max(0.01f, controlsCanvas.scaleFactor);
+        Vector2 clampedPoint = Vector2.ClampMagnitude(travel, joystickRange);
         joystickInput = clampedPoint / joystickRange;
-
-        if (joystickHandle != null)
-        {
-            joystickHandle.anchoredPosition = clampedPoint;
-        }
+        joystickHandle.anchoredPosition = clampedPoint;
     }
 
     void OnJoystickPointerUp(BaseEventData eventData)
@@ -1912,24 +1911,17 @@ public class MobileControlsUI : MonoBehaviour
         PointerEventData pointerData = eventData as PointerEventData;
         if (pointerData != null && pointerData.pointerId == joystickPointerId)
         {
-            isJoystickActive = false;
-            joystickInput = Vector2.zero;
-            joystickPointerId = -1;
-            SetJoystickVisualActive(false);
-
-            // 重置手柄位置
-            if (joystickHandle != null)
-            {
-                joystickHandle.anchoredPosition = Vector2.zero;
-            }
-
-            Debug.Log("[MobileControlsUI] 摇杆释放");
+            ResetJoystickPosition();
         }
     }
 
     void ProcessJoystickInput()
     {
-        // 在Update中已处理，这里为备用
+        if (isJoystickActive && MovementBlocked)
+        {
+            rawJoystickTouchId = NoTouchId;
+            ResetJoystickPosition();
+        }
     }
 
     void PublishJoystickInput()
@@ -1946,6 +1938,8 @@ public class MobileControlsUI : MonoBehaviour
             return;
         }
 
+        bool running = joystickInput.sqrMagnitude >= 0.9f * 0.9f;
+        if (inputManager.IsRunning != running) inputManager.SetRunInput(running);
         inputManager.SetMoveInput(joystickInput);
         hasPublishedJoystickInput = hasActiveJoystickTouch || hasJoystickValue;
     }
@@ -1993,6 +1987,7 @@ public class MobileControlsUI : MonoBehaviour
             if (isMobileMenuOpen)
             {
                 ProcessRawClickButtonTouch(resumeMenuButton, ref rawResumeMenuTouchId, touchId, position, phase, CloseMobileMenu);
+                ProcessRawClickButtonTouch(guideMenuButton, ref rawGuideMenuTouchId, touchId, position, phase, openGuide);
                 ProcessRawClickButtonTouch(settingsMenuButton, ref rawSettingsMenuTouchId, touchId, position, phase, OpenSettingsFromMobileMenu);
                 ProcessRawClickButtonTouch(quitMenuButton, ref rawQuitMenuTouchId, touchId, position, phase, QuitGameFromMobileMenu);
                 continue;
@@ -2000,9 +1995,7 @@ public class MobileControlsUI : MonoBehaviour
 
             ProcessRawJoystickTouch(touchId, position, phase);
             ProcessRawHoldButtonTouch(jumpButton, ref rawJumpTouchId, touchId, position, phase, OnJumpButtonDown, OnJumpButtonUp);
-            ProcessRawHoldButtonTouch(runButton, ref rawRunTouchId, touchId, position, phase, OnRunButtonDown, OnRunButtonUp);
             ProcessRawHoldButtonTouch(interactButton, ref rawInteractTouchId, touchId, position, phase, OnInteractButtonDown, OnInteractButtonUp);
-            ProcessRawHoldButtonTouch(secondaryInteractButton, ref rawSecondaryInteractTouchId, touchId, position, phase, OnSecondaryInteractButtonDown, OnSecondaryInteractButtonUp);
             ProcessRawHoldButtonTouch(ascendButton, ref rawAscendTouchId, touchId, position, phase, OnAscendButtonDown, OnAscendButtonUp);
             ProcessRawHoldButtonTouch(descendButton, ref rawDescendTouchId, touchId, position, phase, OnDescendButtonDown, OnDescendButtonUp);
 
@@ -2025,21 +2018,14 @@ public class MobileControlsUI : MonoBehaviour
                 return;
             }
 
-            isJoystickActive = true;
-            SetJoystickVisualActive(true);
             UpdateJoystickFromScreenPoint(position);
             return;
         }
 
-        if (rawJoystickTouchId == NoTouchId &&
-            phase == TouchPhase.Began &&
-            !UISystem.PhaseShifterCoach.IsBlockingTouch &&
-            IsScreenPointInRect(GetRectTransform(joystickContainer), position))
+        if (!isJoystickActive && phase == TouchPhase.Began && CanBeginMovement(position))
         {
             rawJoystickTouchId = touchId;
-            isJoystickActive = true;
-            SetJoystickVisualActive(true);
-            UpdateJoystickFromScreenPoint(position);
+            BeginMovement(position);
         }
     }
 
@@ -2120,9 +2106,7 @@ public class MobileControlsUI : MonoBehaviour
         }
 
         ReleaseMissingRawHoldTouch(ref rawJumpTouchId, activeTouchIds, OnJumpButtonUp);
-        ReleaseMissingRawHoldTouch(ref rawRunTouchId, activeTouchIds, OnRunButtonUp);
         ReleaseMissingRawHoldTouch(ref rawInteractTouchId, activeTouchIds, OnInteractButtonUp);
-        ReleaseMissingRawHoldTouch(ref rawSecondaryInteractTouchId, activeTouchIds, OnSecondaryInteractButtonUp);
         ReleaseMissingRawHoldTouch(ref rawAscendTouchId, activeTouchIds, OnAscendButtonUp);
         ReleaseMissingRawHoldTouch(ref rawDescendTouchId, activeTouchIds, OnDescendButtonUp);
 
@@ -2131,6 +2115,7 @@ public class MobileControlsUI : MonoBehaviour
         ReleaseMissingRawClickTouch(toolWheelButton, ref rawToolWheelTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(menuButton, ref rawMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(resumeMenuButton, ref rawResumeMenuTouchId, activeTouchIds);
+        ReleaseMissingRawClickTouch(guideMenuButton, ref rawGuideMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(settingsMenuButton, ref rawSettingsMenuTouchId, activeTouchIds);
         ReleaseMissingRawClickTouch(quitMenuButton, ref rawQuitMenuTouchId, activeTouchIds);
     }
@@ -2156,14 +2141,7 @@ public class MobileControlsUI : MonoBehaviour
     void ReleaseRawJoystickTouch()
     {
         rawJoystickTouchId = NoTouchId;
-        isJoystickActive = false;
-        joystickInput = Vector2.zero;
-        SetJoystickVisualActive(false);
-
-        if (joystickHandle != null)
-        {
-            joystickHandle.anchoredPosition = Vector2.zero;
-        }
+        ResetJoystickPosition();
     }
 
     bool IsActiveTouchPhase(TouchPhase phase)
@@ -2246,66 +2224,44 @@ public class MobileControlsUI : MonoBehaviour
         Debug.Log("[MobileControlsUI] 跳跃按钮释放");
     }
 
-    void OnRunButtonDown()
+    private static string ContextVerb()
     {
-        SetButtonVisualPressed(runButton, true);
-        isRunPressed = true;
-        if (inputManager != null)
-        {
-            inputManager.SetRunInput(true);
-        }
-        Debug.Log("[MobileControlsUI] 奔跑按钮按下");
+        var prompt = UISystem.InteractionPrompt.Visible;
+        if (prompt != null) return prompt.Actionable ? prompt.MobileVerbKey : null;
+        var tool = ToolManager.Active != null ? ToolManager.Active.GetCurrentTool() : null;
+        if (tool == null || tool.toolID == "0" || (tool is PlaceableTool placed && placed.hasPlacedObject)) return null;
+        return tool is HammerTool ? "ui.action.hit" : "ui.action.use";
     }
 
-    void OnRunButtonUp()
+    private void RefreshContextAction()
     {
-        SetButtonVisualPressed(runButton, false);
-        isRunPressed = false;
-        if (inputManager != null)
-        {
-            inputManager.SetRunInput(false);
-        }
-        Debug.Log("[MobileControlsUI] 奔跑按钮释放");
+        if (interactButton == null || !interactButton.gameObject.activeInHierarchy) return;
+        string verb = ContextVerb() ?? "ui.action.idle";
+        if (_verbKey == verb) return;
+        _verbKey = verb;
+        interactButton.interactable = verb != "ui.action.idle";
+        if (_actionAppearance != null) _actionAppearance.alpha = interactButton.interactable ? 1f : 0.45f;
+        UpdateButtonLabel(interactButton, UISystem.GameUI.L(verb));
     }
 
     void OnInteractButtonDown()
     {
+        if (inputManager == null || Core.GameInputState.GameplayBlocked || ContextVerb() == null) return;
+        _pressedTarget = UISystem.InteractionPrompt.Visible;
+        if (_pressedTarget != null && _pressedTarget.UsesSecondary) inputManager.SetSecondaryInteractInput(true);
+        else inputManager.SetInteractInput(true);
         SetButtonVisualPressed(interactButton, true);
-        if (inputManager != null)
-        {
-            inputManager.SetInteractInput(true);
-        }
-        Debug.Log("[MobileControlsUI] 交互按钮按下");
     }
 
     void OnInteractButtonUp()
     {
+        if (inputManager != null)
+        {
+            if (inputManager.IsSecondaryInteracting) inputManager.SetSecondaryInteractInput(false);
+            if (inputManager.IsInteracting) inputManager.SetInteractInput(false);
+        }
+        _pressedTarget = null;
         SetButtonVisualPressed(interactButton, false);
-        if (inputManager != null)
-        {
-            inputManager.SetInteractInput(false);
-        }
-        Debug.Log("[MobileControlsUI] 交互按钮释放");
-    }
-
-    void OnSecondaryInteractButtonDown()
-    {
-        SetButtonVisualPressed(secondaryInteractButton, true);
-        if (inputManager != null)
-        {
-            inputManager.SetSecondaryInteractInput(true);
-        }
-        Debug.Log("[MobileControlsUI] F键交互按钮按下");
-    }
-
-    void OnSecondaryInteractButtonUp()
-    {
-        SetButtonVisualPressed(secondaryInteractButton, false);
-        if (inputManager != null)
-        {
-            inputManager.SetSecondaryInteractInput(false);
-        }
-        Debug.Log("[MobileControlsUI] F键交互按钮释放");
     }
 
     void OnInventoryButtonClick()
@@ -2408,6 +2364,12 @@ public class MobileControlsUI : MonoBehaviour
         Debug.Log("[MobileControlsUI] 移动端菜单关闭");
     }
 
+    void OpenGuideFromMobileMenu()
+    {
+        CloseMobileMenu();
+        UISystem.ControlGuideAccess.Open();
+    }
+
     void OpenSettingsFromMobileMenu()
     {
         CloseMobileMenu();
@@ -2463,7 +2425,6 @@ public class MobileControlsUI : MonoBehaviour
         GUILayout.Label($"摇杆输入: {joystickInput}");
         GUILayout.Label($"摇杆激活: {isJoystickActive}");
         GUILayout.Label($"视角触摸: {isLookTouchActive}");
-        GUILayout.Label($"奔跑状态: {isRunPressed}");
 
         if (GUILayout.Button("显示/隐藏控制"))
         {
@@ -2493,10 +2454,7 @@ public class MobileControlsUI : MonoBehaviour
         {
             interactButton.gameObject.SetActive(!visible);
         }
-        if (secondaryInteractButton != null)
-        {
-            secondaryInteractButton.gameObject.SetActive(!visible);
-        }
+
 
         Debug.Log($"[MobileControlsUI] 右下角白色按钮 {(visible ? "隐藏" : "显示")} (E和F键)");
     }

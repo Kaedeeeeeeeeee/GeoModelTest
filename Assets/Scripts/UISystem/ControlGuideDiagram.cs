@@ -78,6 +78,7 @@ namespace UISystem
                     KeyLabel("E", 0.10f, 0.29f, 0.35f, 0.47f);
                     KeyLabel("F", 0.55f, 0.29f, 0.35f, 0.47f);
                     break;
+                case Diagram.Mouse: KeyLabel("← ↑ ↓ →", 0f, 0f, 1f, 0.23f); break;
                 case Diagram.ToolKey: KeyLabel("Tab", 0.10f, 0.33f, 0.65f, 0.44f); break;
                 case Diagram.TouchMap:
                     Marker("1", 0.26f, 0.25f, GameUI.Accent);
@@ -86,7 +87,6 @@ namespace UISystem
                     Marker("4", 0.33f, 0.72f, ToolColor);
                     PhoneLabel("ToolsLabel", "ui.mobile_controls.tools", 0.19f, 0.60f, 0.17f, 0.12f);
                     PhoneLabel("InteractLabel", "ui.mobile_controls.interact", 0.78f, 0.285f, 0.15f, 0.12f);
-                    PhoneLabel("UseLabel", "ui.mobile_controls.secondary", 0.65f, 0.17f, 0.17f, 0.12f);
                     break;
             }
         }
@@ -147,7 +147,6 @@ namespace UISystem
             Rounded(0.19f, 0.60f, 0.17f, 0.12f, 0.04f, ToolColor * new Color(0.45f, 0.45f, 0.45f, 1));
             Circle(P(0.33f, 0.72f), 0.047f, GameUI.Surface);
             Rounded(0.78f, 0.285f, 0.15f, 0.12f, 0.04f, new Color(0.41f, 0.31f, 0.18f));
-            Rounded(0.65f, 0.17f, 0.17f, 0.12f, 0.04f, new Color(0.41f, 0.31f, 0.18f));
             Circle(P(0.94f, 0.43f), 0.047f, GameUI.Surface);
         }
 

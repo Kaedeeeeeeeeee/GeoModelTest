@@ -9,8 +9,12 @@ namespace UISystem
     {
         private ToolManager _tools;
         private GameObject _panel;
+        private Image _background;
         private RectTransform _panelRect;
+        private Canvas _canvas;
         private Text _name;
+        private string _fullName;
+        private string _compactName;
         private Text _caption;
         private Text _switchHint;
         private Image _icon;
@@ -26,8 +30,10 @@ namespace UISystem
         private void Start()
         {
             var canvas = GameUI.Canvas("CurrentToolCanvas", 1000);
+            _canvas = canvas;
             canvas.transform.SetParent(transform, false);
             var panel = GameUI.Box(canvas.transform, "CurrentTool", GameUI.Surface, new Vector2(0.68f, 0.03f), new Vector2(0.98f, 0.15f));
+            _background = panel;
             _panel = panel.gameObject;
             _panelRect = panel.rectTransform;
             _icon = GameUI.Box(panel.transform, "Icon", Color.white, new Vector2(0.03f, 0.1f), new Vector2(0.21f, 0.9f));
@@ -76,7 +82,9 @@ namespace UISystem
             var tool = _tools.GetCurrentTool();
             _caption.text = GameUI.L("ui.tool.current");
             _switchHint.text = GameUI.L("ui.tool.switch_hint");
-            _name.text = ToolName(tool);
+            _fullName = ToolName(tool);
+            _compactName = ReadingText.WithoutReadings(_fullName);
+            _name.text = _fullName;
             _icon.sprite = ToolIconResolver.GetIcon(tool);
             _icon.enabled = tool != null;
         }
@@ -86,13 +94,38 @@ namespace UISystem
             if (_panelRect != null)
             {
                 bool touch = FirstControlGuide.UsesTouch();
-                _panelRect.anchorMin = touch ? new Vector2(0.70f, 0.61f) : new Vector2(0.68f, 0.03f);
-                _panelRect.anchorMax = touch ? new Vector2(0.98f, 0.73f) : new Vector2(0.98f, 0.15f);
-                // Touch players use the on-screen tools button instead of Tab.
+                var controls = MobileControlsUI.ActiveInstance;
+                var tools = controls != null ? controls.toolWheelButton : null;
+                bool compact = touch && tools != null;
+                _background.raycastTarget = !touch;
+                _name.text = compact ? _compactName : _fullName;
                 if (_tabKey.activeSelf == touch) _tabKey.SetActive(!touch);
-                float textRight = touch ? 0.96f : 0.77f;
-                _caption.rectTransform.anchorMax = new Vector2(textRight, 0.94f);
-                _name.rectTransform.anchorMax = new Vector2(textRight, 0.62f);
+                if (_caption.gameObject.activeSelf == compact) _caption.gameObject.SetActive(!compact);
+                if (_icon.gameObject.activeSelf == compact) _icon.gameObject.SetActive(!compact);
+                if (compact)
+                {
+                    var button = (RectTransform)tools.transform;
+                    var parent = (RectTransform)_canvas.transform;
+                    var caption = (RectTransform)button.Find("Text");
+                    Vector2 belowCaption = parent.InverseTransformPoint(caption.TransformPoint(
+                        new Vector2(caption.rect.center.x, caption.rect.yMin)));
+                    _panelRect.anchorMin = _panelRect.anchorMax = parent.pivot;
+                    _panelRect.sizeDelta = new Vector2(234f, 52f);
+                    _panelRect.anchoredPosition = belowCaption - Vector2.up * 32f;
+                    _name.rectTransform.anchorMin = new Vector2(0.03f, 0.03f);
+                    _name.rectTransform.anchorMax = new Vector2(0.97f, 0.97f);
+                    _name.alignment = TextAnchor.MiddleCenter;
+                }
+                else
+                {
+                    _panelRect.anchorMin = new Vector2(0.68f, 0.03f);
+                    _panelRect.anchorMax = new Vector2(0.98f, 0.15f);
+                    _panelRect.sizeDelta = _panelRect.anchoredPosition = Vector2.zero;
+                    _caption.rectTransform.anchorMax = new Vector2(0.77f, 0.94f);
+                    _name.rectTransform.anchorMin = new Vector2(0.25f, 0.07f);
+                    _name.rectTransform.anchorMax = new Vector2(0.77f, 0.62f);
+                    _name.alignment = TextAnchor.MiddleLeft;
+                }
             }
             if (_panel != null) _panel.SetActive(!GameInputState.IsModalOpen && !StorySystem.StoryDirector.IsStoryPlaybackActive &&
                 SceneSystem.GameSession.IsGameplayScene(SceneManager.GetActiveScene().name));

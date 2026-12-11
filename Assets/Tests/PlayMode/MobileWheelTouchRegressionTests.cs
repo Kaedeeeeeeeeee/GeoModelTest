@@ -160,6 +160,48 @@ public class MobileWheelTouchRegressionTests
     }
 
     [UnityTest]
+    public IEnumerator FloatingStick_ShouldKeepMovementAndLookOnTheirStartingFingers()
+    {
+        ((Behaviour)_controls).enabled = true;
+        Canvas.ForceUpdateCanvases();
+        var stick = (RectTransform)((GameObject)Get(_controls, "joystickContainer")).transform;
+        Vector2 home = stick.anchoredPosition;
+        Vector2 drive = new Vector2(245, 92);
+        Vector2 look = new Vector2(620, 210);
+        float range = (float)Get(_controls, "joystickRange") * stick.GetComponentInParent<Canvas>().scaleFactor;
+        Touch(31, TouchPhase.Began, drive);
+        Call(_controls, "ProcessRawTouchFallbackInput");
+        Call(_mobile, "ProcessMobileInput");
+        Assert.Less(Vector2.Distance(drive, stick.position), 1f);
+        Assert.AreEqual(int.MinValue, Get(_mobile, "activeLookTouchId"));
+        Touch(32, TouchPhase.Began, look);
+        Call(_mobile, "ProcessMobileInput");
+        Assert.AreEqual(32, Get(_mobile, "activeLookTouchId"));
+        Touch(31, TouchPhase.Moved, drive + Vector2.up * range * 0.8f);
+        Call(_controls, "ProcessRawTouchFallbackInput");
+        Call(_controls, "PublishJoystickInput");
+        Assert.IsFalse((bool)Prop(_mobile, "IsRunning"));
+        Assert.Greater(((Vector2)Prop(_mobile, "MoveInput")).y, 0.5f);
+        Touch(31, TouchPhase.Moved, drive + Vector2.up * range);
+        Call(_controls, "ProcessRawTouchFallbackInput");
+        Call(_controls, "PublishJoystickInput");
+        Assert.IsTrue((bool)Prop(_mobile, "IsRunning"));
+        Touch(32, TouchPhase.Moved, look + Vector2.left * 55f);
+        Call(_mobile, "ProcessMobileInput");
+        Assert.Less(((Vector2)Prop(_mobile, "LookInput")).x, 0f);
+        Touch(31, TouchPhase.Ended, drive);
+        Call(_controls, "ProcessRawTouchFallbackInput");
+        Call(_controls, "PublishJoystickInput");
+        Assert.AreEqual(home, stick.anchoredPosition);
+        Assert.AreEqual(Vector2.zero, Prop(_mobile, "MoveInput"));
+        Assert.IsFalse((bool)Prop(_mobile, "IsRunning"));
+        Assert.AreEqual(32, Get(_mobile, "activeLookTouchId"));
+        Touch(32, TouchPhase.Ended, look);
+        Call(_mobile, "ProcessMobileInput");
+        yield return null;
+    }
+
+    [UnityTest]
     public IEnumerator TopToolsTouchRelease_ShouldKeepWheelOpenThenAllowNewHammerTouch()
     {
         var button = (Button)Get(_controls, "toolWheelButton");
@@ -176,12 +218,12 @@ public class MobileWheelTouchRegressionTests
             if (wheelRunsFirst) Call(_wheel, "Update");
             Call(_controls, "ProcessRawTouchFallbackInput");
             Assert.IsTrue(IsOpen, "The real raw-touch top button must open the wheel.");
-            Assert.AreEqual("1001", ToolIdAt(buttonPoint), "The opening button direction must reproduce the drill-tower sector.");
+            Assert.AreEqual("999", ToolIdAt(buttonPoint), "The upper-right Tools button lies in the phase-shifter sector.");
             // No yield or input update here: the wheel observes the very same opening release.
             Call(_wheel, "Update");
             Debug.LogWarning($"[MobileWheelRegression] order={order}; released={_touchscreen.primaryTouch.press.wasReleasedThisFrame}; wheelOpen={IsOpen}; currentTool={CurrentToolId}; expectedTool=none");
             Assert.IsTrue(IsOpen, "Opening-touch release must leave the wheel open regardless of Update order.");
-            Assert.AreEqual("none", CurrentToolId, "Opening-touch release must not equip the drill tower.");
+            Assert.AreEqual("none", CurrentToolId, "Opening-touch release must not equip the tool underneath.");
             InputSystem.Update();
             yield return null;
 

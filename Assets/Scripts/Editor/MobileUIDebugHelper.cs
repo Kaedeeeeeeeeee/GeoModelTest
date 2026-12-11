@@ -138,7 +138,6 @@ public class MobileUIDebugHelper : EditorWindow
             mobileControls.forceShowOnDesktop = true;
             mobileControls.autoHideOnDesktop = false;
             mobileControls.enableMouseInput = true;
-            mobileControls.isDynamicJoystick = false; // 桌面测试模式禁用动态摇杆
             
             // 立即激活GameObject
             mobileControls.gameObject.SetActive(true);

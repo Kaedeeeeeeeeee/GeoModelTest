@@ -81,6 +81,14 @@
       "value": "Settings"
     },
     {
+      "key": "ui.mobile_menu.guide",
+      "value": "Controls"
+    },
+    {
+      "key": "drill_tower.touch_max_depth",
+      "value": "Max depth · Stow tower"
+    },
+    {
       "key": "ui.mobile_menu.title",
       "value": "Menu"
     },
@@ -162,6 +170,10 @@
     },
     {
       "key": "tool.drill_tower.name",
+      "value": "Drill Tower"
+    },
+    {
+      "key": "ui.collection.drill_tool.touch",
       "value": "Drill Tower"
     },
     {
@@ -2426,7 +2438,7 @@
     },
     {
       "key": "story.beat2.q1.prompt",
-      "value": "So — this sample's grains are smaller than 0.06mm, smooth to the touch. What is it?"
+      "value": "Your rock from A has grains smaller than 0.06mm and feels smooth. What is it?"
     },
     {
       "key": "story.beat2.q1.a",
@@ -2446,7 +2458,7 @@
     },
     {
       "key": "story.beat2.q2.prompt",
-      "value": "The next sample — dilute hydrochloric acid produced bubbles (CO₂). What is it?"
+      "value": "Your rock from B produced bubbles (CO₂) in dilute hydrochloric acid. What is it?"
     },
     {
       "key": "story.beat2.q2.a",
@@ -2462,11 +2474,11 @@
     },
     {
       "key": "story.beat2.q2.fb_ok",
-      "value": "Right. Limestone forms from shells and coral, and releases carbon dioxide with acid. In other words, the outcrop area was once a warm, shallow sea."
+      "value": "Yes! Limestone forms from material such as shells and coral. It releases carbon dioxide in hydrochloric acid. When this rock formed, there was a warm, shallow sea here."
     },
     {
       "key": "story.beat2.q3.prompt",
-      "value": "One more. So hard a nail can't even scratch it. What is it?"
+      "value": "Your rock from C is so hard a nail can't even scratch it. What is it?"
     },
     {
       "key": "story.beat2.q3.a",
@@ -2550,7 +2562,7 @@
     },
     {
       "key": "story.beat3.q3.fb_ok",
-      "value": "Correct! The ammonite is a Mesozoic index fossil. The trilobite would be Paleozoic."
+      "value": "Correct! Ammonites lived in the Mesozoic, the same era as dinosaurs. Trilobites lived in the Paleozoic."
     },
     {
       "key": "story.beat3.q4.prompt",
@@ -3018,7 +3030,7 @@
     },
     {
       "key": "ui.start.subtitle",
-      "value": "Reading the landscape through fieldwork"
+      "value": "Reading strata through fieldwork"
     },
     {
       "key": "ui.start.continue",
@@ -3034,7 +3046,7 @@
     },
     {
       "key": "ui.start.footer",
-      "value": "A 20-minute geology investigation"
+      "value": "A 15-minute geology investigation"
     },
     {
       "key": "ui.start.field_caption",
@@ -3354,7 +3366,7 @@
     },
     {
       "key": "ui.guide.desktop.look",
-      "value": "Move the mouse to look around."
+      "value": "Move the mouse or use the arrow keys."
     },
     {
       "key": "ui.guide.desktop.interact",
@@ -3362,23 +3374,23 @@
     },
     {
       "key": "ui.guide.desktop.tools",
-      "value": "Press Tab and click a tool to select it.\nSelecting a tool does not use it."
+      "value": "Press Tab. Click a tool or press 1–4 clockwise from the top."
     },
     {
       "key": "ui.guide.touch.move",
-      "value": "Move the stick\nat the bottom left"
+      "value": "Touch the lower left and slide to move."
     },
     {
       "key": "ui.guide.touch.look",
-      "value": "Swipe an empty area\non the right"
+      "value": "Swipe elsewhere on the scene to look."
     },
     {
       "key": "ui.guide.touch.interact",
-      "value": "Approach and tap\nInspect / Use"
+      "value": "Approach a target to see its action."
     },
     {
       "key": "ui.guide.touch.tools",
-      "value": "Tap “Tools” at the top left, then choose a tool.\nSelecting a tool does not use it."
+      "value": "Tap “Tools” at the top right, then choose a tool.\nSelecting a tool does not use it."
     },
     {
       "key": "ui.guide.hint",
@@ -3450,7 +3462,7 @@
     },
     {
       "key": "ui.guide.touch.run",
-      "value": "Move with the left stick and hold “Run” at the bottom right."
+      "value": "Push the stick almost to its edge to run."
     },
     {
       "key": "ui.guide.npc.new.title",
@@ -3470,7 +3482,7 @@
     },
     {
       "key": "ui.guide.npc.touch",
-      "value": "Approach until the researcher turns blue, then tap “Inspect”. Tap the screen to advance dialogue.\n“End conversation” marks the last page. Talk again for a reminder."
+      "value": "Approach until the researcher turns blue, then tap “Talk”. Tap the screen to advance dialogue.\n“End conversation” marks the last page. Talk again for a reminder."
     },
     {
       "key": "ui.guide.use",
@@ -3486,11 +3498,11 @@
     },
     {
       "key": "ui.guide.desktop.use",
-      "value": "Aim at a target and left-click.\nFor people and equipment, use the E / F prompt."
+      "value": "Aim and press Enter or left-click. Use E / F at prompts."
     },
     {
       "key": "ui.guide.touch.use",
-      "value": "Aim at a target and tap “Inspect”.\nUse the on-screen buttons for equipment and vehicles."
+      "value": "Aim and tap the action on the right."
     },
     {
       "key": "ui.guide.desktop.put_away",
@@ -3506,7 +3518,7 @@
     },
     {
       "key": "ui.guide.touch.menus",
-      "value": "Use Bag at the top left, and Settings at the top right.\nTap “? Controls” to reopen this guide."
+      "value": "Open the guide from the menu."
     },
     {
       "key": "ui.guide.field.line.title",
@@ -3526,7 +3538,7 @@
     },
     {
       "key": "ui.guide.field.outcrop.touch",
-      "value": "An outcrop is where rock or rock layers are exposed at the surface. Look for bare rock.\nWith the hammer, aim at the same marker and tap “Inspect” three times. Approach the sample and tap “Inspect” to collect it."
+      "value": "An outcrop is where rock or rock layers are exposed at the surface. Look for bare rock.\nWith the hammer, aim at the same marker and tap “Strike” three times. Approach the sample and tap “Strike” to collect it."
     },
     {
       "key": "ui.dialog.continue.touch",
@@ -3594,7 +3606,7 @@
     },
     {
       "key": "ui.collection.shift_use.desktop",
-      "value": "Left-click to use it, then choose {1}."
+      "value": "Press F or left-click, then choose {1}."
     },
     {
       "key": "ui.collection.shift_use.touch",
@@ -3634,19 +3646,19 @@
     },
     {
       "key": "ui.collection.hit.desktop",
-      "value": "Approach the rock. Left-click the same spot {2} times."
+      "value": "Aim at one spot on the rock. Press Enter or left-click {2} times."
     },
     {
       "key": "ui.collection.hit.touch",
-      "value": "Approach the rock. Aim at one spot and tap Use {2} times."
+      "value": "Strike the same mark {2} times."
     },
     {
       "key": "ui.collection.hit_progress.desktop",
-      "value": "Hits {1}/{2} — keep left-clicking the same marker."
+      "value": "Hits {1}/{2}. Aim at the same spot and press Enter or left-click."
     },
     {
       "key": "ui.collection.hit_progress.touch",
-      "value": "Hits {1}/{2} — keep aiming at the marker and tapping Use."
+      "value": "{1}/{2} hits. Strike the same mark."
     },
     {
       "key": "ui.collection.pickup.desktop",
@@ -3654,11 +3666,11 @@
     },
     {
       "key": "ui.collection.pickup.touch",
-      "value": "The rock has cracked! Approach the sample and tap Use to pick it up."
+      "value": "The rock has cracked! Approach the sample and tap Pick up to pick it up."
     },
     {
       "key": "ui.collection.preview.desktop",
-      "value": "Aim at the sampling site ground and left-click to preview placement."
+      "value": "Aim at the ground and press Enter or left-click to preview the tower."
     },
     {
       "key": "ui.collection.preview.touch",
@@ -3666,7 +3678,7 @@
     },
     {
       "key": "ui.collection.place.desktop",
-      "value": "Check the preview position, then left-click to place the tower."
+      "value": "Check the position and press Enter or left-click to place the tower."
     },
     {
       "key": "ui.collection.place.touch",
@@ -3694,7 +3706,7 @@
     },
     {
       "key": "ui.collection.drill.touch",
-      "value": "Tap Operate to start drilling for a core sample."
+      "value": "Tap Take core to drill."
     },
     {
       "key": "ui.collection.drilling.desktop",
@@ -3710,7 +3722,7 @@
     },
     {
       "key": "ui.collection.pickup_core.touch",
-      "value": "The core is in the core box! Walk up to the box and tap Use to collect."
+      "value": "The core is in the core box! Walk up to the box and tap Pick up to collect."
     },
     {
       "key": "ui.collection.finished.desktop",
@@ -4162,7 +4174,7 @@
     },
     {
       "key": "slide.grain.intro",
-      "value": "Conglomerate, sandstone and mudstone are told apart by grain size."
+      "value": "Compare the grains in your rock from A. Grain size helps us tell these rocks apart."
     },
     {
       "key": "slide.grain.s1",
@@ -4194,7 +4206,7 @@
     },
     {
       "key": "slide.lime.intro",
-      "value": "Next, let's look at two unusual rocks."
+      "value": "Let’s test the rocks you collected at B and C."
     },
     {
       "key": "slide.lime.s1",
@@ -4382,7 +4394,7 @@
     },
     {
       "key": "slide.keybed.s1",
-      "value": "Columns for sites A, B and C, from west to east."
+      "value": "These columns run west to east, A to C. You drilled near B, the middle site."
     },
     {
       "key": "slide.keybed.s2",
@@ -4442,7 +4454,7 @@
     },
     {
       "key": "story.s9.c3",
-      "value": "So the layers under the west side of the school moved a lot."
+      "value": "So the ground moved, and the eastern side sank."
     },
     {
       "key": "story.s9.c4",
@@ -4487,6 +4499,82 @@
     {
       "key": "drill_tower.cinematic.box",
       "value": "Core box: cores are laid out in order of depth"
+    },
+    {
+      "key": "quest.step.intro",
+      "value": "Listen to the investigation briefing"
+    },
+    {
+      "key": "slide.summary.intro",
+      "value": "Let’s put your observations together."
+    },
+    {
+      "key": "slide.summary.label1",
+      "value": "Cliff layers"
+    },
+    {
+      "key": "slide.summary.s1",
+      "value": "Remember the bent layers in the cliff?"
+    },
+    {
+      "key": "slide.summary.label2",
+      "value": "Three rocks"
+    },
+    {
+      "key": "slide.summary.s2",
+      "value": "Your three rocks record changes in sea depth."
+    },
+    {
+      "key": "slide.summary.label3",
+      "value": "Fossils and ash"
+    },
+    {
+      "key": "slide.summary.s3",
+      "value": "The fossils date the layers. The ash records an eruption."
+    },
+    {
+      "key": "slide.summary.label4",
+      "value": "Key bed and fold"
+    },
+    {
+      "key": "slide.summary.s4",
+      "value": "The same key bed lies deeper to the east. The cliff also has a fold."
+    },
+    {
+      "key": "slide.summary.s5",
+      "value": "Pressure from both sides bent the layers. The eastern side sank."
+    },
+    {
+      "key": "slide.summary.east",
+      "value": "The eastern side sank"
+    },
+    {
+      "key": "ui.action.talk",
+      "value": "Talk"
+    },
+    {
+      "key": "ui.action.pick",
+      "value": "Pick up"
+    },
+    {
+      "key": "ui.action.hit",
+      "value": "Strike"
+    },
+    {
+      "key": "ui.action.use",
+      "value": "Use"
+    },
+    {
+      "key": "ui.action.core",
+      "value": "Take core"
+    },
+    {
+      "key": "ui.action.stow",
+      "value": "Stow"
+    },
+    {
+      "key": "ui.action.idle",
+      "value": "Inspect"
     }
   ]
 }

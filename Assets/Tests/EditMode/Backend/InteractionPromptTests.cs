@@ -54,7 +54,7 @@ public class InteractionPromptTests
             BackendTestReflection.GetType("DrillTower"), "IsReadyToPutAway", count, maximum, drilling));
     }
 
-    [TestCase("ja-JP", "採集地点 2/3")]
+    [TestCase("ja-JP", "採集（さいしゅう）地点（ちてん） 2/3")]
     [TestCase("zh-CN", "采集点 2/3")]
     [TestCase("en-US", "Site 2/3")]
     public void HammerTitle_ShouldDistinguishSitesFromHits(string language, string expected)

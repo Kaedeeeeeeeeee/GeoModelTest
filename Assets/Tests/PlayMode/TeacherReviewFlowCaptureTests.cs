@@ -84,7 +84,7 @@ public class TeacherReviewFlowCaptureTests
         File.WriteAllLines(Path.Combine(_output, "observations.txt"), _observations.Select(kv => kv.Key + " = " + kv.Value));
     }
 
-    [UnityTest]
+    [UnityTest, Timeout(600000)]
     public IEnumerator TeachingRoute_FieldToReport_ShouldCaptureEveryStep()
     {
         _output = Environment.GetEnvironmentVariable("GEOMODEL_TEACHER_REVIEW_CAPTURE");
@@ -94,7 +94,7 @@ public class TeacherReviewFlowCaptureTests
         foreach (var file in Directory.GetFiles(_output)) File.Delete(file);
 
         typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
-            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 960, 540 });
+            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 1280, 720 });
         _backend = Resources.Load("BackendSettings");
         if (_backend != null) { _backendEnabled = (bool)Get(_backend, "enableBackend"); Set(_backend, "enableBackend", false); }
         _inputMode = InputSystem.settings.updateMode;
@@ -192,7 +192,7 @@ public class TeacherReviewFlowCaptureTests
         PlacePlayer(outsideSample.transform.position + new Vector3(0, -0.35f, -0.6f), outsideSample.transform.position);
         yield return Frames(5);
         yield return Press(Key.E);
-        Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("ここは採集地点ではありません"), "Off-target pickup shows the localized guidance toast.");
+        Check(LabelText(GameObject.Find("GameToastCanvas/Toast")).Contains("ここは採集（さいしゅう）地点（ちてん）ではありません"), "Off-target pickup shows the localized guidance toast.");
         var warningToast = GameObject.Find("GameToastCanvas/Toast");
         Check(warningToast.transform.Find("Check").GetComponent<Text>().text == "!" &&
             warningToast.transform.Find("Check").GetComponent<Text>().color == (Color)Get(T("UISystem.InteractionPrompt"), "Warning") &&
@@ -211,24 +211,24 @@ public class TeacherReviewFlowCaptureTests
             yield return new WaitForSecondsRealtime(1.1f);
             yield return Frames(6);
             string title = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text;
-            Check(title.Contains("採集地点 " + (site + 1) + "/3"), "Hammer title shows the current site separately from hits.");
+            Check(title.Contains("採集（さいしゅう）地点（ちてん） " + (site + 1) + "/3"), "Hammer title shows the current site separately from hits.");
             string task = LabelText(GameObject.Find("QuestUICanvas/QuestPanel"));
-            Check(task.Contains("3/9") && task.Contains("野外の3か所で岩石を採集する"), "Field task card displays step 3 of 9 and all three sites.");
+            Check(task.Contains("3/9") && task.Contains("野外（やがい）の3か所（しょ）で岩石（がんせき）を採集（さいしゅう）する"), "Field task card displays step 3 of 9 and all three sites.");
             Check(!ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>()).Overlaps(
                 ScreenRect(GameObject.Find("CollectionGuidanceCanvas/CollectionHint").GetComponent<RectTransform>())), "Collection card does not overlap the task card.");
             yield return Capture("A01-site-" + (site + 1) + "-guidance");
-            yield return MouseClick();
-            yield return MouseClick();
-            yield return MouseClick();
+            yield return Press(Key.Enter);
+            yield return Press(Key.Enter);
+            yield return Press(Key.Enter);
             var sample = (GameObject)Prop(hammer, "PendingSample");
             Check(sample != null, "Three real hammer hits generate a sample at site " + (site + 1) + ".");
             var collector = sample.GetComponent(T("SampleCollector"));
-            Check((string)Prop(Call(_quests, "FieldSampleFeedback", Get(collector, "sampleData")), "Message") == "岩石サンプルを採取できました！（" + (site + 1) + "/3）",
+            Check((string)Prop(Call(_quests, "FieldSampleFeedback", Get(collector, "sampleData")), "Message") == "岩石（がんせき）サンプルを採取（さいしゅ）できました！（" + (site + 1) + "/3）",
                 "Sample lies within the current site's acceptance radius.");
             PlacePlayer(sample.transform.position + new Vector3(0, -0.35f, -0.6f), sample.transform.position);
             yield return Frames(5);
             var pickupText = (Text)Get(collector, "promptText");
-            Check(pickupText.text == "岩石サンプルを拾う" && !pickupText.text.Contains("_"), "Pickup action names the rock sample without an internal ID.");
+            Check(pickupText.text == "岩石（がんせき）サンプルを拾（ひろ）う" && !pickupText.text.Contains("_"), "Pickup action names the rock sample without an internal ID.");
             Check(((GameObject)Get(collector, "interactionPrompt")).activeInHierarchy, "The readable pickup prompt is visible alongside the collection card.");
             Check(pickupText.fontSize * ((Canvas)Get(collector, "promptCanvas")).scaleFactor >= 18f, "Actual pickup text is at least 18 pixels at 960x540.");
             yield return Capture("A02-site-" + (site + 1) + "-pickup-prompt");
@@ -247,7 +247,7 @@ public class TeacherReviewFlowCaptureTests
                 Check(QuestStatus("q.field.phase") == "InProgress" && !StoryActive() && !(bool)Get(_quests, "_fieldPhaseSampleCutscenePending"),
                     "Sites 1 and 2 keep the field quest active without playing beat2.");
                 Check((string)Prop((Component)Get(guidance, "activeTarget"), "TargetId") == sites[site + 1], "Pickup advances the blue line to the next site.");
-                Check(GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text.Contains("採集地点 " + (site + 2) + "/3"),
+                Check(GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title").GetComponent<Text>().text.Contains("採集（さいしゅう）地点（ちてん） " + (site + 2) + "/3"),
                     "Collection title advances to the next site.");
             }
             else Check((bool)Get(_quests, "_fieldPhaseSampleCutscenePending"), "Only the third sample schedules beat2.");
@@ -270,6 +270,8 @@ public class TeacherReviewFlowCaptureTests
         Check(QuestStatus("q.lab.return") == "Completed" && QuestStatus("q.chapter4.kaede") == "InProgress",
             "Lab return hands over to the drilling briefing.");
 
+        yield return CaptureReviewSurfaces();
+
         var npc = UnityEngine.Object.FindObjectsByType(T("QuestSystem.QuestNpcInteraction"), FindObjectsSortMode.None)
             .Cast<Component>().First(c => ((Array)Get(c, "stages")).Cast<object>().Any(s => (string)Get(s, "questId") == "q.chapter4.kaede"));
         Call(npc, "RefreshCurrentStage");
@@ -279,6 +281,11 @@ public class TeacherReviewFlowCaptureTests
         Call(npc, "UpdateAvailability");
         yield return Frames(4);
         Check(((GameObject)Get(npc, "promptCanvasGO")).activeInHierarchy, "Kaede's shared prompt is visible before the conversation.");
+        var progress = GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>();
+        var scaler = progress.GetComponentInParent<CanvasScaler>();
+        Observe("desktop.hud", $"scale={progress.GetComponentInParent<Canvas>().scaleFactor} ref={scaler.referenceResolution} rect={ScreenRect(progress)}");
+        // Capture the desktop HUD after its existing objective-change pulse settles.
+        yield return new WaitForSecondsRealtime(4f);
         yield return Capture("C00-kaede-prompt");
         yield return CaptureKaedeTouchSizes(npc);
         Call(npc, "BeginInteraction");
@@ -299,7 +306,7 @@ public class TeacherReviewFlowCaptureTests
         yield return Frames(6);
         var drill = Tool("1001");
         Check((bool)Prop(drill, "CanConfirmPlacement"), "Tower preview is placeable at the drill site.");
-        yield return MouseClick();
+        yield return Press(Key.Enter);
         yield return Frames(6);
         var tower = (Component)Get(drill, "placedTower");
         Check(tower != null, "Primary click places the drill tower.");
@@ -382,7 +389,7 @@ public class TeacherReviewFlowCaptureTests
         SelectTool("1001");
         yield return Frames(6);
         Check((bool)Prop(drill, "CanConfirmPlacement"), "After putting away the tower its placement preview is valid again.");
-        yield return MouseClick();
+        yield return Press(Key.Enter);
         yield return Frames(4);
         Check(Get(drill, "placedTower") != null, "The drill tower can be placed again.");
 
@@ -412,6 +419,57 @@ public class TeacherReviewFlowCaptureTests
         File.WriteAllLines(Path.Combine(_output, "dialogue.txt"), _dialogue);
     }
 
+    private IEnumerator CaptureReviewSurfaces()
+    {
+        var guide = T("UISystem.FirstControlGuide");
+        Call(guide, "Show", false);
+        yield return Frames(4);
+        yield return Capture("keyboard-guide");
+        Call(guide, "CloseCurrent");
+        yield return Frames(4);
+
+        var canvas = (Canvas)Call(T("UISystem.GameUI"), "Canvas", "ReviewIllustrations", 31000);
+        var subtitles = T("StorySystem.StoryDirector+SubtitleUI");
+        foreach (var path in Directory.GetFiles(Path.Combine(Application.dataPath, "Resources/Story/Illustrations"), "*.png").OrderBy(p => p))
+        {
+            string key = Path.GetFileNameWithoutExtension(path);
+            var sprite = (Sprite)Call(subtitles, "LoadIllustration", key);
+            Check(sprite != null, "The fullscreen illustration loads: " + key);
+            Call(subtitles, "ShowIllustrationFullscreen", canvas.transform, sprite);
+            var modal = canvas.transform.Find("IllustrationFullscreen");
+            Check(modal != null, "The fullscreen illustration opens: " + key);
+            Observe("illustration." + key, sprite.texture.width + "x" + sprite.texture.height);
+            yield return Frames(2);
+            yield return Capture("illustration-" + key);
+            Call(modal.GetComponent(T("UISystem.IllustrationPreviewModal")), "Close");
+            yield return Frames(2);
+        }
+        UnityEngine.Object.Destroy(canvas.gameObject);
+
+        foreach (string station in new[] { "SampleCuttingSystem.CuttingStationInteraction", "WorkbenchSystem.MicroscopeController" })
+        {
+            var component = (Behaviour)UnityEngine.Object.FindFirstObjectByType(T(station), FindObjectsInactive.Include);
+            Check(component != null && !component.enabled, station + " is present and disabled in the study lab.");
+            Vector3 center = component.transform.position;
+            PlacePlayer(center + Vector3.back * 1.8f - Vector3.up * 0.9f, center);
+            yield return Press(Key.F);
+            yield return Press(Key.E);
+            yield return Frames(4);
+            if (station.EndsWith("CuttingStationInteraction"))
+            {
+                var prompt = (GameObject)Get(component, "interactionPrompt");
+                Check(prompt == null || !prompt.activeInHierarchy, "The cutting station offers no prompt.");
+                Check(Get(component, "currentCuttingInterface") == null, "The cutting interface remains closed.");
+                yield return Capture("cutting-station");
+            }
+            else
+            {
+                Check(!(bool)Get(component, "isActive"), "The microscope remains closed.");
+                yield return Capture("microscope");
+            }
+        }
+    }
+
     private IEnumerator CaptureKaedeTouchSizes(object npc)
     {
         var input = Prop(T("MobileInputManager"), "Instance");
@@ -428,7 +486,7 @@ public class TeacherReviewFlowCaptureTests
         controls.gameObject.SetActive(true);
         if (Get(controls, "interactButton") == null) Call(controls, "StartOriginalLogic");
         Call(controls, "SetVirtualControlsVisible", true);
-        foreach (var size in new[] { new Vector2Int(960, 540), new Vector2Int(844, 390), new Vector2Int(1024, 768) })
+        foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(844, 390), new Vector2Int(2048, 1536), new Vector2Int(2400, 1080) })
         {
             typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
                 .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { size.x, size.y });
@@ -444,21 +502,36 @@ public class TeacherReviewFlowCaptureTests
             Check(hint.gameObject.activeSelf && hint.Find("Visual/Icon").GetComponent<Image>().sprite ==
                 ((Button)Get(controls, "interactButton")).transform.Find("Icon").GetComponent<Image>().sprite,
                 "Kaede uses the real Inspect button icon at " + size + ".");
-            Check(panel.Find("TouchInstruction").gameObject.activeSelf && !text.text.Contains("［E］"),
-                "Kaede retains the touch instruction and hides the keyboard prefix.");
+            Check(!panel.Find("TouchInstruction").gameObject.activeSelf && !text.text.Contains("［E］"),
+                "Kaede uses a single touch row without the keyboard prefix.");
             Check(text.preferredHeight <= text.rectTransform.rect.height + 1f &&
                 !ScreenRect((RectTransform)hint).Overlaps(ScreenRect(text.rectTransform)), "Kaede's action and icon fit without overlap at " + size + ".");
             Check(!ScreenRect(panel).Overlaps(ScreenRect(GameObject.Find("CurrentToolCanvas/CurrentTool").GetComponent<RectTransform>())),
                 "Kaede prompt does not overlap the tool HUD at " + size + ".");
-            foreach (string field in new[] { "interactButton", "secondaryInteractButton", "toolWheelButton", "inventoryButton" })
+            foreach (string field in new[] { "interactButton", "toolWheelButton" })
                 Check(!ScreenRect(panel).Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                     "Kaede prompt does not cover " + field + " at " + size + ".");
             if (size.x == 960) Check(text.fontSize * ((GameObject)Get(npc, "promptCanvasGO")).GetComponent<Canvas>().scaleFactor >= 18f,
                 "Kaede's real touch action is at least 18 pixels at 960x540.");
+            FieldFeedbackAcceptanceTests.AssertTouchLayout(controls, panel);
             yield return Capture("npc-touch-" + size.x + "x" + size.y);
+
+            {
+                Vector3 kaede = ((Component)npc).transform.position;
+                SelectTool("0");
+                PlacePlayer(kaede + Vector3.back * 4.5f, kaede + Vector3.up);
+                Call(npc, "UpdateKaedeRange");
+                Call(npc, "UpdateAvailability");
+                yield return Frames(8);
+                yield return Capture("idle-touch-" + size.x + "x" + size.y);
+                PlacePlayer(kaede + Vector3.back * 0.8f, kaede + Vector3.up);
+                Call(npc, "UpdateKaedeRange");
+                Call(npc, "UpdateAvailability");
+                yield return Frames(4);
+            }
         }
         typeof(FieldFeedbackAcceptanceTests).GetMethod("SetGameViewSize", Flags)
-            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 960, 540 });
+            .Invoke(new FieldFeedbackAcceptanceTests(), new object[] { 1280, 720 });
         Call(input, "EnableDesktopTestMode", false);
         Call(input, "SwitchInputMode", Enum.Parse(T("MobileInputManager+InputMode"), "Desktop"));
         Set(controls, "forceShowOnDesktop", forceShow);
@@ -598,7 +671,7 @@ public class TeacherReviewFlowCaptureTests
         var slots = (RectTransform[])Get(wheel, "wheelSlots");
         Assert.IsTrue((bool)Call(wheel, "TrySelectToolAtScreenPoint", ScreenRect(slots[index]).center, "鼠标"),
             "The mouse path reaches the reordered " + id + " slot.");
-        Assert.AreSame(tools[index], Call(_tools(), "GetCurrentTool"), "Wheel selection equips " + id + ".");
+        Assert.AreSame(id == "0" ? null : tools[index], Call(_tools(), "GetCurrentTool"), "Wheel selection equips " + id + ".");
     }
 
     private void PlaceAtHammerTarget(Component target)

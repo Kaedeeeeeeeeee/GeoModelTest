@@ -49,6 +49,22 @@ public class ResearchRecoveryTests
         _client = (MonoBehaviour)new GameObject("Research recovery test").AddComponent(Client);
     }
 
+    [Test]
+    public void FrameInterval_ShouldCountCompletedSecondsAndClearAfterHeartbeat()
+    {
+        Call(_client, "ResetFrameInterval");
+        for (int frame = 0; frame < 8; frame++) Call(_client, "SampleFrame", 0.125d);
+        Assert.AreEqual(8, Client.GetField("_frames", Flags).GetValue(_client));
+        Assert.AreEqual(1d, Client.GetField("_seconds", Flags).GetValue(_client));
+        // The eighth frame finishes exactly at the start of the next sampling window.
+        Assert.AreEqual(7, Client.GetField("_lowestFps", Flags).GetValue(_client));
+        Call(_client, "SampleFrame", 2.5d);
+        Assert.AreEqual(0, Client.GetField("_lowestFps", Flags).GetValue(_client));
+        Call(_client, "ResetFrameInterval");
+        Assert.AreEqual(0, Client.GetField("_frames", Flags).GetValue(_client));
+        Assert.AreEqual(int.MaxValue, Client.GetField("_lowestFps", Flags).GetValue(_client));
+    }
+
     private void StartServer(int authStatus = 200)
     {
         _server = new HttpListener();

@@ -319,7 +319,9 @@ public class ToolWheelSceneTests
                 Check(points.Count > 0, context + ": visible geometry exists for sector " + i + " " + graphic.name);
                 if (graphic is Text text)
                 {
-                    Check(points.Count / 6 >= text.text.Count(c => !char.IsWhiteSpace(c)), context + ": every character renders in " + text.text);
+                    // ReadingText renders the base characters and their kana, without the source delimiters.
+                    string glyphs = System.Text.RegularExpressions.Regex.Replace(text.text, @"([一-鿿々]+)（([ぁ-ゖァ-ヺー]+)）", "$1$2");
+                    Check(points.Count / 6 >= glyphs.Count(c => !char.IsWhiteSpace(c)), context + ": every character renders in " + text.text);
                     Check(text.cachedTextGenerator.lineCount <= 2, context + ": tool name uses at most two lines: " + text.text);
                 }
                 float xMin = points.Min(p => p.x), xMax = points.Max(p => p.x);

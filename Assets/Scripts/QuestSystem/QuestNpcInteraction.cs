@@ -251,7 +251,7 @@ namespace QuestSystem
             if (mobileInput != null)
             {
                 bool current = mobileInput.IsInteracting;
-                mobilePressed = current && !previousInteractState;
+                mobilePressed = current && !previousInteractState && MobileControlsUI.IsTouchTarget(sharedPrompt);
                 previousInteractState = current;
             }
             else
@@ -530,6 +530,7 @@ namespace QuestSystem
             string actionKey = HasNewConversation ? (followup ? "quest.npc.action.continue" : "quest.npc.action.talk") : "quest.npc.action.reminder";
             string mobileKey = HasNewConversation ? (followup ? "quest.npc.prompt.continue.mobile" : "quest.npc.prompt.mobile") : "quest.npc.prompt.reminder.mobile";
             bool touch = MobileControlHint.UsesTouchControls;
+            sharedPrompt.MobileVerbKey = "ui.action.talk";
             sharedPrompt.SetContent(GameUI.L(touch ? mobileKey : actionKey), "E", touch);
         }
     }

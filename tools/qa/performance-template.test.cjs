@@ -59,3 +59,16 @@ test('Missing optional hardware properties do not prevent safe startup', () => {
   assert.equal(state.memoryMb, 0);
   assert.equal(state.quality, 1);
 });
+
+test('touch layout uses the displayed canvas short side at a fixed render resolution', () => {
+  const { canvas } = fixture();
+  const library = {};
+  const context = vm.createContext({ Module: { canvas }, LibraryManager: { library }, mergeInto: Object.assign });
+  const bridge = fs.readFileSync(path.join(root, 'Assets/Plugins/WebGL/MobileDeviceDetection.jslib'), 'utf8');
+  vm.runInContext(bridge, context);
+  for (const [width, height] of [[693, 390], [1280, 720], [2048, 1152], [1920, 1080]]) {
+    Object.assign(canvas, { clientWidth: width, clientHeight: height });
+    assert.equal(library.GeoModelTest_CanvasShortSide(), height);
+    assert.deepEqual([canvas.width, canvas.height], [1280, 720]);
+  }
+});

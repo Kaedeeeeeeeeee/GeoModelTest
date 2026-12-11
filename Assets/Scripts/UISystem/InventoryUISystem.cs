@@ -125,7 +125,7 @@ public class InventoryUISystem : MonoBehaviour
 
         // 同一次触摸也可能被 NPC/剧情交互消费。延后一帧再决定是否使用工具，
         // 让剧情优先打开，避免“点剧情”的手势同时落到手持道具上。
-        if (pendingMobileToolUse == null)
+        if (!MobileControlsUI.HasPromptTarget && pendingMobileToolUse == null)
         {
             pendingMobileToolUse = StartCoroutine(TryUseCurrentToolAfterInteractionRouting());
         }
@@ -841,6 +841,18 @@ public class InventoryUISystem : MonoBehaviour
             RefreshMobileModeState();
             CloseLegacyMobileToolbar();
             ToggleWheel(false);
+        }
+
+        if (isWheelOpen)
+        {
+            for (int i = 0; i < availableTools.Count && i < 9; i++)
+            {
+                if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame)
+                {
+                    SelectToolAtSlot(i, "Keyboard");
+                    return;
+                }
+            }
         }
 
         // 添加I键打开背包功能

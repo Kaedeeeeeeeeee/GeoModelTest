@@ -81,6 +81,7 @@ namespace UISystem
             GameUI.Button(_current._card, "Close", GameUI.L("ui.button.close"),
                 new Vector2(0.38f, 0.03f), new Vector2(0.62f, 0.115f), () => _current.CloseFromEscape());
             _current.RenderPage();
+            if (!_current._touch) _current._next.Select();
         }
 
         public void ChangePage(int delta)
@@ -106,7 +107,9 @@ namespace UISystem
             _next.GetComponentInChildren<Text>().text = GameUI.L(Page == PageCount - 1 ? "ui.guide.done" : "ui.guide.next");
             if (Page == 0)
             {
-                string[] actions = { "move", "look", "jump", "run" };
+                string[] actions = _touch && ResearchExperienceSettings.IsStudyLayout
+                    ? new[] { "move", "look", "run", "interact" }
+                    : new[] { "move", "look", "jump", "run" };
                 for (int i = 0; i < actions.Length; i++)
                     ActionCard(actions[i], "ui.guide." + actions[i], "ui.guide." + (_touch ? "touch." : "desktop.") + actions[i], i);
             }

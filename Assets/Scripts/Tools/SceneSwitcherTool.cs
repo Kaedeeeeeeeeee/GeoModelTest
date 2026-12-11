@@ -156,7 +156,7 @@ public class SceneSwitcherTool : CollectionTool
         if (mobileInputManager != null)
         {
             bool currentFKeyState = mobileInputManager.IsSecondaryInteracting;
-            mobileFPressed = currentFKeyState && !wasFKeyPressedLastFrame;
+            mobileFPressed = currentFKeyState && !wasFKeyPressedLastFrame && !MobileControlsUI.HasPromptTarget;
             wasFKeyPressedLastFrame = currentFKeyState;
         }
 

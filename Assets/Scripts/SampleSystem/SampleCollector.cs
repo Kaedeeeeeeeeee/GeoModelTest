@@ -163,6 +163,7 @@ public class SampleCollector : MonoBehaviour
     void RefreshPrompt()
     {
         if (sharedPrompt == null) return;
+        sharedPrompt.MobileVerbKey = "ui.action.pick";
         sharedPrompt.SetContent(GetLocalizedCollectionText(), "E", UISystem.MobileControlHint.UsesTouchControls);
         bool blocked = Core.GameInputState.GameplayBlocked || StorySystem.StoryDirector.IsStoryPlaybackActive ||
             InventoryUISystem.IsAnyWheelOpen || QuestSystem.QuestManager.IsPickupFeedbackPending;
@@ -685,7 +686,7 @@ public class SampleCollector : MonoBehaviour
         if (mobileInputManager != null)
         {
             bool currentEKeyState = mobileInputManager.IsInteracting;
-            mobileEPressed = currentEKeyState && !wasEKeyPressedLastFrame;
+            mobileEPressed = currentEKeyState && !wasEKeyPressedLastFrame && MobileControlsUI.IsTouchTarget(sharedPrompt);
             wasEKeyPressedLastFrame = currentEKeyState;
         }
 

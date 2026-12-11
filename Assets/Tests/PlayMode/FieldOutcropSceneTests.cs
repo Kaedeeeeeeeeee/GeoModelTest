@@ -104,7 +104,7 @@ public class FieldOutcropSceneTests
         yield return null;
     }
 
-    [UnityTest]
+    [UnityTest, Timeout(600000)]
     public IEnumerator PhaseShifterReturn_ShouldWalkYoungerOutcropsAndDrillWithoutChangingNewGame()
     {
         // Exercise the title-menu session path: this clears saved field entrances before the manager opens MainScene.

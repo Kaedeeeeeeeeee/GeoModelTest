@@ -83,7 +83,12 @@ namespace WorkbenchSystem
 
         void Start()
         {
-            Debug.LogWarning("[Microscope] Start");
+            if (!Core.ResearchExperienceSettings.MicroscopeEnabled)
+            {
+                HideUI();
+                enabled = false;
+                return;
+            }
             EnsureCollider();
             EnsureCameraAndPreview();
             EnsureUI();
@@ -149,6 +154,7 @@ namespace WorkbenchSystem
 
         public void HandleClick()
         {
+            if (!Core.ResearchExperienceSettings.MicroscopeEnabled) return;
             if (!isActive)
             {
                 Open();

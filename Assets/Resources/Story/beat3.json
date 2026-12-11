@@ -461,7 +461,7 @@
                     "id": "q.fossil_ammonite_era.mesozoic",
                     "textKey": "story.beat3.q3.a",
                     "isCorrect": true,
-                    "feedback": "正解（せいかい）！　アンモナイトは中生代（ちゅうせいだい）の示準化石（しじゅんかせき）。サンヨウチュウなら古生代（こせいだい）だよ。",
+                    "feedback": "正解（せいかい）！　アンモナイトは、きょうりゅうと同（おな）じ中生代（ちゅうせいだい）の生（い）きもの。サンヨウチュウなら古生代（こせいだい）だよ。",
                     "feedbackKey": "story.beat3.q3.fb_ok"
                 }
             ]

@@ -39,6 +39,12 @@ namespace SampleCuttingSystem
 
         void Start()
         {
+            if (!Core.ResearchExperienceSettings.CuttingStationEnabled)
+            {
+                if (interactionPrompt != null) interactionPrompt.SetActive(false);
+                enabled = false;
+                return;
+            }
             SetupInteractionPrompt();
             SetupComponents();
 
@@ -312,6 +318,7 @@ namespace SampleCuttingSystem
         /// </summary>
         public void OpenCuttingInterface()
         {
+            if (!Core.ResearchExperienceSettings.CuttingStationEnabled) return;
             // 强制清理状态，防止遗留对象阻止界面打开
             if (currentCuttingInterface != null)
             {

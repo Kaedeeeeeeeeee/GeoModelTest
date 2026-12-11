@@ -130,7 +130,7 @@ public class PhaseShifterGuidanceTests
         var shifter = Call(_tools, "GetCurrentTool");
         Check(shifter != null && (string)Get(shifter, "toolID") == "999", "The real wheel equips the phase shifter.");
         Check(Recommended() == null && Highlight(), "With the shifter in hand the cue asks for the primary action.");
-        Check(Hint() == "左クリックして、移動先の「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
+        Check(Hint() == "F か左クリックで「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
         yield return Capture("03-lab-desktop-use-shifter");
 
         // Step 4: the destination list marks where the quest is going.
@@ -182,7 +182,7 @@ public class PhaseShifterGuidanceTests
         yield return Frames(8);
         shifter = Call(_tools, "GetCurrentTool");
         Check(shifter != null && (string)Get(shifter, "toolID") == "999", "Touch selection equips the phase shifter.");
-        Check(Hint() == "「調べる」をタップして、移動先の「野外調査エリア」を選ぼう。", "Touch cue names the button and destination: " + Hint());
+        Check(Hint() == "「使う」をタップして、移動先の「野外調査エリア」を選ぼう。", "Touch cue names the button and destination: " + Hint());
         Check(ControlOutline(controls, "interactGuidanceOutline").enabled && !ControlOutline(controls, "toolWheelGuidanceOutline").enabled,
             "Touch step 2 outlines only the real interact button.");
         Check(!openTools.activeInHierarchy, "The tool-menu entrance leaves once the shifter is in hand.");
@@ -224,7 +224,7 @@ public class PhaseShifterGuidanceTests
             "Arriving in the field ends the trip cue: " + Destination() + "/" + Recommended());
         yield return Capture("09-field-arrived");
         var confirmation = GameObject.Find("PhaseShifterCoachCanvas/CoachConfirmation");
-        Check(confirmation != null && confirmation.GetComponentInChildren<Text>().text == "移動できたね！次からも同じ手順で移動できるよ。",
+        Check(confirmation != null && Plain(confirmation.GetComponentInChildren<Text>().text) == "移動できたね！次からも同じ手順で移動できるよ。",
             "The first arrival confirms that the same steps work next time.");
 
         // The way back uses the same steps with the laboratory as the destination.
@@ -244,7 +244,7 @@ public class PhaseShifterGuidanceTests
         Call(_wheel, "CloseWheel", false);
         yield return Frames(8);
         shifter = Call(_tools, "GetCurrentTool");
-        Check(Hint() == "「調べる」をタップして、移動先の「G-Lab研究室」を選ぼう。", "Return cue names the laboratory: " + Hint());
+        Check(Hint() == "「使う」をタップして、移動先の「G-Lab研究室」を選ぼう。", "Return cue names the laboratory: " + Hint());
         Check(ControlOutline(controls, "interactGuidanceOutline").enabled, "Return step 2 outlines the interact button.");
         yield return Capture("11-field-touch-use-shifter");
         yield return WaitUntilUsable(shifter);
@@ -330,7 +330,7 @@ public class PhaseShifterGuidanceTests
         yield return Frames(8);
         var shifter = Call(_tools, "GetCurrentTool");
         Check(CoachStep() == "UseShifter" && CoachDimming(), "Holding the shifter moves the coach to the primary action.");
-        Check(CoachBody() == "左クリックして、移動先の「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
+        Check(CoachBody() == "F か左クリックで「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
         yield return Capture("c3-coach-desktop-use");
 
         yield return WaitUntilUsable(shifter);
@@ -363,7 +363,7 @@ public class PhaseShifterGuidanceTests
             SwitchLanguage(language);
             yield return Frames(6);
             var body = GameObject.Find("PhaseShifterCoachCanvas/CoachCard/Instruction").GetComponent<Text>();
-            Check(!body.text.Contains("ui.") && !body.text.Contains("{") && body.cachedTextGenerator.characterCountVisible >= body.text.Replace("\n", "").Length,
+            Check(!body.text.Contains("ui.") && !body.text.Contains("{") && body.cachedTextGenerator.characterCountVisible >= Plain(body.text).Replace("\n", "").Length,
                 language + " coach text is localized and fits: " + body.text.Replace("\n", " "));
         }
 
@@ -410,7 +410,7 @@ public class PhaseShifterGuidanceTests
     private static string CoachStep() => Prop(Coach(), "Current").ToString();
     private static bool CoachDimming() => (bool)Prop(Coach(), "IsDimming");
     private static bool CoachBlocking() => (bool)Prop(Coach(), "IsBlockingOutsideTarget");
-    private static string CoachBody() => GameObject.Find("PhaseShifterCoachCanvas/CoachCard/Instruction")?.GetComponent<Text>().text ?? "";
+    private static string CoachBody() => Plain(GameObject.Find("PhaseShifterCoachCanvas/CoachCard/Instruction")?.GetComponent<Text>().text ?? "");
     private static void ReleaseCoach() => Set(Coach(), "_stepSince", Time.unscaledTime - 1000f);
 
     private void StopDialogue()
@@ -477,13 +477,13 @@ public class PhaseShifterGuidanceTests
     private void CheckCardLayout(Component controls, string context)
     {
         var card = ScreenRect(Card().GetComponent<RectTransform>());
-        foreach (string field in new[] { "inventoryButton", "toolWheelButton", "interactButton", "secondaryInteractButton" })
+        foreach (string field in new[] { "toolWheelButton", "interactButton" })
             Check(!card.Overlaps(ScreenRect(((Button)Get(controls, field)).GetComponent<RectTransform>())),
                 context + ": the card does not cover " + field + ".");
         Check(!card.Overlaps(ScreenRect(GameObject.Find("QuestUICanvas/QuestPanel").GetComponent<RectTransform>())),
             context + ": the card and the quest card do not overlap.");
         var instruction = GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction").GetComponent<Text>();
-        Check(instruction.cachedTextGenerator.characterCountVisible >= instruction.text.Length,
+        Check(instruction.cachedTextGenerator.characterCountVisible >= Plain(instruction.text).Length,
             context + ": the whole instruction is visible.");
     }
 
@@ -497,7 +497,9 @@ public class PhaseShifterGuidanceTests
     private static string Recommended() => (string)Prop(Hud, "RecommendedToolId");
     private static bool Highlight() => (bool)Prop(Hud, "HighlightPrimaryAction");
     private static GameObject Card() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint");
-    private static string Hint() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction")?.GetComponent<Text>().text ?? "";
+    private static string Plain(string value) => System.Text.RegularExpressions.Regex.Replace(value, "（[ぁ-ゖァ-ヺー]+）", "");
+
+    private static string Hint() => Plain(GameObject.Find("CollectionGuidanceCanvas/CollectionHint/NextAction")?.GetComponent<Text>().text ?? "");
     private static string TitleText() => GameObject.Find("CollectionGuidanceCanvas/CollectionHint/Title")?.GetComponent<Text>().text ?? "";
     private static Outline SceneOutline(GameObject selection, string scene) =>
         selection.GetComponentsInChildren<Button>(true).First(b => b.name == "SceneButton_" + scene).GetComponent<Outline>();
