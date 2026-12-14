@@ -21,7 +21,21 @@ RUBY = re.compile(r'([\u4e00-\u9fff々〆ヵヶ]+)（([ぁ-ゖァ-ヺー]+)）')
 # Geology terms TTS may misread: speak their kana. Everything else keeps its kanji, which gives the
 # model better word boundaries and intonation than all-kana text.
 KANA_TERMS = {'岩芯', '鍵層', '示相化石', '示準化石', '凝灰岩', '泥岩', '砂岩', '石灰岩', '柱状図', '露頭',
-              '堆積', '侵食', '運搬', '風化', '三葉虫', '古生代', '中生代', '新生代', '余震'}
+              '堆積', '侵食', '運搬', '風化', '三葉虫', '古生代', '中生代', '新生代', '余震',
+              # 2026-12-14 teacher review: the model read these against their furigana.
+              '塩酸', '噴火', '河口', '種類', '藻', '平', '研究所'}
+
+# Lines whose recording misread a word (Whisper large-v3 audit, 2026-12-14). They are voiced from
+# the all-kana reading, so every word is spoken exactly as its furigana.
+FULL_KANA = {
+    'slide.lime.s1', 'story.beat2.q2.fb_ng_b', 'slide.tuff.s1', 'slide.tuff.s3', 'story.beat3.q5.fb_ok',
+    'story.beat3.q5.hint', 'story.beat3.q5.fb_ng_b', 'slide.fold.intro', 'slide.fold.s1', 'slide.fold.s2',
+    'slide.rock.intro', 'slide.summary.s5', 'story.s9.c4', 'story.beat2.q1.fb_ok', 'story.beat2.q1.hint',
+    'story.beat1.q1.fb_ng_c', 'story.beat3.q1.fb_ng_b', 'story.beat3.q3.hint', 'story.beat3.q3.fb_ng_b',
+    'story.beat4.q2.fb_ng_c', 'story.beat4.q2.prompt', 'story.beat4.q1.fb_ok', 'story.beat4.q1.hint',
+    'slide.grain.s5', 'story.beat2.q3.fb_ng_b', 'story.beat2.q3.fb_ng_c', 'slide.era.s4', 'slide.era.s6',
+    'story.beat3.q2.fb_ng_b', 'story.s2.l02',
+}
 REPLACE = [('G-Lab', 'ジーラボ'), ('0.06–2mm', '0.06ミリから2ミリ'), ('mm', 'ミリ'),
            ('A・B・C', 'エー、ビー、シー'), ('Dr.Kaede', 'ドクター・カエデ')]
 
@@ -31,6 +45,7 @@ def reading(text: str, kana_only: bool = False) -> str:
     text = RUBY.sub(lambda m: m.group(2) if kana_only or m.group(1) in KANA_TERMS else m.group(1), text)
     for old, new in REPLACE:
         text = text.replace(old, new)
+    text = text.replace('＝', '、').replace('→', '、').replace('れき岩', 'れきがん')
     return text.replace('——', '……').replace('—', '、').strip()
 
 
@@ -43,7 +58,7 @@ def main() -> None:
         if not key or key in seen or key not in ja:
             return
         seen.add(key)
-        rows.append({'key': key, 'speaker': speaker, 'text': ja[key], 'read': reading(ja[key]),
+        rows.append({'key': key, 'speaker': speaker, 'text': ja[key], 'read': reading(ja[key], key in FULL_KANA),
                      'read_kana': reading(ja[key], True)})
 
     for name in ROUTE:

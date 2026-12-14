@@ -106,7 +106,7 @@ public class PhaseShifterGuidanceTests
         // Step 1: the quest sends the player outdoors, so the cue starts at the tool list.
         Check(Destination() == "MainScene", "A pending field objective recommends the field from the laboratory: " + Destination());
         Check(Recommended() == "999" && !Highlight(), "The cue first recommends the phase shifter: " + Recommended());
-        Check(Hint() == "Tabで道具を開き、光っている「フェーズシフター」を選ぼう。", "Desktop cue names the tool to pick: " + Hint());
+        Check(Hint() == "［Tab］で道具を開き、光っている「フェーズシフター」を選ぼう。", "Desktop cue names the tool to pick: " + Hint());
         Check(TitleText() == "フェーズシフター", "The card is titled with the phase shifter: " + TitleText());
         yield return Capture("01-lab-desktop-select-shifter");
 
@@ -130,7 +130,7 @@ public class PhaseShifterGuidanceTests
         var shifter = Call(_tools, "GetCurrentTool");
         Check(shifter != null && (string)Get(shifter, "toolID") == "999", "The real wheel equips the phase shifter.");
         Check(Recommended() == null && Highlight(), "With the shifter in hand the cue asks for the primary action.");
-        Check(Hint() == "F か左クリックで「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
+        Check(Hint() == "［F］か左クリックで「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
         yield return Capture("03-lab-desktop-use-shifter");
 
         // Step 4: the destination list marks where the quest is going.
@@ -307,7 +307,7 @@ public class PhaseShifterGuidanceTests
     {
         Check(CoachStep() == "OpenTools" && CoachDimming() && !CoachBlocking() && Card() == null,
             "The first trip dims the desktop screen without swallowing input and replaces the card.");
-        Check(CoachBody().Contains("研究室と野外を行き来する道具") && CoachBody().Contains("Tabキーを押して"),
+        Check(CoachBody().Contains("研究室と野外を行き来する道具") && CoachBody().Contains("［Tab］キーを押して"),
             "Coach step 1 explains why the tool matters and the next key: " + CoachBody());
         yield return Capture("c1-coach-desktop-open");
 
@@ -330,7 +330,7 @@ public class PhaseShifterGuidanceTests
         yield return Frames(8);
         var shifter = Call(_tools, "GetCurrentTool");
         Check(CoachStep() == "UseShifter" && CoachDimming(), "Holding the shifter moves the coach to the primary action.");
-        Check(CoachBody() == "F か左クリックで「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
+        Check(CoachBody() == "［F］か左クリックで「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
         yield return Capture("c3-coach-desktop-use");
 
         yield return WaitUntilUsable(shifter);

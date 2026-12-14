@@ -90,7 +90,7 @@ public class TeachingRouteContentTests
         int question = lines.FindIndex(line => line.questionId == "q.fossil_coral_env");
         Assert.That(found, Is.GreaterThanOrEqualTo(0).And.LessThan(question));
         Assert.AreEqual("05_coral_env", lines[found].illustrationKey);
-        StringAssert.Contains("岩芯", Texts("ja-JP")["slide.coral.intro"]);
+        StringAssert.Contains("ボーリングコア", Texts("ja-JP")["slide.coral.intro"]);
         StringAssert.Contains("サンゴ", Texts("ja-JP")["slide.coral.s1"]);
     }
 

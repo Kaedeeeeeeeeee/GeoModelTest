@@ -952,21 +952,17 @@ namespace StorySystem
                 speakerGO.SetActive(true);
             }
 
-            var hintGO = new GameObject("Hint");
-            hintGO.transform.SetParent(bg.transform, false);
-            var hintRt = hintGO.AddComponent<RectTransform>();
-            hintRt.anchorMin = new Vector2(0f, 0f);
-            hintRt.anchorMax = new Vector2(1f, 0f);
+            // A UI label rather than TMP, so keyboard keys in the hint are drawn as keycaps.
+            var hintTxt = GameUI.Label(bg.transform, "Hint", "", 20, new Vector2(0f, 0f), new Vector2(1f, 0f), TextAnchor.MiddleCenter);
+            var hintRt = hintTxt.rectTransform;
             hintRt.pivot = new Vector2(0.5f, 0f);
             hintRt.anchoredPosition = new Vector2(0f, 6f);
             hintRt.sizeDelta = new Vector2(0f, 24f);
-            var hintTxt = hintGO.AddComponent<TextMeshProUGUI>();
-            ApplyTmpFont(hintTxt);
-            hintTxt.fontSize = 20;
             hintTxt.color = new Color(1f, 1f, 1f, 0.7f);
-            hintTxt.alignment = TextAlignmentOptions.Center;
-            string hintContinue = FuriganaProcessor.Process(LocalizedOr(UISystem.FirstControlGuide.UsesTouch() ? "ui.dialog.continue.touch" : "ui.dialog.continue", "次へ"));
-            string hintFinish = FuriganaProcessor.Process(LocalizedOr(UISystem.FirstControlGuide.UsesTouch() ? "ui.dialog.finish.touch" : "ui.dialog.finish", "話を終える"));
+            hintTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            hintTxt.verticalOverflow = VerticalWrapMode.Overflow;
+            string hintContinue = LocalizedOr(UISystem.FirstControlGuide.UsesTouch() ? "ui.dialog.continue.touch" : "ui.dialog.continue", "次へ");
+            string hintFinish = LocalizedOr(UISystem.FirstControlGuide.UsesTouch() ? "ui.dialog.finish.touch" : "ui.dialog.finish", "話を終える");
             bool finalLine = false;
             bool canFinish = false;
             void RefreshAdvanceHint()
@@ -1054,6 +1050,7 @@ namespace StorySystem
                     else if (!hide && want != currentIllustrationKey)
                     {
                         currentIllustrationKey = want;
+                        GameToast.FadeOutNow();   // the toast sits over the picture's lower half
                         if (_fadeIllustration != null) StoryDirectorRunner.Instance.StopCoroutine(_fadeIllustration);
                         _fadeIllustration = StoryDirectorRunner.Instance.StartCoroutine(SwapIllustration(illustration, LoadIllustration(want), IllustrationFadeSec));
                     }
@@ -1088,7 +1085,7 @@ namespace StorySystem
                             ["cardId"] = line.Card.Id,
                             ["cardType"] = line.Card.Type
                         });
-                        hintTxt.text = FuriganaProcessor.Process(LocalizedOr("ui.dialog.slides", "図（ず）をタップして、すすもう"));
+                        hintTxt.text = LocalizedOr("ui.dialog.slides", "図（ず）をタップして、すすもう");
                         // 最初の一言（土台の図だけ）を読み終わるまで待つ
                         SetDialogAdvanceEnabled(true);
                         while (!advanceRequested)
@@ -1172,7 +1169,7 @@ namespace StorySystem
                             ["cardId"] = line.Card.Id,
                             ["cardType"] = line.Card.Type
                         });
-                        hintTxt.text = FuriganaProcessor.Process(LocalizedOr("ui.dialog.card", "上（うえ）のカードをさわってみよう"));
+                        hintTxt.text = LocalizedOr("ui.dialog.card", "上（うえ）のカードをさわってみよう");
                         while (!cardSession.Done) yield return null;
                         Backend.TelemetryClient.Instance?.Track("knowledge_card_done", new Dictionary<string, object>
                         {
@@ -1252,7 +1249,7 @@ namespace StorySystem
                             canvasGO.transform, line.Choices, disabledIdx,
                             idx => { if (!GameInputState.IsModalOpen) picked = idx; },
                             line.HasHint ? () => { if (!GameInputState.IsModalOpen) showHintRequested = true; } : (System.Action)null);
-                        hintTxt.text = FuriganaProcessor.Process(LocalizedOr("ui.dialog.choose", "答えをえらんでね"));
+                        hintTxt.text = LocalizedOr("ui.dialog.choose", "答えをえらんでね");
 
                         while (picked < 0 && !showHintRequested)
                         {

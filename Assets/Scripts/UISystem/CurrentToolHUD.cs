@@ -48,14 +48,14 @@ namespace UISystem
 
             // Keyboard players switch tools with Tab; show the key right where the tool is listed.
             _tabKey = GameUI.Rect(panel.transform, "TabKey", new Vector2(0.78f, 0.10f), new Vector2(0.97f, 0.90f)).gameObject;
-            var key = GameUI.Box(_tabKey.transform, "Key", GameUI.Panel, new Vector2(0.06f, 0.44f), new Vector2(0.94f, 0.98f));
+            var key = GameUI.Box(_tabKey.transform, "Key", ReadingText.KeyFace, new Vector2(0.06f, 0.48f), new Vector2(0.94f, 0.98f));
             key.raycastTarget = false;
-            var keyOutline = key.gameObject.AddComponent<Outline>();
-            keyOutline.effectColor = GameUI.Accent;
-            keyOutline.effectDistance = new Vector2(2f, -2f);
-            var keyLabel = GameUI.Label(key.transform, "Label", "TAB", 22, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
+            var keyOutline = key.gameObject.AddComponent<Shadow>();   // the cap's lower edge, like the inline keycaps
+            keyOutline.effectColor = ReadingText.KeyEdge;
+            keyOutline.effectDistance = new Vector2(0f, -4f);
+            var keyLabel = GameUI.Label(key.transform, "Label", "Tab", 22, Vector2.zero, Vector2.one, TextAnchor.MiddleCenter);
             keyLabel.fontStyle = FontStyle.Bold;
-            keyLabel.color = GameUI.Accent;
+            keyLabel.color = ReadingText.KeyInk;
             _switchHint = GameUI.Label(_tabKey.transform, "Hint", "", 16, Vector2.zero, new Vector2(1f, 0.40f), TextAnchor.MiddleCenter);
             _switchHint.color = GameUI.Muted;
             GameEventBus.ToolEquipped += Refresh;

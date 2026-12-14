@@ -4,9 +4,10 @@
     "dialogues": [
         {
             "speaker": "主人公",
-            "text": "とれた！……あれ？　中（なか）に白（しろ）っぽいもようがある！",
+            "text": "とれた！……あれ？　中（なか）に白（しろ）っぽいもようと、うずまきみたいな形（かたち）がある！",
             "speakerKey": "story.speaker.protagonist",
-            "textKey": "story.s7.l01"
+            "textKey": "story.s7.l01",
+            "illustrationKey": "07a_spiral_fossil"
         },
         {
             "speaker": "Dr.Kaede",
