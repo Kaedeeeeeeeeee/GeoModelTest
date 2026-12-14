@@ -310,13 +310,31 @@
                         "w": 0.28,
                         "h": 0.1,
                         "textKey": "slide.fold.term"
+                    },
+                    {
+                        "id": "west",
+                        "x": 0.1,
+                        "y": 0.72,
+                        "w": 0.12,
+                        "h": 0.08,
+                        "textKey": "slide.keybed.west"
+                    },
+                    {
+                        "id": "east",
+                        "x": 0.9,
+                        "y": 0.72,
+                        "w": 0.12,
+                        "h": 0.08,
+                        "textKey": "slide.keybed.east"
                     }
                 ],
                 "steps": [
                     {
                         "textKey": "slide.fold.s1",
                         "show": [
-                            "flat"
+                            "flat",
+                            "west",
+                            "east"
                         ],
                         "sfx": "slide_pop"
                     },
@@ -489,6 +507,22 @@
                         "h": 0.095,
                         "textKey": "slide.summary.east",
                         "text": "東側（ひがしがわ）が下（さ）がった"
+                    },
+                    {
+                        "id": "p4_west",
+                        "x": 0.585,
+                        "y": 0.44,
+                        "w": 0.07,
+                        "h": 0.055,
+                        "textKey": "slide.keybed.west"
+                    },
+                    {
+                        "id": "p4_east",
+                        "x": 0.855,
+                        "y": 0.44,
+                        "w": 0.07,
+                        "h": 0.055,
+                        "textKey": "slide.keybed.east"
                     }
                 ],
                 "steps": [
@@ -520,7 +554,9 @@
                         "textKey": "slide.summary.s4",
                         "show": [
                             "picture4",
-                            "label4"
+                            "label4",
+                            "p4_west",
+                            "p4_east"
                         ],
                         "text": "同（おな）じ鍵層（かぎそう）は東（ひがし）ほど深（ふか）いね。がけにはしゅう曲（きょく）もあるよ。"
                     },

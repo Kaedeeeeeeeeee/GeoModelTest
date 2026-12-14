@@ -262,7 +262,7 @@
     },
     {
       "key": "ui.interaction.press_esc",
-      "value": "[ESC] 設定"
+      "value": "［Esc］設定"
     },
     {
       "key": "ui.interaction.press_tab",
@@ -2314,7 +2314,7 @@
     },
     {
       "key": "ui.dialog.continue",
-      "value": "次へ（クリック / Space / Enter）"
+      "value": "次へ（クリック /［Space］/［Enter］）"
     },
     {
       "key": "ui.dialog.choose",
@@ -3542,19 +3542,19 @@
     },
     {
       "key": "ui.guide.desktop.move",
-      "value": "W：前（まえ）へ　S：後（うし）ろへ\nA：左（ひだり）へ　D：右（みぎ）へ"
+      "value": "［W］前（まえ）へ　［S］後（うし）ろへ\n［A］左（ひだり）へ　［D］右（みぎ）へ"
     },
     {
       "key": "ui.guide.desktop.look",
-      "value": "マウスを動（うご）かす。\nマウスがないときは 矢印（やじるし）キー。"
+      "value": "マウスを動（うご）かす。\nマウスがないときは 矢印（やじるし）キー［←］［→］。"
     },
     {
       "key": "ui.guide.desktop.interact",
-      "value": "人（ひと）やものに近（ちか）づいて\n画面（がめん）に出（で）た E / F を押（お）す"
+      "value": "人（ひと）やものに近（ちか）づいて\n画面（がめん）に出（で）た［E］/［F］を押（お）す"
     },
     {
       "key": "ui.guide.desktop.tools",
-      "value": "Tab で道具（どうぐ）をひらく。\n上（うえ）から時計回（とけいまわ）りに 1〜4 でえらぶか、クリック。"
+      "value": "［Tab］で道具（どうぐ）をひらく。\n上（うえ）から時計回（とけいまわ）りに［1］〜［4］でえらぶか、クリック。"
     },
     {
       "key": "ui.guide.touch.move",
@@ -3614,7 +3614,7 @@
     },
     {
       "key": "ui.guide.open.desktop",
-      "value": "H  操作（そうさ）説明（せつめい）"
+      "value": "［H］操作（そうさ）説明（せつめい）"
     },
     {
       "key": "ui.guide.open.touch",
@@ -3630,11 +3630,11 @@
     },
     {
       "key": "ui.guide.desktop.jump",
-      "value": "地面（じめん）に立（た）っているときに\nSpace キーを押（お）す"
+      "value": "地面（じめん）に立（た）っているときに\n［Space］キーを押（お）す"
     },
     {
       "key": "ui.guide.desktop.run",
-      "value": "移動（いどう）しながら\n左（ひだり） Shift キーを押（お）しつづける"
+      "value": "移動（いどう）しながら\n左（ひだり）［Shift］キーを押（お）しつづける"
     },
     {
       "key": "ui.guide.touch.jump",
@@ -3658,7 +3658,7 @@
     },
     {
       "key": "ui.guide.npc.desktop",
-      "value": "近（ちか）づいて研究員（けんきゅういん）が青（あお）くなったら E キー。会話（かいわ）はクリック・Space・Enter で進（すす）めます。\n「話（はなし）を終（お）える」が最後（さいご）のページです。こまったら、もう一度（いちど）話（はな）しかけてね。"
+      "value": "近（ちか）づいて研究員（けんきゅういん）が青（あお）くなったら［E］キー。会話（かいわ）はクリック・［Space］・［Enter］で進（すす）めます。\n「話（はなし）を終（お）える」が最後（さいご）のページです。こまったら、もう一度（いちど）話（はな）しかけてね。"
     },
     {
       "key": "ui.guide.npc.touch",
@@ -3678,7 +3678,7 @@
     },
     {
       "key": "ui.guide.desktop.use",
-      "value": "ねらって Enter か左（ひだり）クリック。\n人（ひと）やものには E / F。"
+      "value": "ねらって［Enter］か左（ひだり）クリック。\n人（ひと）やものには［E］/［F］。"
     },
     {
       "key": "ui.guide.touch.use",
@@ -3686,7 +3686,7 @@
     },
     {
       "key": "ui.guide.desktop.put_away",
-      "value": "Tab → 1 で道具（どうぐ）をしまう。\n置（お）くのをやめるときは Esc。"
+      "value": "［Tab］→［1］で道具（どうぐ）をしまう。\n置（お）くのをやめるときは［Esc］。"
     },
     {
       "key": "ui.guide.touch.put_away",
@@ -3694,7 +3694,7 @@
     },
     {
       "key": "ui.guide.desktop.menus",
-      "value": "I：バッグ　Esc：設定（せってい）\nH：この操作（そうさ）説明（せつめい）をいつでも開く"
+      "value": "［I］バッグ　［Esc］設定（せってい）\n［H］この操作（そうさ）説明（せつめい）をいつでも開く"
     },
     {
       "key": "ui.guide.touch.menus",
@@ -3714,7 +3714,7 @@
     },
     {
       "key": "ui.guide.field.outcrop.desktop",
-      "value": "地層（ちそう）や岩石（がんせき）が見（み）える場所（ばしょ）だよ。\n目印（めじるし）を3回（かい）たたき、E で試料（しりょう）を拾（ひろ）おう。"
+      "value": "地層（ちそう）や岩石（がんせき）が見（み）える場所（ばしょ）だよ。\n目印（めじるし）を3回（かい）たたき、［E］で試料（しりょう）を拾（ひろ）おう。"
     },
     {
       "key": "ui.guide.field.outcrop.touch",
@@ -3726,7 +3726,7 @@
     },
     {
       "key": "ui.dialog.finish",
-      "value": "話を終える（クリック / Space / Enter）"
+      "value": "話を終える（クリック /［Space］/［Enter］）"
     },
     {
       "key": "ui.dialog.finish.touch",
@@ -3778,7 +3778,7 @@
     },
     {
       "key": "ui.collection.equip.desktop",
-      "value": "Tabで道具（どうぐ）を開き、光っている「{0}」を選（えら）ぼう。"
+      "value": "［Tab］で道具（どうぐ）を開き、光っている「{0}」を選（えら）ぼう。"
     },
     {
       "key": "ui.collection.equip.touch",
@@ -3786,7 +3786,7 @@
     },
     {
       "key": "ui.collection.shift_use.desktop",
-      "value": "F か左（ひだり）クリックで「{1}」を選（えら）ぼう。"
+      "value": "［F］か左（ひだり）クリックで「{1}」を選（えら）ぼう。"
     },
     {
       "key": "ui.collection.shift_use.touch",
@@ -3806,7 +3806,7 @@
     },
     {
       "key": "ui.shifter_coach.open.desktop",
-      "value": "Tabキーを押して、道具を開こう。"
+      "value": "［Tab］キーを押して、道具を開こう。"
     },
     {
       "key": "ui.shifter_coach.open.touch",
@@ -3826,7 +3826,7 @@
     },
     {
       "key": "ui.collection.hit.desktop",
-      "value": "岩（いわ）の同（おな）じ目印（めじるし）を Enter か左（ひだり）クリックで{2}回（かい）たたこう。"
+      "value": "岩（いわ）の同（おな）じ目印（めじるし）を［Enter］か左（ひだり）クリックで{2}回（かい）たたこう。"
     },
     {
       "key": "ui.collection.hit.touch",
@@ -3834,7 +3834,7 @@
     },
     {
       "key": "ui.collection.hit_progress.desktop",
-      "value": "{1}/{2} 回（かい）。同（おな）じ目印（めじるし）で Enter か左（ひだり）クリック。"
+      "value": "{1}/{2} 回（かい）。同（おな）じ目印（めじるし）で［Enter］か左（ひだり）クリック。"
     },
     {
       "key": "ui.collection.hit_progress.touch",
@@ -3850,7 +3850,7 @@
     },
     {
       "key": "ui.collection.preview.desktop",
-      "value": "地面（じめん）に向（む）けて Enter か左（ひだり）クリック。"
+      "value": "地面（じめん）に向（む）けて［Enter］か左（ひだり）クリック。"
     },
     {
       "key": "ui.collection.preview.touch",
@@ -3858,7 +3858,7 @@
     },
     {
       "key": "ui.collection.place.desktop",
-      "value": "位置（いち）を見（み）て、Enter か左（ひだり）クリックで置（お）こう。"
+      "value": "位置（いち）を見（み）て、［Enter］か左（ひだり）クリックで置（お）こう。"
     },
     {
       "key": "ui.collection.place.touch",
@@ -4014,7 +4014,7 @@
     },
     {
       "key": "ui.fullscreen.restore.keyboard",
-      "value": "もとに戻すときは、Esc キーをおします。"
+      "value": "もとに戻すときは、［Esc］キーをおします。"
     },
     {
       "key": "ui.fullscreen.restore.touch",

@@ -106,7 +106,7 @@ public class PhaseShifterGuidanceTests
         // Step 1: the quest sends the player outdoors, so the cue starts at the tool list.
         Check(Destination() == "MainScene", "A pending field objective recommends the field from the laboratory: " + Destination());
         Check(Recommended() == "999" && !Highlight(), "The cue first recommends the phase shifter: " + Recommended());
-        Check(Hint() == "Tabで道具を開き、光っている「フェーズシフター」を選ぼう。", "Desktop cue names the tool to pick: " + Hint());
+        Check(Hint() == "［Tab］で道具を開き、光っている「フェーズシフター」を選ぼう。", "Desktop cue names the tool to pick: " + Hint());
         Check(TitleText() == "フェーズシフター", "The card is titled with the phase shifter: " + TitleText());
         yield return Capture("01-lab-desktop-select-shifter");
 
@@ -307,7 +307,7 @@ public class PhaseShifterGuidanceTests
     {
         Check(CoachStep() == "OpenTools" && CoachDimming() && !CoachBlocking() && Card() == null,
             "The first trip dims the desktop screen without swallowing input and replaces the card.");
-        Check(CoachBody().Contains("研究室と野外を行き来する道具") && CoachBody().Contains("Tabキーを押して"),
+        Check(CoachBody().Contains("研究室と野外を行き来する道具") && CoachBody().Contains("［Tab］キーを押して"),
             "Coach step 1 explains why the tool matters and the next key: " + CoachBody());
         yield return Capture("c1-coach-desktop-open");
 
