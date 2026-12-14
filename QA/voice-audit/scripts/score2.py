@@ -12,6 +12,7 @@ def bad(ref,got):
     if 'ちそう' in ref and 'しょうそう' in got: b.append('しょうそう')
     return b
 sc=json.load(open(S/'scored.json'))
+(S/'mp3c').mkdir(parents=True,exist_ok=True)
 cache_p=S/'asr_mp3.json'; cache=json.load(open(cache_p)) if cache_p.exists() else {}
 for c in sc:
     n=f"{c['key']}-{c['seed']}"; mp=S/'mp3c'/f'{n}.mp3'

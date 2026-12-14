@@ -1,10 +1,14 @@
 """PR #9 配音：生成缺少的句子，并重做开头声音不像 Kaede 的句子。
 每句生成多个版本，取「开头 1 秒和参考音声纹最像」且基频、时长都正常的一版。
 用法：gen_fix.py <voice_lines.json> <Voice/ja-JP 目录> <redo keys，逗号分隔>
+路径用环境变量配置：GEO_VOICE_HOME（TTS 环境，默认 ~/geo-voice）、GEO_VOICE_REFS（参考音目录，
+默认仓库根目录下的 _voice_candidates）、GEO_VOICE_WORK（候选 wav 的工作目录，默认 <GEO_VOICE_HOME>/regen）。
 """
 import json, os, subprocess, sys, time
+from pathlib import Path
 import numpy as np, soundfile as sf, torch
-sys.path.insert(0, '/Users/user/geo-voice')
+VOICE_HOME = os.path.expanduser(os.environ.get('GEO_VOICE_HOME', '~/geo-voice'))
+sys.path.insert(0, VOICE_HOME)
 from qwen_tts import Qwen3TTSModel
 from voice_sim import embed, head_sim, load24k, trim_lead
 from pitch_check import f0_track
@@ -12,11 +16,13 @@ from pitch_check import f0_track
 LINES = json.load(open(sys.argv[1], encoding='utf-8'))
 OUT = sys.argv[2]
 REDO = set(filter(None, sys.argv[3].split(',')))
-CAND = '/Volumes/DevSSD/Projects/GeoModelTest/_voice_candidates'
+CAND = os.environ.get('GEO_VOICE_REFS', str(Path(__file__).resolve().parents[3] / '_voice_candidates'))
 REF = {'kaede': (f'{CAND}/kaede_v2_3.wav', 'わたしはカエデ。好きなものは、地層とおかし！'),
        'narration': (f'{CAND}/narration_1.wav', '昼休みの教室。とつぜん、大きなゆれがきた！')}
 MED_SPC = {'kaede': 0.193, 'narration': 0.223}  # 上一轮 94 句的每字秒数中位数
-WORK = '/private/tmp/claude-501/s/080444547819/scratchpad/regen/wav'
+REGEN = os.environ.get('GEO_VOICE_WORK', os.path.join(VOICE_HOME, 'regen'))
+WORK = os.path.join(REGEN, 'wav')
+CANDS_FILE = os.path.join(REGEN, 'candidates.json')
 os.makedirs(WORK, exist_ok=True)
 
 manifest = set(json.load(open(f'{OUT}/manifest.json'))['keys'])
@@ -59,7 +65,7 @@ def to_mp3(wav_path, mp3_path):
 
 
 report = []
-CANDS = json.load(open('/private/tmp/claude-501/s/080444547819/scratchpad/regen/candidates.json')) if os.path.exists('/private/tmp/claude-501/s/080444547819/scratchpad/regen/candidates.json') else []
+CANDS = json.load(open(CANDS_FILE)) if os.path.exists(CANDS_FILE) else []
 for i, l in enumerate(todo, 1):
     takes = int(os.environ.get('TAKES', 0)) or (4 if l['key'] in REDO else 3)
     best = None
@@ -71,7 +77,7 @@ for i, l in enumerate(todo, 1):
         info['seed'] = int(os.environ.get('SEED0', 200)) + s
         sf.write(f"{WORK}/{l['key']}-{info['seed']}.wav", wavs[0], sr)
         CANDS.append(dict(key=l['key'], seed=info['seed'], score=round(float(sc),4), **{k:v for k,v in info.items() if k!='seed'}))
-        json.dump(CANDS, open('/private/tmp/claude-501/s/080444547819/scratchpad/regen/candidates.json','w'), ensure_ascii=False, indent=1)
+        json.dump(CANDS, open(CANDS_FILE, 'w'), ensure_ascii=False, indent=1)
         if best is None or sc > best[0]:
             best = (sc, wavs[0], sr, info)
     _, w, sr, info = best
