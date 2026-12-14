@@ -15,8 +15,8 @@
 - TTS：`Qwen/Qwen3-TTS-12Hz-1.7B-Base`，`qwen_tts.Qwen3TTSModel`，本机 MPS、float16、`attn_implementation='sdpa'`，语言 `Japanese`，走 voice clone（`create_voice_clone_prompt(..., x_vector_only_mode=False)` + `generate_voice_clone`）。
 - Python 环境：`~/geo-voice/.venv/bin/python`（3.12；用 `uv pip` 装包，venv 里没有 pip）。
 - 参考音色（两个角色）：
-  - kaede：`/Volumes/DevSSD/Projects/GeoModelTest/_voice_candidates/kaede_v2_3.wav`，参考文本「わたしはカエデ。好きなものは、地層とおかし！」
-  - narration：`/Volumes/DevSSD/Projects/GeoModelTest/_voice_candidates/narration_1.wav`，参考文本「昼休みの教室。とつぜん、大きなゆれがきた！」
+  - kaede：`<repo>/_voice_candidates/kaede_v2_3.wav`，参考文本「わたしはカエデ。好きなものは、地層とおかし！」
+  - narration：`<repo>/_voice_candidates/narration_1.wav`，参考文本「昼休みの教室。とつぜん、大きなゆれがきた！」
 - 参考音本身是用 `Qwen3-TTS-12Hz-1.7B-VoiceDesign` 生成的（`~/geo-voice/kaede_v2.py`，第 3 个 instruct，seed 5003；`design.py` 生成 narration）。重录不需要再跑这一步。
 
 ## 3. 批量生成脚本
