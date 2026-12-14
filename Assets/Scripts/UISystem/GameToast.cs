@@ -39,6 +39,13 @@ namespace UISystem
             ShowMessage(message, false, "?", 5f);
         }
 
+        /// <summary>Fade the current toast out now, e.g. when a story picture opens where the toast sits.</summary>
+        public static void FadeOutNow()
+        {
+            if (_instance == null || _instance._toast == null || !_instance._toast.activeSelf) return;
+            _instance._shownAt = Mathf.Min(_instance._shownAt, Time.unscaledTime - _instance._duration + FadeOut);
+        }
+
         private static void ShowMessage(string message, bool warning, string icon = null, float duration = Duration)
         {
             if (string.IsNullOrEmpty(message)) return;

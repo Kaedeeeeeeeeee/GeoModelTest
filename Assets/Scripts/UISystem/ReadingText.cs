@@ -51,9 +51,9 @@ namespace UISystem
                 if (!string.IsNullOrEmpty(value) && DrawKeycaps && supportRichText && Key.IsMatch(value) &&
                     !FirstControlGuide.UsesTouch())
                 {
-                    // Spaces give the cap room on both sides; the marker colour finds its glyphs later.
-                    shown = Key.Replace(value, m => $" <b>{m.Groups[1].Value}</b> ");
-                    marked = Key.Replace(value, m => $" <b><color=#fe{++_keys:x2}00>{m.Groups[1].Value}</color></b> ");
+                    // Two spaces each side give the cap room on both sides; the marker colour finds its glyphs later.
+                    shown = Key.Replace(value, m => $"  <b>{m.Groups[1].Value}</b>  ");
+                    marked = Key.Replace(value, m => $"  <b><color=#fe{++_keys:x2}00>{m.Groups[1].Value}</color></b>  ");
                 }
                 bool readings = !string.IsNullOrEmpty(value) && value.Contains("（") &&
                     LocalizationManager.Instance.CurrentLanguage == LanguageSettings.Language.Japanese;
@@ -87,6 +87,9 @@ namespace UISystem
             var settings = GetGenerationSettings(rectTransform.rect.size);
             settings.color = Color.white;
             settings.richText = true;
+            // Dynamic font atlases get rebuilt; a cached generator would keep stale glyph UVs (garbled readings).
+            _layout.Invalidate();
+            _kana.Invalidate();
             _layout.Populate(_marked, settings);
             var marked = _layout.verts;
             int count = Mathf.Min(mesh.currentVertCount, marked.Count);
@@ -128,6 +131,7 @@ namespace UISystem
         private List<UIVertex> Keycaps(VertexHelper mesh, IList<UIVertex> marked, int count, TextGenerationSettings settings)
         {
             _solid ??= new TextGenerator();
+            _solid.Invalidate();
             var solidSettings = settings;
             solidSettings.richText = false;
             _solid.Populate("■", solidSettings);
@@ -206,6 +210,7 @@ namespace UISystem
 
         private void AddReading(VertexHelper mesh, string reading, TextGenerationSettings settings, Bounds word, Color32 tint)
         {
+            _kana.Invalidate();
             _kana.Populate(reading, settings);
             var vertices = _kana.verts;
             if (vertices.Count < 4 || word.size.x <= 0) return;
