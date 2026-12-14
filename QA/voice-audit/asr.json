@@ -1,0 +1,692 @@
+[
+ {
+  "key": "slide.coral.intro",
+  "asr": "眼神の中をよく見てみよう",
+  "duration": 2.92
+ },
+ {
+  "key": "slide.coral.s1",
+  "asr": "サンゴの化石が入ってる",
+  "duration": 2.02
+ },
+ {
+  "key": "slide.coral.s2",
+  "asr": "今のサンゴが住んでいるのは",
+  "duration": 2.24
+ },
+ {
+  "key": "slide.coral.s3",
+  "asr": "あたたかくてあさいうみだけ",
+  "duration": 2.53
+ },
+ {
+  "key": "slide.coral.s4",
+  "asr": "この化石が昔の様子を教えてくれるの",
+  "duration": 3.38
+ },
+ {
+  "key": "slide.era.intro",
+  "asr": "次の層からはアンモナイト地球の歴史を見てみよう",
+  "duration": 5.24
+ },
+ {
+  "key": "slide.era.s1",
+  "asr": "地球の歴史は大きく3つに分けられる",
+  "duration": 4.34
+ },
+ {
+  "key": "slide.era.s2",
+  "asr": "山陽中は、湖西大にだけいた。",
+  "duration": 2.8
+ },
+ {
+  "key": "slide.era.s3",
+  "asr": "アンモナイトと恐竜は中世代。",
+  "duration": 2.77
+ },
+ {
+  "key": "slide.era.s4",
+  "asr": "なお万蔵は新世代",
+  "duration": 1.93
+ },
+ {
+  "key": "slide.era.s5",
+  "asr": "化石を見れば層ができた時代がわかるんだ",
+  "duration": 3.51
+ },
+ {
+  "key": "slide.era.s6",
+  "asr": "時代を教えてくれる化石を詩人化石というの。",
+  "duration": 3.57
+ },
+ {
+  "key": "slide.facies.intro",
+  "asr": "化石は昔のことを教えてくれるの",
+  "duration": 3.33
+ },
+ {
+  "key": "slide.facies.s1",
+  "asr": "サンゴは暖かく浅い海に住む",
+  "duration": 3.08
+ },
+ {
+  "key": "slide.facies.s2",
+  "asr": "しじみは川と海が混じるところにすむ。",
+  "duration": 3.16
+ },
+ {
+  "key": "slide.facies.s3",
+  "asr": "住んでいた場所を教えてくれる化石を思想化石というの",
+  "duration": 4.3
+ },
+ {
+  "key": "slide.fold.intro",
+  "asr": "思想が曲がるのはどうしてだろう",
+  "duration": 2.26
+ },
+ {
+  "key": "slide.fold.s1",
+  "asr": "地層は、はじめは地藁に積もる。",
+  "duration": 2.76
+ },
+ {
+  "key": "slide.fold.s2",
+  "asr": "大事の力で寮が分からをされると。",
+  "duration": 2.97
+ },
+ {
+  "key": "slide.fold.s3",
+  "asr": "波のように曲がる",
+  "duration": 1.32
+ },
+ {
+  "key": "slide.fold.s4",
+  "asr": "この曲がりを終局というの",
+  "duration": 2.45
+ },
+ {
+  "key": "slide.grain.intro",
+  "asr": "Aでとった石のつぶをくらべよう。大きさで岩石を分けるよ。",
+  "duration": 4.77
+ },
+ {
+  "key": "slide.grain.s1",
+  "asr": "川が運んできた粒には大きいのも小さいのもある。",
+  "duration": 4.03
+ },
+ {
+  "key": "slide.grain.s2",
+  "asr": "重い歴は岸の近くですぐ沈む。",
+  "duration": 2.85
+ },
+ {
+  "key": "slide.grain.s3",
+  "asr": "砂は少し沖まで運ばれる。",
+  "duration": 2.43
+ },
+ {
+  "key": "slide.grain.s4",
+  "asr": "一番細かい泥は遠くの深い海まで。",
+  "duration": 3.26
+ },
+ {
+  "key": "slide.grain.s5",
+  "asr": "固まるとレキイは砂岩で胃がんになるの",
+  "duration": 3.12
+ },
+ {
+  "key": "slide.keybed.intro",
+  "asr": "柱状図で地層のつながりを見てみよう",
+  "duration": 3.2
+ },
+ {
+  "key": "slide.keybed.s1",
+  "asr": "西から東へA、B、Cの中上図だよ。君が掘ったのは真ん中のBの近くだね。",
+  "duration": 8.23
+ },
+ {
+  "key": "slide.keybed.s2",
+  "asr": "まず、Aの火山灰の層。",
+  "duration": 1.96
+ },
+ {
+  "key": "slide.keybed.s3",
+  "asr": "同じ層がBにもCにもある。",
+  "duration": 2.56
+ },
+ {
+  "key": "slide.keybed.s4",
+  "asr": "同じ層は目印になる。これがカギ層。",
+  "duration": 3.55
+ },
+ {
+  "key": "slide.keybed.s5",
+  "asr": "つなぐとどっちが低いか見えてくるね",
+  "duration": 3.13
+ },
+ {
+  "key": "slide.lime.intro",
+  "asr": "BとCでとった石も調べよう",
+  "duration": 2.31
+ },
+ {
+  "key": "slide.lime.s1",
+  "asr": "うすいしおさんをかけてみるよ。",
+  "duration": 2.39
+ },
+ {
+  "key": "slide.lime.s2",
+  "asr": "泡が出た!これが石灰岩!",
+  "duration": 2.62
+ },
+ {
+  "key": "slide.lime.s3",
+  "asr": "石灰岩は貝やサンゴの殻が積もってできた岩なの",
+  "duration": 4.39
+ },
+ {
+  "key": "slide.lime.s4",
+  "asr": "こっちは釘でこすってみる",
+  "duration": 2.01
+ },
+ {
+  "key": "slide.lime.s5",
+  "asr": "傷がつかないとても硬いチャート",
+  "duration": 3.31
+ },
+ {
+  "key": "slide.rock.done",
+  "asr": "風化・浸食・運搬・堆積、この順番覚えておいてね。",
+  "duration": 4.94
+ },
+ {
+  "key": "slide.rock.intro",
+  "asr": "思想は大事の日記なの。どうやってできるか見てみよう。",
+  "duration": 4.86
+ },
+ {
+  "key": "slide.rock.s1",
+  "asr": "山の岩は雨や風、暑さ寒さで脆くなる。これが風化。",
+  "duration": 6.09
+ },
+ {
+  "key": "slide.rock.s2",
+  "asr": "もろくなった岩は雨や川の水に削られる。これが新色。",
+  "duration": 5.03
+ },
+ {
+  "key": "slide.rock.s3",
+  "asr": "削られた石や砂は川に運ばれていく。これが運搬。",
+  "duration": 5.02
+ },
+ {
+  "key": "slide.rock.s4",
+  "asr": "海の底に沈んで積もっていく。これが大石。",
+  "duration": 4.19
+ },
+ {
+  "key": "slide.rock.s5",
+  "asr": "積もったものが長い時間をかけて重なって地層になるの。",
+  "duration": 5.28
+ },
+ {
+  "key": "slide.summary.intro",
+  "asr": "見つけたものをつなげよう",
+  "duration": 1.58
+ },
+ {
+  "key": "slide.summary.s1",
+  "asr": "崖には歪んだ地層が見えたね",
+  "duration": 2.84
+ },
+ {
+  "key": "slide.summary.s2",
+  "asr": "三つの岩石から海の深さが変わったとわかるよ",
+  "duration": 3.97
+ },
+ {
+  "key": "slide.summary.s3",
+  "asr": "化石は時代を火山灰は噴火を教えてくれたね",
+  "duration": 4.41
+ },
+ {
+  "key": "slide.summary.s4",
+  "asr": "同じ鍵層は東ほど深いね。崖には終局もあるよ。",
+  "duration": 5.26
+ },
+ {
+  "key": "slide.summary.s5",
+  "asr": "りょうがわからおされてじそうがまがった。ひがしがわがさがったんだ。",
+  "duration": 5.12
+ },
+ {
+  "key": "slide.tuff.intro",
+  "asr": "火山灰が地層になるまでを見てみよう",
+  "duration": 2.75
+ },
+ {
+  "key": "slide.tuff.s1",
+  "asr": "火山が紛飛した",
+  "duration": 1.37
+ },
+ {
+  "key": "slide.tuff.s2",
+  "asr": "火山灰は風に乗って遠くまで飛ぶ。",
+  "duration": 3.11
+ },
+ {
+  "key": "slide.tuff.s3",
+  "asr": "そして地面に薄く詰まる",
+  "duration": 2.71
+ },
+ {
+  "key": "slide.tuff.s4",
+  "asr": "埋まって押し固まると、業界ガンになるの。",
+  "duration": 3.67
+ },
+ {
+  "key": "story.beat1.q1.fb_ng_b",
+  "asr": "順番が逆!岩石が先にもろくならないと削られないよ!",
+  "duration": 5.17
+ },
+ {
+  "key": "story.beat1.q1.fb_ng_c",
+  "asr": "惜しい!脆くなる削られる運ばれるスモルが基本!運搬は最後には来ないんだ!",
+  "duration": 6.09
+ },
+ {
+  "key": "story.beat1.q1.fb_ok",
+  "asr": "正解!もろくなって、削られて運ばれて、積もる。この順番が基本だよ!",
+  "duration": 5.92
+ },
+ {
+  "key": "story.beat1.q1.hint",
+  "asr": "もろくなる、削られる、運ばれる、積もる、の自然な流れを思い出してみよう。",
+  "duration": 5.02
+ },
+ {
+  "key": "story.beat1.q1.prompt",
+  "asr": "山の岩石が地層になるまで正しい順番は?",
+  "duration": 4.07
+ },
+ {
+  "key": "story.beat2.q1.fb_ng_b",
+  "asr": "左眼の粒はもう少し大きいんだ。0.06ミリから2ミリ。滑らかさが手がかりだよ。",
+  "duration": 7.61
+ },
+ {
+  "key": "story.beat2.q1.fb_ng_c",
+  "asr": "礫岩は粒が2ミリ以上とはっきり見えるくらい大きいよ",
+  "duration": 4.59
+ },
+ {
+  "key": "story.beat2.q1.fb_ok",
+  "asr": "正解!粒が細かいほど、川口から遠い深い海でたまるんだ。つまりあの路頭のあたりは昔、静かで深い海の底だった。",
+  "duration": 11.46
+ },
+ {
+  "key": "story.beat2.q1.hint",
+  "asr": "粒の大きさで分かれる岩石3錠類のうち、一番細かいのは?",
+  "duration": 5.21
+ },
+ {
+  "key": "story.beat2.q1.prompt",
+  "asr": "Aで取った石。粒は0.06ミリより細かい。なめらか。これは?",
+  "duration": 6.17
+ },
+ {
+  "key": "story.beat2.q2.fb_ng_b",
+  "asr": "チャートは変酸には反応しないんだ。泡が出る石灰岩の特徴だよ。",
+  "duration": 5.23
+ },
+ {
+  "key": "story.beat2.q2.fb_ng_c",
+  "asr": "業界岩は火山灰からできる岩石。塩酸には反応しないよ。",
+  "duration": 5.67
+ },
+ {
+  "key": "story.beat2.q2.fb_ok",
+  "asr": "その通り!石灰岩は貝やサンゴなどが積もってできるよ。塩酸で二酸化炭素が出るの。この石ができた頃、ここは暖かい浅い海だったの。",
+  "duration": 11.06
+ },
+ {
+  "key": "story.beat2.q2.hint",
+  "asr": "塩酸に反応する岩石は限られているよ貝やサンゴからできた岩は?",
+  "duration": 5.67
+ },
+ {
+  "key": "story.beat2.q2.prompt",
+  "asr": "Bでとった石に薄い塩酸をかけたら泡、二酸化炭素が出たわ。これは…",
+  "duration": 8.25
+ },
+ {
+  "key": "story.beat2.q3.fb_ng_b",
+  "asr": "レイガンは意外と柔らかい。釘で傷がつかないほど硬いのは別の岩だよ。",
+  "duration": 5.36
+ },
+ {
+  "key": "story.beat2.q3.fb_ng_c",
+  "asr": "レキィはもう粒の集まりだから釘でガリガリ削れちゃうんだ。",
+  "duration": 4.09
+ },
+ {
+  "key": "story.beat2.q3.fb_ok",
+  "asr": "正解!チャートは海の小さな生物の殻が積もってできた。とても硬い岩石だよ。大昔の海が何百万年もかけて積み上げたものなの。",
+  "duration": 11.94
+ },
+ {
+  "key": "story.beat2.q3.hint",
+  "asr": "海の小さな生物の殻が積もってできたとても硬い岩は?",
+  "duration": 4.33
+ },
+ {
+  "key": "story.beat2.q3.prompt",
+  "asr": "Cで取った石は釘でひっかいても傷がつかないほど硬い。これは?",
+  "duration": 5.48
+ },
+ {
+  "key": "story.beat3.l07",
+  "asr": "ずん、足元がまた小さく揺れた。",
+  "duration": 3.62
+ },
+ {
+  "key": "story.beat3.q1.fb_ng_b",
+  "asr": "サンゴは光合成するサマと共生するから、冷たく深い海では育たないんだよ。",
+  "duration": 6.23
+ },
+ {
+  "key": "story.beat3.q1.fb_ng_c",
+  "asr": "そこに住むのはしじみだね。サンゴは塩分の濃い海が好きなんだ。",
+  "duration": 5.09
+ },
+ {
+  "key": "story.beat3.q1.fb_ok",
+  "asr": "正解!化石が当時の環境を教えてくれたね!",
+  "duration": 3.83
+ },
+ {
+  "key": "story.beat3.q1.hint",
+  "asr": "今のサンゴはどんな海でしか育たないか思い出してみよう。",
+  "duration": 4.31
+ },
+ {
+  "key": "story.beat3.q1.prompt",
+  "asr": "ということはこの地層ができた当時はどんな環境だった?",
+  "duration": 4.43
+ },
+ {
+  "key": "story.beat3.q2.fb_ng_b",
+  "asr": "シジョン化石は時代を教えてくれる方、環境を示すのは別の名前だよ。",
+  "duration": 6.08
+ },
+ {
+  "key": "story.beat3.q2.fb_ok",
+  "asr": "その通り、環境を示すのが思想化石。しじみなら川と海が混じる場所だよ。",
+  "duration": 6.85
+ },
+ {
+  "key": "story.beat3.q2.hint",
+  "asr": "環境を示す化石、漢字4文字で考えよう。",
+  "duration": 4.14
+ },
+ {
+  "key": "story.beat3.q2.prompt",
+  "asr": "サンゴみたいに地層ができた当時の環境を教えてくれる化石、これをなんて呼ぶ?",
+  "duration": 6.15
+ },
+ {
+  "key": "story.beat3.q3.fb_ng_b",
+  "asr": "古生代は山陽柱やフズリナの時代、アンモナイトはもう少し後なんだ。",
+  "duration": 5.45
+ },
+ {
+  "key": "story.beat3.q3.fb_ng_c",
+  "asr": "新世代はヴィカリアやナウマン像の時代アンモナイトはその前に絶滅してるよ",
+  "duration": 6.57
+ },
+ {
+  "key": "story.beat3.q3.fb_ok",
+  "asr": "正解!アンモナイトは恐竜と同じ中世代の生き物!三葉虫なら個性代だよ!",
+  "duration": 7.09
+ },
+ {
+  "key": "story.beat3.q3.hint",
+  "asr": "恐竜と同じ時代に栄えた破石はどの時代?",
+  "duration": 3.79
+ },
+ {
+  "key": "story.beat3.q3.prompt",
+  "asr": "ということはこの地層ができたのは?",
+  "duration": 2.74
+ },
+ {
+  "key": "story.beat3.q4.fb_ng_b",
+  "asr": "思想化石は環境を教える方。時代の決め手になるのは別の名前だよ。",
+  "duration": 5.97
+ },
+ {
+  "key": "story.beat3.q4.fb_ok",
+  "asr": "そう、広い範囲に住み、短い期間だけ栄えた生物が始旬化石になるよ",
+  "duration": 6.63
+ },
+ {
+  "key": "story.beat3.q4.hint",
+  "asr": "地層ができた年代を知る手がかりになる化石、漢字4文字で考えよう。",
+  "duration": 5.46
+ },
+ {
+  "key": "story.beat3.q4.prompt",
+  "asr": "アンモナイトみたいなのを、なんて呼ぶ?",
+  "duration": 3.01
+ },
+ {
+  "key": "story.beat3.q5.fb_ng_b",
+  "asr": "地震は岩を揺らすけど火山愛の層は作らないんだ",
+  "duration": 4.35
+ },
+ {
+  "key": "story.beat3.q5.fb_ng_c",
+  "asr": "海が枯れるとできるのは岩塩など別の岩火山灰はやっぱり火山から来るよ",
+  "duration": 6.76
+ },
+ {
+  "key": "story.beat3.q5.fb_ok",
+  "asr": "正解! 妖怪岩の層はその時代に火山の噴火があった証拠だよ",
+  "duration": 6.14
+ },
+ {
+  "key": "story.beat3.q5.hint",
+  "asr": "妖怪ガンは火山灰からできるよ火山灰はどこから飛んでくる?",
+  "duration": 4.91
+ },
+ {
+  "key": "story.beat3.q5.prompt",
+  "asr": "中条図の中に火山灰が押し固まった業界岸の層があるね。当時何があった?",
+  "duration": 6.33
+ },
+ {
+  "key": "story.beat4.q1.fb_ng_b",
+  "asr": "逆だね。同じ層が東ほど深いなら、地層全体は東に向かって低くなるんだ。",
+  "duration": 7.03
+ },
+ {
+  "key": "story.beat4.q1.fb_ng_c",
+  "asr": "南北方向で深さは変わってないよ。東西の差に注目して。",
+  "duration": 5.06
+ },
+ {
+  "key": "story.beat4.q1.fb_ok",
+  "asr": "正解!同じ層が深くなる方向に地層は傾いて低くなっているんだ。火山灰の層が東へはがるこの一帯、東へ傾きながら沈んでる。",
+  "duration": 11.81
+ },
+ {
+  "key": "story.beat4.q1.hint",
+  "asr": "同じ層が深い方向、地層全体が低くなる方向だよ。",
+  "duration": 4.27
+ },
+ {
+  "key": "story.beat4.q1.prompt",
+  "asr": "じゃあ今回火山灰の層が東の地点ほど深い位置にあったわ地層はどっちに傾いてる?",
+  "duration": 8.04
+ },
+ {
+  "key": "story.beat4.q2.fb_ng_b",
+  "asr": "断層は地層がずれること。曲がるのは別の現象だよ。",
+  "duration": 4.47
+ },
+ {
+  "key": "story.beat4.q2.fb_ng_c",
+  "asr": "整合は地層が途切れずに重なってる状態波状の虚栗とは違うよ",
+  "duration": 6.16
+ },
+ {
+  "key": "story.beat4.q2.fb_ok",
+  "asr": "その通り。両側から押し縮められる力で地層が曲がったものを終局というよ。終局は過去に地層へ大きな力が加わった証拠になる。",
+  "duration": 10.95
+ },
+ {
+  "key": "story.beat4.q2.hint",
+  "asr": "両側から押し縮められた地層が波のように曲がる現象",
+  "duration": 5.07
+ },
+ {
+  "key": "story.beat4.q2.prompt",
+  "asr": "野外で見た崖覚えてる?地層が波のように曲がってたよね。あのかがりをなんて呼ぶ?",
+  "duration": 7.49
+ },
+ {
+  "key": "story.core_return.line",
+  "asr": "うまくできたね。ラボに持ち帰って詳しく見よう。",
+  "duration": 4.16
+ },
+ {
+  "key": "story.s1.l01",
+  "asr": "昼休みの教室",
+  "duration": 1.52
+ },
+ {
+  "key": "story.s1.l02",
+  "asr": "突然、大きな揺れが来た。",
+  "duration": 2.21
+ },
+ {
+  "key": "story.s1.l04",
+  "asr": "揺れはどんどん強くなる。目の前が真っ白な光に包まれた。",
+  "duration": 5.08
+ },
+ {
+  "key": "story.s2.l02",
+  "asr": "気がついた?ここは大地を調べる研究所Gラボ",
+  "duration": 4.49
+ },
+ {
+  "key": "story.s2.l03",
+  "asr": "私は楓。好きなものは地層とお菓子。",
+  "duration": 4.25
+ },
+ {
+  "key": "story.s2.l04",
+  "asr": "さっきの地震で学校のグラウンドに大きな割れ目ができたの。",
+  "duration": 4.55
+ },
+ {
+  "key": "story.s2.l05",
+  "asr": "地面の下で何が起きているのか一緒に調べてほしい",
+  "duration": 3.86
+ },
+ {
+  "key": "story.s2.l07",
+  "asr": "ありがとう!じゃあまず、こっちに来て",
+  "duration": 3.0
+ },
+ {
+  "key": "story.s2.l10",
+  "asr": "よし、外へ行こう!道具を開いてフェーズシフターを選んでね!",
+  "duration": 5.78
+ },
+ {
+  "key": "story.s3.l01",
+  "asr": "外に出た。地震で崩れた崖に島模様が見える。",
+  "duration": 4.65
+ },
+ {
+  "key": "story.s3.l02",
+  "asr": "青い線の先に調べる場所が3つあるよ",
+  "duration": 3.37
+ },
+ {
+  "key": "story.s3.l03",
+  "asr": "ハンマーに持ち替えてマークを3回叩こう",
+  "duration": 2.8
+ },
+ {
+  "key": "story.s4.l02",
+  "asr": "いいところに気づいたね。それ、謎の手がかりかも。",
+  "duration": 4.35
+ },
+ {
+  "key": "story.s4.l03",
+  "asr": "まずは石をラボで調べよう。フェーズシフターで帰ってきて。",
+  "duration": 4.38
+ },
+ {
+  "key": "story.s5.l01",
+  "asr": "おかえり!とってきた石を3つの方法で調べてみよう!",
+  "duration": 4.52
+ },
+ {
+  "key": "story.s5.l05",
+  "asr": "すごい!ご褒美にお菓子を半分あげる!",
+  "duration": 4.2
+ },
+ {
+  "key": "story.s5.l07",
+  "asr": "表面だけじゃわからないドリルタワーで深いところを掘り出そう",
+  "duration": 4.82
+ },
+ {
+  "key": "story.s6.l01",
+  "asr": "ドリルタワーは深さごとに地面の中を取り出せるんだ",
+  "duration": 3.82
+ },
+ {
+  "key": "story.s6.l02",
+  "asr": "再び外へ、青い線の先が掘る場所だ。",
+  "duration": 3.98
+ },
+ {
+  "key": "story.s8.l01",
+  "asr": "さっきの白い模様、ルーペで見てみて。",
+  "duration": 2.7
+ },
+ {
+  "key": "story.s8.l13",
+  "asr": "よしんだ、急ごう。最後は三ヶ所の柱状図を比べるよ。",
+  "duration": 6.12
+ },
+ {
+  "key": "story.s9.c1",
+  "asr": "4つの証拠がそろった謎解きの時間だよ",
+  "duration": 3.43
+ },
+ {
+  "key": "story.s9.c2",
+  "asr": "ゆがんだり傾いて曲がったりした地層は大地が動いた印。",
+  "duration": 4.74
+ },
+ {
+  "key": "story.s9.c3",
+  "asr": "つまり、大地が動いて東側が下がったの。",
+  "duration": 3.71
+ },
+ {
+  "key": "story.s9.c4",
+  "asr": "思想を読めば、誰でも大事な声が聞けるんだ。",
+  "duration": 3.71
+ },
+ {
+  "key": "story.s9.l09",
+  "asr": "調べたことは街の防災に役立てよう。報告書にまとめたらお菓子パーティーね。",
+  "duration": 6.79
+ }
+]
