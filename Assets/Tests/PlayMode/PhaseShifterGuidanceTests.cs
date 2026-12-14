@@ -130,7 +130,7 @@ public class PhaseShifterGuidanceTests
         var shifter = Call(_tools, "GetCurrentTool");
         Check(shifter != null && (string)Get(shifter, "toolID") == "999", "The real wheel equips the phase shifter.");
         Check(Recommended() == null && Highlight(), "With the shifter in hand the cue asks for the primary action.");
-        Check(Hint() == "F か左クリックで「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
+        Check(Hint() == "［F］か左クリックで「野外調査エリア」を選ぼう。", "Desktop cue names the action and destination: " + Hint());
         yield return Capture("03-lab-desktop-use-shifter");
 
         // Step 4: the destination list marks where the quest is going.
@@ -330,7 +330,7 @@ public class PhaseShifterGuidanceTests
         yield return Frames(8);
         var shifter = Call(_tools, "GetCurrentTool");
         Check(CoachStep() == "UseShifter" && CoachDimming(), "Holding the shifter moves the coach to the primary action.");
-        Check(CoachBody() == "F か左クリックで「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
+        Check(CoachBody() == "［F］か左クリックで「野外調査エリア」を選ぼう。", "Coach names the primary action: " + CoachBody());
         yield return Capture("c3-coach-desktop-use");
 
         yield return WaitUntilUsable(shifter);
