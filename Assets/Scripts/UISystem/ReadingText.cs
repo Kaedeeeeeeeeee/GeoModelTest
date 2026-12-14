@@ -165,10 +165,10 @@ namespace UISystem
                 float size = (resizeTextForBestFit ? cachedTextGenerator.fontSizeUsedForBestFit : fontSize) / pixelsPerUnit;
                 bool upright = char.IsUpper(KeyName(marker.g)[0]) || char.IsDigit(KeyName(marker.g)[0]);
                 float middle = upright ? first.center.y : all.center.y;
-                float half = size * 0.56f, padX = size * 0.28f, round = Mathf.Max(1f / pixelsPerUnit, size * 0.12f);
+                float half = size * 0.46f, padX = size * 0.18f, round = Mathf.Max(1f / pixelsPerUnit, size * 0.1f);
                 float left = all.min.x - padX, right = all.max.x + padX;
-                if (right - left < size * 1.12f) { float grow = (size * 1.12f - (right - left)) / 2f; left -= grow; right += grow; }
-                float bottom = middle - half, top = middle + half, depth = size * 0.09f;
+                if (right - left < size) { float grow = (size - (right - left)) / 2f; left -= grow; right += grow; }
+                float bottom = middle - half, top = middle + half, depth = size * 0.07f;
                 byte alpha = tint.a;
                 AddRounded(caps, left, bottom - depth, right, top - depth, round, WithAlpha(KeyEdge, alpha), uv);
                 AddRounded(caps, left, bottom, right, top, round, WithAlpha(KeyFace, alpha), uv);
