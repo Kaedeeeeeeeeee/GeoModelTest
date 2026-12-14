@@ -18,7 +18,7 @@
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
-            "text": "岩芯（がんしん）の中（なか）を、よく見（み）てみよう。",
+            "text": "ボーリングコアの中（なか）を、よく見（み）てみよう。",
             "textKey": "slide.coral.intro",
             "illustrationKey": "05_coral_env",
             "interaction": {
@@ -257,7 +257,7 @@
         {
             "speaker": "Dr.Kaede",
             "speakerKey": "story.speaker.drkaede",
-            "text": "次（つぎ）の層（そう）からは……アンモナイト！　地球（ちきゅう）の歴史（れきし）を見（み）てみよう。",
+            "text": "さっきのうずまき……これはアンモナイト！　地球（ちきゅう）の歴史（れきし）を見（み）てみよう。",
             "textKey": "slide.era.intro",
             "illustrationKey": "07_ammonite_mesozoic",
             "interaction": {

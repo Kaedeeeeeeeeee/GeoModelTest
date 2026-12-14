@@ -398,7 +398,7 @@ public class TeacherReviewFlowCaptureTests
         yield return Drive("E01-lab-analysis", 12f);
         var analysis = _dialogue.Where(l => l.StartsWith("E01-lab-analysis")).ToList();
         int coralQuiz = analysis.FindIndex(l => l.Contains("QUIZ") && l.Contains("どんな環境"));
-        int coreInspection = analysis.FindIndex(l => l.Contains("岩芯の中"));
+        int coreInspection = analysis.FindIndex(l => l.Contains("ボーリングコアの中"));
         int coralFound = analysis.FindIndex(l => l.Contains("サンゴの化石"));
         Observe("E.coral_discovery_line", coralFound >= 0 ? analysis[coralFound] : "(none)");
         Check(coralQuiz >= 0, "Lab analysis asks the coral environment question.");

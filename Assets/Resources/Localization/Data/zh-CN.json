@@ -3662,7 +3662,7 @@
     },
     {
       "key": "ui.collection.pickup.desktop",
-      "value": "岩石敲开了！靠近样本，按 E 拾取。"
+      "value": "岩石敲开了！靠近样本，按［E］拾取。"
     },
     {
       "key": "ui.collection.pickup.touch",
@@ -3702,7 +3702,7 @@
     },
     {
       "key": "ui.collection.drill.desktop",
-      "value": "按 F 开始钻探，采集岩芯。"
+      "value": "按［F］开始钻探，采集岩芯。"
     },
     {
       "key": "ui.collection.drill.touch",
@@ -3718,7 +3718,7 @@
     },
     {
       "key": "ui.collection.pickup_core.desktop",
-      "value": "岩芯已放进岩芯箱！靠近岩芯箱，按 E 拾取。"
+      "value": "岩芯已放进岩芯箱！靠近岩芯箱，按［E］拾取。"
     },
     {
       "key": "ui.collection.pickup_core.touch",
@@ -3726,7 +3726,7 @@
     },
     {
       "key": "ui.collection.finished.desktop",
-      "value": "已达最大深度。拾取岩芯箱里的岩芯后，按 F 收起钻塔。"
+      "value": "已达最大深度。拾取岩芯箱里的岩芯后，按［F］收起钻塔。"
     },
     {
       "key": "ui.collection.finished.touch",
@@ -3882,7 +3882,7 @@
     },
     {
       "key": "sample.pickup.core",
-      "value": "拾取岩芯"
+      "value": "拾取钻探岩芯"
     },
     {
       "key": "sample.pickup.generic",
@@ -4062,7 +4062,7 @@
     },
     {
       "key": "story.s7.l01",
-      "value": "取出来了！……咦？里面有发白的花纹！"
+      "value": "取出来了！……咦？里面有发白的花纹，还有一个像漩涡的形状！"
     },
     {
       "key": "story.s8.l01",
@@ -4314,7 +4314,7 @@
     },
     {
       "key": "slide.era.intro",
-      "value": "下一层里有……菊石！我们来看看地球的历史。"
+      "value": "刚才那个漩涡……是菊石！我们来看看地球的历史。"
     },
     {
       "key": "slide.era.s1",

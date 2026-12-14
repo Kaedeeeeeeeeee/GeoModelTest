@@ -3662,7 +3662,7 @@
     },
     {
       "key": "ui.collection.pickup.desktop",
-      "value": "The rock has cracked! Approach the sample and press E to pick it up."
+      "value": "The rock has cracked! Approach the sample and press ［E］ to pick it up."
     },
     {
       "key": "ui.collection.pickup.touch",
@@ -3702,7 +3702,7 @@
     },
     {
       "key": "ui.collection.drill.desktop",
-      "value": "Press F to start drilling for a core sample."
+      "value": "Press ［F］ to start drilling for a core sample."
     },
     {
       "key": "ui.collection.drill.touch",
@@ -3718,7 +3718,7 @@
     },
     {
       "key": "ui.collection.pickup_core.desktop",
-      "value": "The core is in the core box! Walk up to the box and press E to collect."
+      "value": "The core is in the core box! Walk up to the box and press ［E］ to collect."
     },
     {
       "key": "ui.collection.pickup_core.touch",
@@ -3726,7 +3726,7 @@
     },
     {
       "key": "ui.collection.finished.desktop",
-      "value": "Maximum depth reached. Pick up the cores from the core box, then press F to put away the tower."
+      "value": "Maximum depth reached. Pick up the cores from the core box, then press ［F］ to put away the tower."
     },
     {
       "key": "ui.collection.finished.touch",
@@ -3882,7 +3882,7 @@
     },
     {
       "key": "sample.pickup.core",
-      "value": "Pick up core sample"
+      "value": "Pick up boring core"
     },
     {
       "key": "sample.pickup.generic",
@@ -4062,7 +4062,7 @@
     },
     {
       "key": "story.s7.l01",
-      "value": "Got it! ...Huh? There's a whitish pattern inside!"
+      "value": "Got it! ...Huh? There's a whitish pattern and a spiral shape inside!"
     },
     {
       "key": "story.s8.l01",
@@ -4314,7 +4314,7 @@
     },
     {
       "key": "slide.era.intro",
-      "value": "The next layer has… an ammonite! Let's look at Earth's history."
+      "value": "That spiral from before… it's an ammonite! Let's look at Earth's history."
     },
     {
       "key": "slide.era.s1",
