@@ -22,8 +22,11 @@ public class CollectionGuidanceTests
     [TestCase(true, false, false, true, false, false, true, true, "drill")]
     [TestCase(true, false, false, true, true, false, false, true, "drilling")]
     [TestCase(false, false, false, true, true, true, false, false, "drilling")]
-    [TestCase(false, false, false, true, false, true, true, false, "pickup_core")]
+    [TestCase(false, false, false, true, false, true, true, false, "equip")]
+    [TestCase(true, false, false, true, false, true, true, true, "drill_more")]
+    [TestCase(true, false, false, true, false, true, true, false, "approach")]
     [TestCase(true, false, false, true, false, true, false, true, "pickup_core")]
+    [TestCase(false, false, false, true, false, true, false, false, "pickup_core")]
     [TestCase(true, false, false, true, false, false, false, true, "finished")]
     public void Tower_ShouldPrioritizeDrillingAndUncollectedCores(bool equipped, bool placing, bool valid,
         bool placed, bool drilling, bool pending, bool canDrill, bool nearby, string expected)

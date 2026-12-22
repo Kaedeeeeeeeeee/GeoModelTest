@@ -20,6 +20,8 @@ public class SampleCollector : MonoBehaviour
     [Header("样本数据")]
     public SampleItem sampleData;
     public string sourceToolID = "";
+    /// <summary>为 false 时样本留在原地、不显示拾取提示（例：钻塔钻满之前，箱中的岩芯只供对比）。</summary>
+    public System.Func<bool> pickupAllowed;
     
     [Header("视觉反馈")]
     public GameObject highlightEffect;
@@ -226,7 +228,7 @@ public class SampleCollector : MonoBehaviour
     void CheckPlayerInteraction()
     {
         // 检查是否有WarehouseTrigger在附近，如果有则不显示样本收集提示
-        if (IsNearWarehouseTrigger())
+        if ((pickupAllowed != null && !pickupAllowed()) || IsNearWarehouseTrigger())
         {
             if (playerInRange)
             {

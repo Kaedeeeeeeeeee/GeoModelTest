@@ -54,6 +54,16 @@ public class InteractionPromptTests
             BackendTestReflection.GetType("DrillTower"), "IsReadyToPutAway", count, maximum, drilling));
     }
 
+    [TestCase(1, 5, false, false)]
+    [TestCase(4, 5, false, false)]
+    [TestCase(5, 5, true, false)]
+    [TestCase(5, 5, false, true)]
+    public void BoxedCores_ShouldStaySideBySideUntilEveryDepthIsDrilled(int count, int maximum, bool drilling, bool expected)
+    {
+        Assert.AreEqual(expected, BackendTestReflection.InvokeStatic(
+            BackendTestReflection.GetType("DrillTower"), "AreBoxedCoresPickable", count, maximum, drilling));
+    }
+
     [TestCase("ja-JP", "採集（さいしゅう）地点（ちてん） 2/3")]
     [TestCase("zh-CN", "采集点 2/3")]
     [TestCase("en-US", "Site 2/3")]

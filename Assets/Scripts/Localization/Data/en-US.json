@@ -3717,12 +3717,20 @@
       "value": "Drilling… Wait for the core to be pulled up."
     },
     {
+      "key": "ui.collection.drill_more.desktop",
+      "value": "The core is in the box! Press ［F］ to drill deeper and line up cores from each depth ({1} left)."
+    },
+    {
+      "key": "ui.collection.drill_more.touch",
+      "value": "The core is in the box! Tap Take core to drill deeper ({1} left)."
+    },
+    {
       "key": "ui.collection.pickup_core.desktop",
-      "value": "The core is in the core box! Walk up to the box and press ［E］ to collect."
+      "value": "All {2} cores are in the box! Compare the colours and patterns at each depth, then press ［E］ to pick one up."
     },
     {
       "key": "ui.collection.pickup_core.touch",
-      "value": "The core is in the core box! Walk up to the box and tap Pick up to collect."
+      "value": "All {2} cores are in the box! Compare the colours and patterns at each depth, then tap Pick up to take one."
     },
     {
       "key": "ui.collection.finished.desktop",

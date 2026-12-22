@@ -321,8 +321,48 @@ public class TeacherReviewFlowCaptureTests
         Check((bool)Get(tower, "isDrilling"), "F starts drilling.");
         yield return WaitForDrill(tower);
         var cores = (IList)Get(tower, "collectedSamples");
-        Check(cores.Count > 0 && (GameObject)cores[0] != null, "Drilling produces a core.");
+        Check(cores.Count == 1 && (GameObject)cores[0] != null, "Drilling produces a core.");
         var core = (GameObject)cores[0];
+        PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
+        yield return Frames(5);
+        Check(!(bool)Get(core.GetComponent(T("SampleCollector")), "playerInRange"),
+            "Before every depth is drilled, a boxed core offers no pickup prompt.");
+        int beforeEarly = ((IList)Call(inventory, "GetAllSamples")).Count;
+        yield return Press(Key.E);
+        Check(core != null && ((IList)Call(inventory, "GetAllSamples")).Count == beforeEarly,
+            "E leaves the first core in the box so deeper cores can be laid beside it.");
+        yield return Capture("D03a-first-core-stays-in-box");
+
+        PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
+        yield return new WaitForSecondsRealtime(0.6f);
+        var prompt = GameObject.Find("DrillTowerInteractionCanvas/InteractionPrompt");
+        string promptText = prompt != null && prompt.activeInHierarchy ? prompt.transform.Find("PromptText").GetComponent<Text>().text : "(hidden)";
+        Observe("D.tower_prompt", promptText.Replace("\n", " / "));
+        Check(prompt != null && prompt.activeInHierarchy, "With a core in the box, the tower's drill prompt is the visible one.");
+        Expect(!promptText.Contains("回収"), "The tower prompt no longer offers recovering the tower.");
+        yield return Capture("D04-tower-prompt-after-core");
+        yield return Press(Key.G);
+        yield return Frames(4);
+        Observe("D.tower_after_G", Get(drill, "placedTower") != null ? "still placed" : "recovered");
+        Expect(Get(drill, "placedTower") != null, "G no longer recovers the tower during the teaching route.");
+
+        // Finish all five drilling operations with another tool equipped; the cores line up in the box.
+        SelectTool("1002");
+        for (int depth = 1; depth < 5; depth++)
+        {
+            PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
+            yield return Frames(4);
+            yield return Press(Key.F);
+            Check((bool)Get(tower, "isDrilling"), "F drills with the hammer equipped at depth " + depth + ".");
+            yield return Press(Key.F);
+            Check(Get(drill, "placedTower") != null, "F cannot put away a tower while drilling.");
+            yield return WaitForDrill(tower);
+            Check((int)Get(tower, "currentDrillCount") == depth + 1, "Actual drilling completes depth " + (depth + 1) + ".");
+        }
+        var boxed = ((IList)Get(tower, "collectedSamples")).Cast<GameObject>().Where(c => c != null).ToArray();
+        Check(boxed.Length == 5, "All five cores lie side by side in the core box at maximum depth.");
+        yield return Capture("D03b-five-cores-side-by-side");
+
         PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
         yield return Frames(5);
         yield return Press(Key.E);
@@ -336,32 +376,8 @@ public class TeacherReviewFlowCaptureTests
         Expect(coreLine.Contains("うまくできたね") && !coreLine.Contains("よくやった"), "Core pickup praise is friendly (うまくできたね！).");
         Check(QuestStatus("q.chapter4.return") == "InProgress", "Core pickup asks the player to return to the lab.");
 
-        PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
-        yield return new WaitForSecondsRealtime(0.6f);
-        var prompt = GameObject.Find("DrillTowerInteractionCanvas/InteractionPrompt");
-        string promptText = prompt != null && prompt.activeInHierarchy ? prompt.transform.Find("PromptText").GetComponent<Text>().text : "(hidden)";
-        Observe("D.tower_prompt", promptText.Replace("\n", " / "));
-        Check(prompt != null && prompt.activeInHierarchy, "Near the tower after sampling, its interaction prompt is visible.");
-        Expect(!promptText.Contains("回収"), "The tower prompt no longer offers recovering the tower.");
-        yield return Capture("D04-tower-prompt-after-core");
-        yield return Press(Key.G);
+        PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
         yield return Frames(4);
-        Observe("D.tower_after_G", Get(drill, "placedTower") != null ? "still placed" : "recovered");
-        Expect(Get(drill, "placedTower") != null, "G no longer recovers the tower during the teaching route.");
-
-        // Finish all five drilling operations with another tool equipped; cores remain uncollected.
-        SelectTool("1002");
-        for (int depth = 1; depth < 5; depth++)
-        {
-            PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -0.6f), tower.transform.position + Vector3.up * 1.5f);
-            yield return Frames(4);
-            yield return Press(Key.F);
-            Check((bool)Get(tower, "isDrilling"), "F drills with the hammer equipped at depth " + depth + ".");
-            yield return Press(Key.F);
-            Check(Get(drill, "placedTower") != null, "F cannot put away a tower while drilling.");
-            yield return WaitForDrill(tower);
-            Check((int)Get(tower, "currentDrillCount") == depth + 1, "Actual drilling completes depth " + (depth + 1) + ".");
-        }
         Call(towerPrompt, "ShowInteractionPrompt", tower);
         Check(((Text)Get(towerPrompt, "promptText")).text.Contains("ドリルタワーをしまう"), "Maximum depth adds the F put-away action.");
         yield return Capture("D05-maximum-depth-put-away");

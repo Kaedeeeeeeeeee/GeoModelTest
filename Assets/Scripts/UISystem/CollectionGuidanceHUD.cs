@@ -94,11 +94,13 @@ namespace UISystem
             bool drilling, bool pendingSample, bool canDrill, bool nearby)
         {
             if (drilling) return "drilling";
-            if (pendingSample) return "pickup_core";
+            // Boxed cores stay side by side until every depth is drilled; only then are they picked up.
+            if (pendingSample && !canDrill) return "pickup_core";
             if (hasTower && !canDrill) return "finished";
             if (!equipped) return "equip";
             if (!hasTower) return placing ? (validPlacement ? "place" : "place_invalid") : "preview";
-            return nearby ? "drill" : "approach";
+            if (!nearby) return "approach";
+            return pendingSample ? "drill_more" : "drill";
         }
 
         // A field objective only progresses outdoors and a return objective only in the laboratory.
@@ -221,6 +223,8 @@ namespace UISystem
             else if (tool is DrillTowerTool drill)
             {
                 var tower = drill.placedTower;
+                hits = tower != null ? Mathf.Max(0, drill.maxDrillDepths - tower.currentDrillCount) : 0;
+                required = drill.maxDrillDepths;
                 bool pending = tower != null && tower.collectedSamples.Exists(sample => sample != null && sample.activeInHierarchy);
                 stage = TowerStage(equipped, drill.IsPlacing, drill.CanConfirmPlacement, tower != null,
                     tower != null && tower.isDrilling, pending, tower == null || tower.CanDrill(), drill.IsPlayerNearTower);
@@ -239,7 +243,7 @@ namespace UISystem
                     quests.FieldCollectionSite, quests.FieldCollectionSiteTotal);
             Present(tool, touch, showToolsButton, title, string.Format(
                 GameUI.L("ui.collection." + stage + (touch ? ".touch" : ".desktop")), toolName, hits, required),
-                touch && (stage == "hit" || stage == "hit_progress" || stage == "drill"));
+                touch && (stage == "hit" || stage == "hit_progress" || stage == "drill" || stage == "drill_more"));
         }
 
         private CollectionTool FindTool(string id)
