@@ -1,27 +1,27 @@
 {
-  "version": "2026.12.14-teacher-review",
-  "gameVersion": "2026.12.14-teacher-review",
+  "version": "2026.12.22-core-box-compare",
+  "gameVersion": "2026.12.22-core-box-compare",
   "unity": "6000.0.51f1",
   "buildType": "release",
-  "builtAt": "2026-12-14T09:27:00.133Z",
-  "sourceCommit": "e533369",
+  "builtAt": "2026-12-22T07:16:49.002Z",
+  "sourceCommit": "24ab853",
   "sourceDirty": false,
   "assets": {
     "Build/WebGL.data.unityweb": {
-      "bytes": 93458748,
-      "sha256": "348fed0497305550007ffcb00932f52fdb89ebb7f91fc96e016b4a384dee8e57"
+      "bytes": 93459905,
+      "sha256": "d9c5afa5bd6c9872bfbda07ab1109601a1af317338f310b89410bf2dcf2fdd7c"
     },
     "Build/WebGL.framework.js.unityweb": {
       "bytes": 97694,
-      "sha256": "e5d1473ab38a7437cb8e9170842fa5bc00b229eeb4bbde599e312eec4dda87ea"
+      "sha256": "7d9f672c3b009fce4d1393f49975462a9773d1a30e5334a48087559116cbb4a5"
     },
     "Build/WebGL.loader.js": {
       "bytes": 47338,
-      "sha256": "ab1ccff349a232ad935d773d651b1f37e038cf419efeecbe35a38c04c38141bf"
+      "sha256": "b2954430de9f58210c39a370b1ccf469e946c73775a405b5349bdc7f535c9eb2"
     },
     "Build/WebGL.wasm.unityweb": {
-      "bytes": 12214035,
-      "sha256": "7b5f099afd336466e4e0621a3bed5bff4391496fcfb75d86d77fd46f5f98bed2"
+      "bytes": 12213631,
+      "sha256": "2d78c399752ad9fc77ef1f359b16f76c798cdbdb653d32cd978c65272dd08d1c"
     }
   },
   "webAssets": {
@@ -42,8 +42,8 @@
       "sha256": "9833c5a1676a83f8e4f1038da354a0c3be0548b406fb4898adf48ea8eadc9c22"
     },
     "index.html": {
-      "bytes": 10201,
-      "sha256": "938bc569e9a7fff1976a2238d0526d3550096b4b08da9efe5ce829930f3a3ca7"
+      "bytes": 10203,
+      "sha256": "6a49464928bdc65ee1add2d9c3d5a5f18cf0189fe4cfe54069f7efee4c38c869"
     }
   },
   "surveyAssets": {

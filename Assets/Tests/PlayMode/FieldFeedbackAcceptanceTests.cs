@@ -265,10 +265,29 @@ public class FieldFeedbackAcceptanceTests
         yield return WaitForDrill(tower);
         var cores = (IList)Get(tower, "collectedSamples");
         Check(cores.Count > 0 && (GameObject)cores[0] != null, "Drilling generates an actual core sample.");
-        yield return Capture("11-tower-core-pickup");
         var core = (GameObject)cores[0];
         PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
         yield return Frames(5);
+        before = ((IList)Call(inventory, "GetAllSamples")).Count;
+        yield return Press(Key.E);
+        yield return Frames(4);
+        Check(core != null && ((IList)Call(inventory, "GetAllSamples")).Count == before,
+            "Before every depth is drilled, E leaves the boxed core for side-by-side comparison.");
+        Check(Hint().Contains("F"), "With one core boxed, the guidance asks for deeper drilling with F.");
+        yield return Capture("11a-tower-drill-more");
+        for (int depth = 1; depth < 5; depth++)
+        {
+            PlacePlayer(tower.transform.position + new Vector3(0, 0.1f, -2.3f), tower.transform.position + Vector3.up * 1.5f);
+            yield return Frames(4);
+            yield return Press(Key.F);
+            Check((bool)Get(tower, "isDrilling"), "F keeps drilling at depth " + (depth + 1) + ".");
+            yield return WaitForDrill(tower);
+        }
+        Check(((IList)Get(tower, "collectedSamples")).Cast<GameObject>().Count(c => c != null) == 5,
+            "All five cores lie side by side in the core box.");
+        PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
+        yield return Frames(5);
+        yield return Capture("11-tower-core-pickup");
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return Press(Key.E);
         yield return Frames(8);
@@ -415,6 +434,20 @@ public class FieldFeedbackAcceptanceTests
         core = (GameObject)cores[0];
         PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
         yield return Frames(5);
+        Check(!(bool)Get(core.GetComponent(T("SampleCollector")), "playerInRange"),
+            "Beside the boxed core, the single touch button is not taken over by pickup before maximum depth.");
+        yield return Capture("16a-touch-drill-more");
+        for (int depth = 1; depth < 5; depth++)
+        {
+            PlaceAtTowerWithoutNearbyPickup(tower, readyPrompt);
+            yield return Frames(5);
+            Check(((GameObject)Get(readyPrompt, "interactionPrompt")).activeInHierarchy, "The displayed touch action belongs to the tower.");
+            yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
+            Check((bool)Get(tower, "isDrilling"), "Virtual Use keeps drilling while earlier cores stay in the box.");
+            yield return WaitForDrill(tower);
+        }
+        PlacePlayer(GroundAt(core.transform.position) + new Vector3(0, 0.15f, -0.6f), core.transform.position);
+        yield return Frames(5);
         yield return Capture("16-touch-core-pickup");
         before = ((IList)Call(inventory, "GetAllSamples")).Count;
         yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
@@ -422,15 +455,6 @@ public class FieldFeedbackAcceptanceTests
         StringAssert.Contains("ボーリングコア", LabelText(GameObject.Find("GameToastCanvas/Toast")));
         Check((bool)Prop(T("StorySystem.InvestigationProgress"), "HasCore"), "Touch-mode core pickup advances investigation progress.");
         StopDialogue();
-        for (int depth = 1; depth < 5; depth++)
-        {
-            PlaceAtTowerWithoutNearbyPickup(tower, readyPrompt);
-            yield return Frames(5);
-            Check(((GameObject)Get(readyPrompt, "interactionPrompt")).activeInHierarchy, "The displayed touch action belongs to the tower.");
-            yield return TouchAction(mobileUI, "OnInteractButtonDown", "OnInteractButtonUp");
-            Check((bool)Get(tower, "isDrilling"), "Virtual Use drills even after collecting the first core.");
-            yield return WaitForDrill(tower);
-        }
         var towerPrompt = Find("DrillTowerInteractionUI");
         PlaceAtTowerWithoutNearbyPickup(tower, towerPrompt);
         yield return Frames(5);

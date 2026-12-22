@@ -499,6 +499,17 @@ public class DrillTower : MonoBehaviour
     
     public static bool IsReadyToPutAway(int count, int maximum, bool drilling) => !drilling && count >= maximum;
 
+    /// <summary>箱中的岩芯要等所有深度都钻完才能拾取，这样各深度的岩芯能并排比较。</summary>
+    public static bool AreBoxedCoresPickable(int count, int maximum, bool drilling) => !drilling && count >= maximum;
+
+    /// <summary>钻塔被收起后（this 已销毁）留在原地的岩芯随时可以拾取。</summary>
+    bool BoxedCoresPickable()
+    {
+        if (this == null) return true;
+        EnsureToolReference();
+        return toolReference == null || AreBoxedCoresPickable(currentDrillCount, toolReference.maxDrillDepths, isDrilling);
+    }
+
     public bool CanPutAway()
     {
         EnsureToolReference();
@@ -786,6 +797,8 @@ public class DrillTower : MonoBehaviour
         }
         // 岩芯平放后有 2m 长，从箱子周围任何一侧都要能拾取。
         collector.interactionRange = BoringRigLayout.BoxedCorePickupRange;
+        // 钻满之前箱里的岩芯只供并排对比，手机的大按钮和电脑的提示都留给继续钻。
+        collector.pickupAllowed = BoxedCoresPickable;
         collector.enabled = true;
 
         collectedSamples.Add(core);

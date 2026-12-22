@@ -20,6 +20,10 @@ public class SampleCollector : MonoBehaviour
     [Header("样本数据")]
     public SampleItem sampleData;
     public string sourceToolID = "";
+    /// <summary>为 false 时样本留在原地、不显示拾取提示（例：钻塔钻满之前，箱中的岩芯只供对比）。</summary>
+    public System.Func<bool> pickupAllowed;
+    /// <summary>上一次成功拾取的帧。拾取后提示让给下一块岩芯时，同一次按键不能接着拾取它。</summary>
+    private static int lastPickupFrame = -1;
     
     [Header("视觉反馈")]
     public GameObject highlightEffect;
@@ -226,7 +230,7 @@ public class SampleCollector : MonoBehaviour
     void CheckPlayerInteraction()
     {
         // 检查是否有WarehouseTrigger在附近，如果有则不显示样本收集提示
-        if (IsNearWarehouseTrigger())
+        if ((pickupAllowed != null && !pickupAllowed()) || IsNearWarehouseTrigger())
         {
             if (playerInRange)
             {
@@ -455,7 +459,8 @@ public class SampleCollector : MonoBehaviour
     {
         bool pressed = IsEKeyPressed();
         // 多块岩芯同时在范围内时，只拾取当前显示提示的那一块。
-        if (playerInRange && pressed && interactionPrompt != null && interactionPrompt.activeInHierarchy &&
+        if (playerInRange && pressed && lastPickupFrame != Time.frameCount &&
+            interactionPrompt != null && interactionPrompt.activeInHierarchy &&
             !Core.GameInputState.GameplayBlocked && !StorySystem.StoryDirector.IsStoryPlaybackActive &&
             !InventoryUISystem.IsAnyWheelOpen)
         {
@@ -508,6 +513,7 @@ public class SampleCollector : MonoBehaviour
 
         if (addSuccess)
         {
+            lastPickupFrame = Time.frameCount;
             // 拾取已消费本次触摸，避免延后一帧的工具路由再次敲击岩石。
             CollectionTool.SuppressSelectionInput();
             ShowCollectionFeedback();

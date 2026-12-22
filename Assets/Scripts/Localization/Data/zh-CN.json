@@ -3717,12 +3717,20 @@
       "value": "钻探中……等待岩芯被提上来。"
     },
     {
+      "key": "ui.collection.drill_more.desktop",
+      "value": "岩芯已放进岩芯箱！按［F］继续往深处钻，把不同深度的岩芯排在一起（还剩{1}根）。"
+    },
+    {
+      "key": "ui.collection.drill_more.touch",
+      "value": "岩芯已放进岩芯箱！点击「取岩芯」继续往深处钻（还剩{1}根）。"
+    },
+    {
       "key": "ui.collection.pickup_core.desktop",
-      "value": "岩芯已放进岩芯箱！靠近岩芯箱，按［E］拾取。"
+      "value": "{2}根岩芯都齐了！对比不同深度的颜色和纹理，然后按［E］拾取一根。"
     },
     {
       "key": "ui.collection.pickup_core.touch",
-      "value": "岩芯已放进岩芯箱！靠近岩芯箱，点击「交互」拾取。"
+      "value": "{2}根岩芯都齐了！对比不同深度的颜色和纹理，然后点击「拾取」拾取一根。"
     },
     {
       "key": "ui.collection.finished.desktop",
