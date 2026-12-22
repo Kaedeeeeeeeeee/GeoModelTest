@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The wooden core box that stands beside the boring rig. Each pulled core is laid in the next
-/// trough, shallowest first, with its depth range written on the end board, so the row of cores
+/// trough, shallowest first, with its depth range written on a sign at the far end, so the row of cores
 /// already reads like the geologic column taught later in the story.
 /// It is its own scene object: the box and any cores still in it stay when the rig is put away.
 /// </summary>
@@ -123,10 +123,17 @@ public class CoreBox : MonoBehaviour
         return height;
     }
 
-    /// <summary>Depth range of each trough ("0-2m"), written on the tags of the near end board.</summary>
+    /// <summary>
+    /// Depth range of each trough ("0-2m"), on a small sign standing on the far end board and leaning
+    /// back towards a player at the near end. Seen from where cores are picked up, the sign sits at
+    /// the top of the box, clear of the pickup prompt at the bottom of the screen.
+    /// </summary>
     private void CreateDepthLabels(float depthPerDrill)
     {
         const float unitsPerPixel = 0.001f;
+        const float signHeight = 140f;
+        // Large, slightly condensed digits stay legible on a phone screen yet fit one trough each.
+        const float condense = 0.78f;
         var canvasObject = new GameObject("DepthLabels", typeof(RectTransform));
         canvasObject.transform.SetParent(transform, false);
         var canvas = canvasObject.AddComponent<Canvas>();
@@ -135,11 +142,24 @@ public class CoreBox : MonoBehaviour
         scaler.dynamicPixelsPerUnit = 4f;
 
         var rect = (RectTransform)canvasObject.transform;
-        float boardZ = -(BoringRigLayout.BoxInnerLength * 0.5f + 0.0125f) - 0.006f;
-        rect.localPosition = new Vector3(0f, BoringRigLayout.BoxHeight + 0.03f, boardZ);
-        rect.localRotation = Quaternion.identity; // readable from the -Z side, where the cores' top ends are
+        float boardZ = BoringRigLayout.BoxInnerLength * 0.5f + 0.0125f;
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.localPosition = new Vector3(0f, BoringRigLayout.BoxHeight + 0.01f, boardZ);
+        // Faces -Z, the near end where the cores' top ends are, leaning back so it reads from above.
+        rect.localRotation = Quaternion.Euler(DepthSignLean, 0f, 0f);
         rect.localScale = Vector3.one * unitsPerPixel;
-        rect.sizeDelta = new Vector2(1400f, 60f);
+        rect.sizeDelta = new Vector2(BoringRigLayout.CoreSlots * BoringRigLayout.SlotPitch / unitsPerPixel + 20f, signHeight);
+
+        var backing = new GameObject("Backing", typeof(RectTransform));
+        backing.transform.SetParent(canvasObject.transform, false);
+        var backingRect = (RectTransform)backing.transform;
+        backingRect.anchorMin = Vector2.zero;
+        backingRect.anchorMax = Vector2.one;
+        backingRect.offsetMin = Vector2.zero;
+        backingRect.offsetMax = Vector2.zero;
+        var backingImage = backing.AddComponent<Image>();
+        backingImage.color = new Color(0.96f, 0.94f, 0.88f, 0.95f);
+        backingImage.raycastTarget = false;
 
         Font font = UIFontResolver.GetUIFont();
         for (int i = 0; i < BoringRigLayout.CoreSlots; i++)
@@ -147,11 +167,13 @@ public class CoreBox : MonoBehaviour
             var labelObject = new GameObject("Depth" + i, typeof(RectTransform));
             labelObject.transform.SetParent(canvasObject.transform, false);
             var labelRect = (RectTransform)labelObject.transform;
-            labelRect.sizeDelta = new Vector2(200f, 60f);
+            labelRect.sizeDelta = new Vector2((BoringRigLayout.SlotPitch / unitsPerPixel - 10f) / condense, signHeight);
+            labelRect.localScale = new Vector3(condense, 1f, 1f);
             labelRect.anchoredPosition = new Vector2(BoringRigLayout.SlotLocalPosition(i).x / unitsPerPixel, 0f);
             var label = labelObject.AddComponent<Text>();
             label.font = font;
-            label.fontSize = 40;
+            label.fontSize = 104;
+            label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.12f, 0.14f, 0.18f);
             label.raycastTarget = false;
@@ -160,6 +182,9 @@ public class CoreBox : MonoBehaviour
             label.text = DepthLabel(i, depthPerDrill);
         }
     }
+
+    /// <summary>How far the depth sign leans back from upright, in degrees.</summary>
+    public const float DepthSignLean = 40f;
 
     public static string DepthLabel(int slot, float depthPerDrill)
     {

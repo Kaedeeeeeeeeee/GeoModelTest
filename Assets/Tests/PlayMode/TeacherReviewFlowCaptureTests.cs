@@ -499,8 +499,8 @@ public class TeacherReviewFlowCaptureTests
         Vector3 along = Vector3.ProjectOnPlane(topEnd - center, Vector3.up).normalized;
         float halfLength = Mathf.Abs(Vector3.Dot(bounds.extents, new Vector3(Mathf.Abs(along.x), 0f, Mathf.Abs(along.z))));
         Vector3 feet = GroundAt(center + along * (halfLength + 1.1f)) + Vector3.up * 0.15f;
-        // Aim below the box so it sits above the pickup prompt and its depth labels stay visible.
-        Vector3 view = center + along * 0.25f - Vector3.up * 0.4f;
+        // Aim below the box so it sits above the pickup prompt; the depth sign on the far end stays in view.
+        Vector3 view = center - along * 0.1f - Vector3.up * 0.35f;
         PlacePlayer(feet, view);
         Camera.main.transform.position = feet + Vector3.up * 2.2f;
         Camera.main.transform.LookAt(view);
